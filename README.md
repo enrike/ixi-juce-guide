@@ -80,6 +80,9 @@ here too (and tell the other sessions).
     Repeat thread-sensitive tests several times: threading bugs only show sometimes.
   - Keep a generated example session (synthetic WAVs + JSON) for UI screenshots and tests; load
     it in the standalone by writing `~/.config/<App>.settings` with `HOME` pointing to a temp dir.
+    The state goes in its `filterState` value: JUCE's base64 ("<size>." + 6 bits per character,
+    little-endian, alphabet `.ABC…xyz0123456789+`) of the `copyXmlToBinary` blob ("VC2!", 32-bit
+    size, zero-terminated XML).
 - Share the compile definitions between the plugin and the tests (e.g. `<APP>_DEFINITIONS`).
 - `.gitignore` must not hide needed PNGs (`*.png` broke all builds once): add exceptions such as
   `!Resources/*.png` and `!docs/*.png`.
@@ -98,7 +101,8 @@ here too (and tell the other sessions).
 
 The apps follow the look of the ixi web versions (light UI, slate greys, one accent per state).
 
-- **Palette** (Tailwind slate, from the web versions; the same values in both apps): background
+- **Palette** (Tailwind slate, from the web versions; common to both apps — slate 300 and amber are
+  only used in Slicer): background
   `#ffffff`, panel `#f5f6f8`, border `#cfd4dc`, light border `#e2e8f0`, separator `#eef0f3`,
   text `#1f242d`, text 2 `#334155`, muted `#64748b`, faint `#94a3b8`, slate 50 `#f8fafc`,
   slate 100 `#f1f5f9`, slate 300 `#cbd5e1`, dark `#1e293b`, darker `#0f172a`, blue `#2563eb`,
@@ -221,8 +225,12 @@ The whole state of the app can be saved as a session and switched live.
 - Rec WAV: records the master output (24-bit stereo).
 - **Threads in plugins**: assume any host call can come from another thread. The LV2 wrapper on
   Linux has its own message thread, so `get/setStateInformation` and the destructor arrive on the
-  host's thread. Never `callAsync ([this] …)` unprotected. Lauki's fix: when not on the message
-  thread, take a `MessageManagerLock` in get/setStateInformation and in the destructor.
+  host's thread, while the plugin's message thread keeps running timers, UI and callbacks on the
+  same model. Applying the state directly on the calling thread is not safe either, and never
+  `callAsync ([this] …)` unprotected. Lauki's fix: when not on the message thread, take a
+  `MessageManagerLock` in get/setStateInformation and in the destructor. Test: load the LV2 in a
+  host, change the sample rate several times (it re-instantiates and calls get/setState from the
+  host thread), repeat ~25 times.
 
 ---
 
