@@ -174,7 +174,7 @@ The whole state of the app can be saved as a session and switched live.
   (lower-case app name first, so sessions of different apps are told apart).
 - Sessions whose `"app"` is another app are refused (files without `"app"` are accepted).
 - Loading samples: absolute path if it exists, else by name **next to the session file**; missing
-  ones are reported in the status line. If exactly those files are already loaded, nothing is
+  ones are reported in a toast. If exactly those files are already loaded, nothing is
   reloaded (switching stays instant).
 - The **session list and the selected session are part of the plugin state** (saved with the DAW
   project and with the standalone), so they survive closing the app.
