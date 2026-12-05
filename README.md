@@ -8,7 +8,7 @@ all of them look, behave, build and ship the same way. Written from **Slicer**
 "Working rules" into the new repo's `CLAUDE.md`. When a new decision is taken in any app, add it
 here too (and tell the other sessions).
 
-> Status: DRAFT, written from Slicer and Lauki. Open questions for the user are marked **OPEN**.
+> Status: written from Slicer and Lauki, reviewed by both sessions; open questions decided by the user.
 
 ---
 
@@ -52,9 +52,8 @@ here too (and tell the other sessions).
 ## 2. Project setup
 
 - JUCE from FetchContent (shallow, pinned tag); `-DJUCE_DIR=<path>` uses a local checkout
-  instead. CMake ≥ 3.22, C++17. **OPEN: JUCE version** — Slicer uses 8.0.12, Lauki 9.0.6; new apps
-  should use one agreed version (JUCE 9: `Displays::Display::userArea` is deprecated, use
-  `userBounds`).
+  instead. CMake ≥ 3.22, C++17. **JUCE 9.0.6** in every app (`Displays::Display::userArea` is
+  deprecated there: use `userBounds`).
 - `juce_add_plugin` with formats **Standalone + VST3** everywhere, **AU** on macOS, **LV2** on
   Linux. `COMPANY_NAME "ixi audio"`, `COMPANY_WEBSITE "https://www.ixi-audio.net"`,
   `BUNDLE_ID net.ixi-audio.<app>`, `PLUGIN_MANUFACTURER_CODE Ixia`, a unique 4-char
@@ -112,7 +111,7 @@ The apps follow the look of the ixi web versions (light UI, slate greys, one acc
   `height = px * 1.18`. No embedded fonts. Title 14 bold, version 11 muted, section labels 11,
   small buttons 10; numbers, meters and value labels in mono.
 - **No bold text in the side panel** (the web versions have none); bold only for the app name and
-  in the Help text. **OPEN**: Lauki's card titles (section labels) are bold; Slicer's are not.
+  in the Help text. Card titles (section labels) are not bold either.
 - **Top bar**: app name (sans 14, bold) + `v<version>` (sans 11, muted) + site link
   `www.ixi-audio.net` + the **ixi logo** (white and orange, no grey frame). No square/icon before
   the name. Then transport, the master box (engine badge, L/R meters in dBFS with peak hold —
@@ -126,9 +125,9 @@ The apps follow the look of the ixi web versions (light UI, slate greys, one acc
 - **Destructive actions ask twice**: `ConfirmButton` — first click turns it into **"Sure?"**
   (armed style) for 3 s, a second click confirms. Removing an item from a list (file kept) does
   not ask.
-- Messages to the user: **OPEN** — Slicer uses a status line in the top bar, Lauki temporary
-  toasts over the field (session loaded "N pads · loading K samples · missing: a, b", errors,
-  resets). Pick one for new apps.
+- Messages to the user are **toasts**: a temporary message over the main area (as in Lauki: the
+  model calls `notifyToast (text)`, the editor shows it). Used for everything the user should
+  know: session loaded ("N pads · loading K samples · missing: a, b"), saved files, errors, resets.
 - **Help** (button + `H`/`?`, `Esc` closes): sections "The idea", "Get started", per-feature
   sections, "Settings & top bar", "Shortcuts", and an "about" footer (GPL, ixi audio,
   dedication). Updated **in the same commit** as every behaviour change. (Slicer draws it as a
@@ -243,9 +242,8 @@ The whole state of the app can be saved as a session and switched live.
 - A `plan` job builds the matrix: **work branches and PRs → Linux only** (the user tests the Linux
   standalone, faster links); **`main`, tags and manual runs → Linux, macOS, Windows**. (A fixed
   `include` cannot be filtered: an include that matches nothing becomes a new entry.)
-- Runners: `macos-latest` (universal), `windows-2022`, and Linux on `ubuntu-22.04` (Lauki;
-  glibc 2.35, so the binary runs on older distros) or `ubuntu-24.04` (Slicer) — **OPEN**, 22.04 is
-  safer for users. Linux apt deps: ALSA, JACK, X11 libs, freetype, fontconfig, ninja, xvfb.
+- Runners: `macos-latest` (universal), `windows-2022`, and Linux on **`ubuntu-22.04`** (glibc
+  2.35, so the binary runs on older distros). Linux apt deps: ALSA, JACK, X11 libs, freetype, fontconfig, ninja, xvfb.
   Linux runs the tests under `xvfb-run`.
 - Actions on current versions (Node 24): `actions/checkout@v6`, `upload-artifact@v6`,
   `download-artifact@v7`.
