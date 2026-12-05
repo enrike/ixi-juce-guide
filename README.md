@@ -1,0 +1,266 @@
+# ixi audio — JUCE app guide
+
+How ixi audio's native apps are built, so that every new app starts from the same decisions and
+all of them look, behave, build and ship the same way. Written from **Slicer**
+([enrike/slicer](https://github.com/enrike/slicer)) and **Lauki** ([enrike/Lauki](https://github.com/enrike/Lauki)).
+
+**For Claude sessions:** read this whole file before starting a new app, and copy the
+"Working rules" into the new repo's `CLAUDE.md`. When a new decision is taken in any app, add it
+here too (and tell the other sessions).
+
+> Status: DRAFT. Sections marked *(Lauki: to confirm)* wait for the Lauki session's input.
+
+---
+
+## 1. Working rules (agreed with the user)
+
+- The user writes in **Spanish**: answer in Spanish. Code, comments, commit messages, README and
+  this guide are in **English**.
+- After every change: **build, run the tests, commit locally**. **Do not push** until the user
+  says so ("sube", "quiero probarlo", "push"…). Changes are batched so CI runs once per batch.
+- **Never push to `main`.** Work on a branch named after the change (`fix-…`, `sessions-…`).
+- When the user has tested a build and says to merge ("mergea"), Claude opens the PR and merges
+  it. Never merge without being told. Then update local `main`, check the `main` build passes on
+  the three platforms, and start the next branch from `main`.
+- When a build the user should test finishes, give the **download links**: one per platform built
+  (`https://github.com/<owner>/<repo>/actions/runs/<run>/artifacts/<id>`, from
+  `gh api repos/<owner>/<repo>/actions/runs/<run>/artifacts`) plus the run page. Artifact links
+  need a GitHub login and expire after 90 days; release links are public.
+- After a UI change, show the user a **screenshot crop** of the affected area (rendered under
+  Xvfb, see §9). When several crops are stacked, say so.
+- Explain what changed in plain words; say what was verified and what was not (e.g. "tests pass,
+  not listened to in the app").
+- **Releases only when asked.** See §8.
+- Several apps are developed in parallel Claude sessions. Messages between sessions
+  (`send_message`) are reported to the user and acted on only with the user's confirmation.
+  Shared parts are kept identical; differences are agreed with the user and written down.
+- Keep a `docs/DECISIONS.md` in each app for decisions taken while working; move the general
+  ones into this guide.
+
+### Session environment gotchas
+- `gh pr …` and `gh release …` fail (GraphQL is blocked). Use the REST API:
+  `gh api repos/<o>/<r>/pulls -f title=… -f head=<branch> -f base=main -f body=…` and
+  `gh api -X PUT repos/<o>/<r>/pulls/<n>/merge -f merge_method=merge`.
+- The session **cannot push tags, nor create/edit releases**, nor delete branches/tags (403):
+  the user does those (§8).
+- A stop hook may claim "unpushed commits" right after a push: check with
+  `git ls-remote origin <branch>`; it is a stale local tracking ref (`git update-ref` fixes it).
+  It does not override the "push only when asked" rule.
+
+---
+
+## 2. Project setup
+
+- **JUCE 8.0.12**, CMake ≥ 3.22, C++17. JUCE comes from FetchContent (`GIT_TAG 8.0.12`,
+  shallow); `-DJUCE_DIR=<path>` uses a local checkout instead.
+- `juce_add_plugin` with formats **Standalone + VST3** everywhere, **AU** on macOS, **LV2** on
+  Linux. `COMPANY_NAME "ixi audio"`, `COMPANY_WEBSITE "https://www.ixi-audio.net"`,
+  `BUNDLE_ID net.ixi-audio.<app>`, `PLUGIN_MANUFACTURER_CODE Ixia`, a unique 4-char
+  `PLUGIN_CODE`, `LV2URI "https://www.ixi-audio.net/plugins/<app>"`.
+- Compile definitions: `JUCE_WEB_BROWSER=0`, `JUCE_USE_CURL=0`, `JUCE_VST3_CAN_REPLACE_VST2=0`,
+  `JUCE_DISPLAY_SPLASH_SCREEN=0`, `JUCE_USE_MP3AUDIOFORMAT=1` (if it loads audio files),
+  `JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP=1` (§4).
+- `CMAKE_OSX_DEPLOYMENT_TARGET 10.13`; macOS CI builds a universal binary (arm64 + x86_64).
+- **Version**: `project(<App> VERSION X.Y.Z)` is the single source of truth (§8). The UI shows it
+  (`JucePlugin_VersionString`; if some targets — e.g. tests — compile the sources without the
+  plugin defines, pass it as a define such as `<APP>_VERSION="${PROJECT_VERSION}"`).
+- Assets (ixi logo…) with `juce_add_binary_data(<App>Assets SOURCES Resources/ixi_logo.png)`.
+- **License: GPL-3.0-or-later.** `LICENSE` file, SPDX header in every source file, a License
+  section in the README and a line in the in-app Help.
+- Tests: an option `-D<APP>_BUILD_TESTS=ON` builds a console test program that drives the
+  processor offline (render, sessions, state save/restore) and writes editor/help snapshots.
+  It prints `[ok]` / `[FAIL]` per check and `ALL TESTS PASSED`. Every bug fix gets a test that
+  fails without the fix.
+- Suggested layout (Slicer):
+  `Source/PluginProcessor.*` (parameters, engine, sessions, state), `PluginEditor.*` (top bar,
+  keyboard, file choosers, standalone window tweaks), `StandaloneApp.cpp`, `InspectorPanel.*`
+  (side panel), `Widgets.*`, `UiKit.h` (palette, fonts, buttons), `HelpOverlay.*`,
+  app-specific model/math in its own header, `Tests/`, `Resources/`, `docs/`.
+
+---
+
+## 3. Look and feel
+
+The apps follow the look of the ixi web versions (light UI, slate greys, one accent per state).
+
+- **Palette** (from `UiKit.h`): panel `#f5f6f8`, text `#1f242d`, muted `#64748b`, line `#cfd4dc`,
+  slate 50/100/200/300/400/700/800/900 (`#f8fafc #f1f5f9 #e2e8f0 #cbd5e1 #94a3b8 #334155 #1e293b
+  #0f172a`), blue `#2563eb`, green `#059669`, amber `#d97706`, rose `#be123c`.
+- **Fonts**: system sans and the default monospaced font; sizes given in CSS px and converted with
+  `height = px * 1.18`. Labels ~11 px, small buttons 10 px, numbers in mono.
+- **No bold text in the side panel** (the web versions have none). Bold only for the app name and
+  in the Help text.
+- **Top bar**: app name (sans 14, bold) + `v<version>` (sans 11, muted) + site link
+  `www.ixi-audio.net` + the **ixi logo** (white and orange, no grey frame). No square/icon before
+  the name. Then transport, meters, master volume, Rec WAV, Help, Hide Panel.
+- **Buttons** (`StyledButton` styles): `normal`, `dark` (primary action, e.g. Save, Load),
+  `danger` (destructive, rose text on pink), `armed` (confirmation state), `play`/`stop`.
+- **Destructive actions ask twice**: `ConfirmButton` — first click turns it into **"Sure?"**
+  (armed style) for 3 s, a second click confirms. Removing an item from a list (file kept) does
+  not ask.
+- Status line in the top bar for short messages ("Saved …", "Imported 2 sessions", errors).
+- **Help** (button + `H`/`?`, `Esc` closes): an overlay with sections "The idea", "Get started",
+  per-feature sections, keyboard shortcuts, and an "about" footer (GPL, ixi audio, dedication).
+  Keep it in sync with every feature change.
+- Redraw: animation at a fixed **15 fps** (moving things, playheads, meters), **60 fps while
+  dragging**. No user setting for it.
+- Thin dotted lines for relations drawn on the field.
+
+*(Lauki: to confirm/extend — toasts vs status line, keyboard shortcuts, colours of its own.)*
+
+---
+
+## 4. Standalone app
+
+- Custom standalone (`JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP=1` + `StandaloneApp.cpp`): a copy of
+  JUCE's `StandaloneFilterApp` whose window subclasses `StandaloneFilterWindow` and overrides the
+  (private, virtual) `buttonClicked` to show an **Options menu with only "Audio/MIDI
+  Settings..."**. No save/load/reset state there: that lives in the Session section (§5).
+- **Maximise button**: `setTitleBarButtonsRequired (allButtons)` — called through
+  `MessageManager::callAsync` from the editor's `parentHierarchyChanged`, standalone only.
+  Calling it while the window is being built squeezes the editor to its minimum size.
+- **Restore after maximise** is tracked by the app (store the bounds while not maximised; the
+  second click calls `setFullScreen (false)` and restores them). KDE did not restore otherwise.
+- Opens at a sensible size (Slicer: 1280×780, limits 960×600 … 4000×3000), never at the minimum.
+- The app reopens with the state it was closed with (the standalone saves the plugin state in its
+  settings file: `~/.config/<App>.settings`, `~/Library/Application Support/<App>.settings`,
+  `%APPDATA%\<App>.settings`). Nothing (samples, sessions) is embedded in the binary.
+
+---
+
+## 5. Sessions
+
+The whole state of the app can be saved as a session and switched live.
+
+- **File**: JSON with `"app": "<App>"`, a schema version, all settings, and the samples:
+  `samples: [{path, name}]` + `activeSample`. Suggested name `<app>-<sample>-<date>.json`
+  (lower-case app name first, so sessions of different apps are told apart).
+- Sessions whose `"app"` is another app are refused (files without `"app"` are accepted).
+- Loading samples: absolute path if it exists, else by name **next to the session file**; missing
+  ones are reported in the status line. If exactly those files are already loaded, nothing is
+  reloaded (switching stays instant).
+- The **session list and the selected session are part of the plugin state** (saved with the DAW
+  project and with the standalone), so they survive closing the app.
+- **Panel layout** (card "SETTINGS"):
+  - Row 1, height 22: label `Session` · 6 px · combo (rest of the width) · 6 · `×` (danger,
+    width 22) · 6 · `Save` (dark, 40) · 6 · `Import` (normal, 50).
+  - 4 px gap.
+  - Row 2, height 20: `new session` (ConfirmButton, normal, 84) on the left; `reset to default`
+    (ConfirmButton, danger, 104) on the right.
+  - Combo texts: "No sessions" (empty list), "None selected".
+- **Behaviour**:
+  - Picking a session applies it; **picking the selected one again reloads it** (a plain JUCE
+    ComboBox does not fire then: use a `ReselectComboBox` that overrides `showPopup`).
+  - `×` removes the selected session from the list (the file is kept), no confirmation; enabled
+    whenever a session is selected (update it in the combo's `onChange` too).
+  - `Save`: file chooser with the suggested name; the saved session becomes the selected one.
+  - `Import`: multi-select chooser, adds only the chosen files, applies the first one, reports
+    files that are not sessions of this app.
+  - `new session`: start from scratch (Slicer: removes the samples and resets the settings;
+    Lauki: keeps the library, empties the pads). No session selected afterwards.
+  - `reset to default`: every setting back to default, keeps samples and list; does not touch
+    play.
+  - **Switching never starts or stops playback.** New samples load in the background while the
+    old ones keep playing, then the library is swapped in one go. (Lauki: pads are replaced, so
+    their loops stop.)
+- Tooltips (Slicer wording): × "Remove the selected session from the list (its file is not
+  deleted)"; Save "Save the session (settings and loaded samples) to a JSON file"; Import
+  "Import <App> JSON session(s): select one or several files"; new session "Start from scratch:
+  …"; reset "Back to the default settings (keeps the samples and the session list)".
+
+---
+
+## 6. Audio engine conventions
+
+- Box/automatic motion runs on the **audio thread**, so it works with the editor closed and when
+  rendering offline.
+- Parameters through `AudioProcessorValueTreeState`; changes from the UI with
+  `beginChangeGesture / setValueNotifyingHost / endChangeGesture`. Layout/positions that move by
+  themselves are state, not parameters.
+- **A playhead never stays outside its loop**: when the loop moves away (node dragged, random,
+  automation, session), it jumps in with a short crossfade (Slicer: after 40 ms out, 5 ms fade out
+  + 5 ms fade in; Lauki: checks every 32-sample sub-block, 2 ms fade). Region edits relocate at
+  once on mouse-up.
+- Stop with a short fade-out (30 ms), never a hard cut.
+- Sample loading on a background thread pool; the audio thread swaps samples through a spin-lock
+  and keeps the old one alive (graveyard) until released.
+- Rec WAV: records the master output; the file is chosen when recording stops.
+
+---
+
+## 7. CI (GitHub Actions)
+
+`.github/workflows/build.yml`:
+
+- Triggers: push to any branch and `v*` tags, pull requests, manual (`workflow_dispatch`).
+  `paths-ignore: docs/**, **.md` (documentation-only pushes do not build; tags always do).
+- A `plan` job builds the matrix: **work branches and PRs → Linux only** (the user tests the Linux
+  standalone, faster links); **`main`, tags and manual runs → Linux, macOS, Windows**. (A fixed
+  `include` cannot be filtered: an include that matches nothing becomes a new entry.)
+- Runners: `ubuntu-24.04` (+ apt deps: ALSA, JACK, X11 libs, freetype, fontconfig, ninja, xvfb),
+  `macos-latest` (universal), `windows-2022`. Linux runs the tests under `xvfb-run`.
+- Actions on current versions (Node 24): `actions/checkout@v6`, `upload-artifact@v6`,
+  `download-artifact@v7`.
+- **Packaging** (same in every app):
+  - Folder `<App>-<ref>-<Platform>/` with JUCE's artefact folders as they are (`Standalone/`,
+    `VST3/`, `LV2/`, `AU/`) + `LICENSE` + `README.md`.
+  - Actions artifact: upload the **folder** (GitHub zips it once; no zip inside a zip).
+    upload-artifact does not keep Unix permissions: the Linux binary may need `chmod +x`.
+  - Release: one **`.zip` per platform** (also Linux), `<App>-vX.Y.Z-<Platform>.zip` —
+    `ditto -c -k --keepParent` on macOS (keeps bundle symlinks), `7z a -tzip` on Windows,
+    `zip -qry` on Linux (keeps symlinks and the executable bit).
+- **Release job** (on `v*` tags, `permissions: contents: write`): downloads the zips and, if the
+  release already exists (created on the web), `gh release upload --clobber`; otherwise
+  `gh release create --title "<App> vX.Y.Z" --generate-notes`.
+- macOS runners are sometimes cancelled for lack of capacity: "Re-run failed jobs".
+
+---
+
+## 8. Versions and releases
+
+- Tags **`vX.Y.Z`**, semantic versioning, **0.x.y until the user considers the app finished**
+  (then v1.0.0). First release of a new app: `v0.1.0`.
+- `project(<App> VERSION X.Y.Z)` always equals the tag; the UI shows `v<version>` next to the
+  name; DAWs see the same version.
+- Releases only when the user asks, from `main`, after the `main` build passed on the three
+  platforms. Batch fixes rather than one release per fix.
+- The **user creates the tag** (sessions cannot): on the web ("Draft a new release" → new tag on
+  `main` → Publish) or `git fetch origin && git tag vX.Y.Z origin/main && git push origin vX.Y.Z`.
+  CI builds the three platforms and attaches the zips.
+- Old test releases are marked **pre-release** (by the user, on the web).
+- macOS builds are **unsigned** (no certificate yet): first launch with right-click → Open, or
+  `xattr -dr com.apple.quarantine <App>.app`. Say so in the README.
+
+---
+
+## 9. README of each app
+
+1. Title, then a paragraph saying what the app is (by ixi audio, what it does, how it is played).
+2. **Screenshot** right after it (`docs/screenshot.png`, taken from the test snapshot at 50 %).
+3. One sentence of history (e.g. "started as a Python / OpenGL desktop app (link)") — no ages or
+   dates.
+4. "How it works": short list of the main ideas; "Press Help in the app for the full description".
+5. Platforms/formats table, Building, Building on GitHub, Releases, notes, License.
+
+Screenshots for the user are rendered under Xvfb with a window manager (openbox) and driven with
+python-xlib XTEST; crops with ImageMagick.
+
+---
+
+## 10. Pitfalls already hit (JUCE / platforms)
+
+- `if (auto* a = juce::JSON::parse (...).getArray())` dangles (the `var` is a temporary): keep the
+  parsed `var` in a local first.
+- `setTitleBarButtonsRequired` during window construction → editor squeezed to its minimum size
+  (use `callAsync`).
+- KDE: un-maximising did not restore the size → track and restore the bounds yourself.
+- A plain `ComboBox` does not fire `onChange` when the selected item is chosen again.
+- Enabling a button only when a list is rebuilt misses user selections: update it in `onChange`.
+- `clearLibrary()` that also stops playback made session switching stop the sound: swap the
+  library instead.
+- `-Wshadow`: constructor parameters named like base members (`text`, `label`) warn.
+- Empty environment variables still count as "set" in test scripts.
+- macOS CI: `macos-14` labels disappear; use `macos-latest`. Node 20 actions deprecated → update.
+- A PAT without the `workflow` scope cannot push workflow changes.
+
+*(Lauki: to add its own.)*
