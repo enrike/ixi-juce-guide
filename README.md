@@ -107,9 +107,8 @@ The apps follow the look of the ixi web versions (light UI, slate greys, one acc
 - **Fonts**: system sans and the default monospaced font; sizes given in CSS px and converted with
   `height = px * 1.18`. No embedded fonts. Title 14 bold, version 11 muted, section labels 11,
   small buttons 10; numbers, meters and value labels in mono.
-- **No bold text in the side panel** (the web versions have none). **OPEN**: Lauki's card titles
-  (section labels) are bold; Slicer's are not. Bold only for the app name and
-  in the Help text.
+- **No bold text in the side panel** (the web versions have none); bold only for the app name and
+  in the Help text. **OPEN**: Lauki's card titles (section labels) are bold; Slicer's are not.
 - **Top bar**: app name (sans 14, bold) + `v<version>` (sans 11, muted) + site link
   `www.ixi-audio.net` + the **ixi logo** (white and orange, no grey frame). No square/icon before
   the name. Then transport, the master box (engine badge, L/R meters in dBFS with peak hold —
@@ -138,8 +137,6 @@ The apps follow the look of the ixi web versions (light UI, slate greys, one acc
 - Redraw: animation at a fixed **15 fps** (moving things, playheads, meters), **60 fps while
   dragging**. No user setting for it.
 - Thin dotted lines for relations drawn on the field.
-
-*(Lauki: to confirm/extend — toasts vs status line, keyboard shortcuts, colours of its own.)*
 
 ---
 
@@ -238,9 +235,10 @@ The whole state of the app can be saved as a session and switched live.
 - A `plan` job builds the matrix: **work branches and PRs → Linux only** (the user tests the Linux
   standalone, faster links); **`main`, tags and manual runs → Linux, macOS, Windows**. (A fixed
   `include` cannot be filtered: an include that matches nothing becomes a new entry.)
-- Runners: Linux on `ubuntu-22.04` (Lauki; glibc 2.35, so the binary runs on older distros) or
-  `ubuntu-24.04` (Slicer) — **OPEN**, 22.04 is safer for users (+ apt deps: ALSA, JACK, X11 libs, freetype, fontconfig, ninja, xvfb),
-  `macos-latest` (universal), `windows-2022`. Linux runs the tests under `xvfb-run`.
+- Runners: `macos-latest` (universal), `windows-2022`, and Linux on `ubuntu-22.04` (Lauki;
+  glibc 2.35, so the binary runs on older distros) or `ubuntu-24.04` (Slicer) — **OPEN**, 22.04 is
+  safer for users. Linux apt deps: ALSA, JACK, X11 libs, freetype, fontconfig, ninja, xvfb.
+  Linux runs the tests under `xvfb-run`.
 - Actions on current versions (Node 24): `actions/checkout@v6`, `upload-artifact@v6`,
   `download-artifact@v7`.
 - **Packaging** (same in every app):
