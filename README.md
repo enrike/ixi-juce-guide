@@ -8,7 +8,7 @@ all of them look, behave, build and ship the same way. Written from **Slicer**
 "Working rules" into the new repo's `CLAUDE.md`. When a new decision is taken in any app, add it
 here too (and tell the other sessions).
 
-> Status: DRAFT. Sections marked *(Lauki: to confirm)* wait for the Lauki session's input.
+> Status: DRAFT, written from Slicer and Lauki. Open questions for the user are marked **OPEN**.
 
 ---
 
@@ -51,8 +51,10 @@ here too (and tell the other sessions).
 
 ## 2. Project setup
 
-- **JUCE 8.0.12**, CMake ≥ 3.22, C++17. JUCE comes from FetchContent (`GIT_TAG 8.0.12`,
-  shallow); `-DJUCE_DIR=<path>` uses a local checkout instead.
+- JUCE from FetchContent (shallow, pinned tag); `-DJUCE_DIR=<path>` uses a local checkout
+  instead. CMake ≥ 3.22, C++17. **OPEN: JUCE version** — Slicer uses 8.0.12, Lauki 9.0.6; new apps
+  should use one agreed version (JUCE 9: `Displays::Display::userArea` is deprecated, use
+  `userBounds`).
 - `juce_add_plugin` with formats **Standalone + VST3** everywhere, **AU** on macOS, **LV2** on
   Linux. `COMPANY_NAME "ixi audio"`, `COMPANY_WEBSITE "https://www.ixi-audio.net"`,
   `BUNDLE_ID net.ixi-audio.<app>`, `PLUGIN_MANUFACTURER_CODE Ixia`, a unique 4-char
@@ -67,11 +69,24 @@ here too (and tell the other sessions).
 - Assets (ixi logo…) with `juce_add_binary_data(<App>Assets SOURCES Resources/ixi_logo.png)`.
 - **License: GPL-3.0-or-later.** `LICENSE` file, SPDX header in every source file, a License
   section in the README and a line in the in-app Help.
-- Tests: an option `-D<APP>_BUILD_TESTS=ON` builds a console test program that drives the
-  processor offline (render, sessions, state save/restore) and writes editor/help snapshots.
-  It prints `[ok]` / `[FAIL]` per check and `ALL TESTS PASSED`. Every bug fix gets a test that
-  fails without the fix.
-- Suggested layout (Slicer):
+- Tests (Lauki's set is the model; Slicer has the plugin-level one):
+  - **engine tests** on the pure DSP at 44.1 / 48 / 96 kHz;
+  - **plugin tests**: the real processor + editor (inside a JUCEApplication, stepped with a Timer):
+    rendering, sessions, buttons, state save/restore, editor/help snapshots;
+  - **host tests**: a host loads the built **VST3 and LV2 binaries** like a DAW (sample-rate and
+    block-size changes, injected state with a sample, MIDI, editor in a real window);
+  - **pluginval** level 5 on the VST3 in CI. Run with `ctest`, under `xvfb-run` on Linux.
+  - Print `[ok]` / `[FAIL]` per check. Every bug fix gets a test that fails without the fix.
+    Repeat thread-sensitive tests several times: threading bugs only show sometimes.
+  - Keep a generated example session (synthetic WAVs + JSON) for UI screenshots and tests; load
+    it in the standalone by writing `~/.config/<App>.settings` with `HOME` pointing to a temp dir.
+- Share the compile definitions between the plugin and the tests (e.g. `<APP>_DEFINITIONS`).
+- `.gitignore` must not hide needed PNGs (`*.png` broke all builds once): add exceptions such as
+  `!Resources/*.png` and `!docs/*.png`.
+- Suggested layout. Lauki: `plugin/Source/` with `PluginProcessor`, `PluginEditor`, `Model` (state
+  and logic, message thread), `StandaloneApp.cpp`, `dsp/` (engine with no JUCE GUI, no allocations
+  on the audio thread, atomics + a command queue) and `ui/`; `plugin/Resources/`, `plugin/tests/`,
+  `packaging/`, `docs/` (STATUS.md, screenshot), `web/` (the reference web version). Slicer:
   `Source/PluginProcessor.*` (parameters, engine, sessions, state), `PluginEditor.*` (top bar,
   keyboard, file choosers, standalone window tweaks), `StandaloneApp.cpp`, `InspectorPanel.*`
   (side panel), `Widgets.*`, `UiKit.h` (palette, fonts, buttons), `HelpOverlay.*`,
@@ -83,25 +98,43 @@ here too (and tell the other sessions).
 
 The apps follow the look of the ixi web versions (light UI, slate greys, one accent per state).
 
-- **Palette** (from `UiKit.h`): panel `#f5f6f8`, text `#1f242d`, muted `#64748b`, line `#cfd4dc`,
-  slate 50/100/200/300/400/700/800/900 (`#f8fafc #f1f5f9 #e2e8f0 #cbd5e1 #94a3b8 #334155 #1e293b
-  #0f172a`), blue `#2563eb`, green `#059669`, amber `#d97706`, rose `#be123c`.
+- **Palette** (Tailwind slate, from the web versions; the same values in both apps): background
+  `#ffffff`, panel `#f5f6f8`, border `#cfd4dc`, light border `#e2e8f0`, separator `#eef0f3`,
+  text `#1f242d`, text 2 `#334155`, muted `#64748b`, faint `#94a3b8`, slate 50 `#f8fafc`,
+  slate 100 `#f1f5f9`, slate 300 `#cbd5e1`, dark `#1e293b`, darker `#0f172a`, blue `#2563eb`,
+  light blue `#3b82f6`, green `#059669` (ON / active loop), amber `#d97706`, violet `#7c3aed`,
+  rose `#be123c` (danger), red `#ef4444` / dark red `#dc2626` (record, over 0 dB).
 - **Fonts**: system sans and the default monospaced font; sizes given in CSS px and converted with
-  `height = px * 1.18`. Labels ~11 px, small buttons 10 px, numbers in mono.
-- **No bold text in the side panel** (the web versions have none). Bold only for the app name and
+  `height = px * 1.18`. No embedded fonts. Title 14 bold, version 11 muted, section labels 11,
+  small buttons 10; numbers, meters and value labels in mono.
+- **No bold text in the side panel** (the web versions have none). **OPEN**: Lauki's card titles
+  (section labels) are bold; Slicer's are not. Bold only for the app name and
   in the Help text.
 - **Top bar**: app name (sans 14, bold) + `v<version>` (sans 11, muted) + site link
   `www.ixi-audio.net` + the **ixi logo** (white and orange, no grey frame). No square/icon before
-  the name. Then transport, meters, master volume, Rec WAV, Help, Hide Panel.
-- **Buttons** (`StyledButton` styles): `normal`, `dark` (primary action, e.g. Save, Load),
-  `danger` (destructive, rose text on pink), `armed` (confirmation state), `play`/`stop`.
+  the name. Then transport, the master box (engine badge, L/R meters in dBFS with peak hold —
+  red above 0 dB, click to reset — and Vol), **Rec WAV** (24-bit stereo; Lauki saves to
+  Music/Lauki, Slicer asks where), Help, Hide Panel.
+- **Side panel** on the right, in cards (SAMPLES, …, SETTINGS), with a scroll bar if it does not
+  fit. "Hide Panel" hides it.
+- **Buttons**: styles `normal`, `dark` (primary action, e.g. Save, Load), `danger` (destructive,
+  rose text on pink), `armed` (confirmation state), `play`/`stop`, `rec`, `active`, plus small
+  variants. OFF/ON switches as a two-segment toggle (ON colour per switch).
 - **Destructive actions ask twice**: `ConfirmButton` — first click turns it into **"Sure?"**
   (armed style) for 3 s, a second click confirms. Removing an item from a list (file kept) does
   not ask.
-- Status line in the top bar for short messages ("Saved …", "Imported 2 sessions", errors).
-- **Help** (button + `H`/`?`, `Esc` closes): an overlay with sections "The idea", "Get started",
-  per-feature sections, keyboard shortcuts, and an "about" footer (GPL, ixi audio, dedication).
-  Keep it in sync with every feature change.
+- Messages to the user: **OPEN** — Slicer uses a status line in the top bar, Lauki temporary
+  toasts over the field (session loaded "N pads · loading K samples · missing: a, b", errors,
+  resets). Pick one for new apps.
+- **Help** (button + `H`/`?`, `Esc` closes): sections "The idea", "Get started", per-feature
+  sections, "Settings & top bar", "Shortcuts", and an "about" footer (GPL, ixi audio,
+  dedication). Updated **in the same commit** as every behaviour change. (Slicer draws it as a
+  formatted overlay; Lauki as plain text with upper-case section titles.)
+- **Keyboard / mouse** (keep the same meaning in every app where it applies): Space = play/stop
+  (Slicer) or move mode (Lauki: tap toggles, hold = move while held); `G` guides; `Esc` closes
+  Help / stops all; Del/Backspace deletes the selection; Shift (also Ctrl/Cmd in Lauki) + click
+  adds to the selection; drag on empty space = box selection; right-click = mute or context menu.
+- MIDI (instrument apps): note 36 = first pad/layer, upward; CC 120/123 = stop all.
 - Redraw: animation at a fixed **15 fps** (moving things, playheads, meters), **60 fps while
   dragging**. No user setting for it.
 - Thin dotted lines for relations drawn on the field.
@@ -119,9 +152,13 @@ The apps follow the look of the ixi web versions (light UI, slate greys, one acc
 - **Maximise button**: `setTitleBarButtonsRequired (allButtons)` — called through
   `MessageManager::callAsync` from the editor's `parentHierarchyChanged`, standalone only.
   Calling it while the window is being built squeezes the editor to its minimum size.
-- **Restore after maximise** is tracked by the app (store the bounds while not maximised; the
-  second click calls `setFullScreen (false)` and restores them). KDE did not restore otherwise.
-- Opens at a sensible size (Slicer: 1280×780, limits 960×600 … 4000×3000), never at the minimum.
+- **Restore after maximise** is tracked by the app: store the bounds in a timer while not
+  maximised; the maximise button's `onClick` toggles itself — the second click calls
+  `setFullScreen (false)` and restores the bounds. On Linux with the non-native title bar the
+  second click did not restore (the peer re-reads `_NET_WM_STATE`).
+- Opens at a size where the whole side panel fits without scrolling (Lauki 1280×950, Slicer
+  1280×780), clamped to the screen's user area; never at the minimum (Lauki 760×480, Slicer
+  960×600).
 - The app reopens with the state it was closed with (the standalone saves the plugin state in its
   settings file: `~/.config/<App>.settings`, `~/Library/Application Support/<App>.settings`,
   `%APPDATA%\<App>.settings`). Nothing (samples, sessions) is embedded in the binary.
@@ -184,7 +221,11 @@ The whole state of the app can be saved as a session and switched live.
 - Stop with a short fade-out (30 ms), never a hard cut.
 - Sample loading on a background thread pool; the audio thread swaps samples through a spin-lock
   and keeps the old one alive (graveyard) until released.
-- Rec WAV: records the master output; the file is chosen when recording stops.
+- Rec WAV: records the master output (24-bit stereo).
+- **Threads in plugins**: assume any host call can come from another thread. The LV2 wrapper on
+  Linux has its own message thread, so `get/setStateInformation` and the destructor arrive on the
+  host's thread. Never `callAsync ([this] …)` unprotected. Lauki's fix: when not on the message
+  thread, take a `MessageManagerLock` in get/setStateInformation and in the destructor.
 
 ---
 
@@ -197,7 +238,8 @@ The whole state of the app can be saved as a session and switched live.
 - A `plan` job builds the matrix: **work branches and PRs → Linux only** (the user tests the Linux
   standalone, faster links); **`main`, tags and manual runs → Linux, macOS, Windows**. (A fixed
   `include` cannot be filtered: an include that matches nothing becomes a new entry.)
-- Runners: `ubuntu-24.04` (+ apt deps: ALSA, JACK, X11 libs, freetype, fontconfig, ninja, xvfb),
+- Runners: Linux on `ubuntu-22.04` (Lauki; glibc 2.35, so the binary runs on older distros) or
+  `ubuntu-24.04` (Slicer) — **OPEN**, 22.04 is safer for users (+ apt deps: ALSA, JACK, X11 libs, freetype, fontconfig, ninja, xvfb),
   `macos-latest` (universal), `windows-2022`. Linux runs the tests under `xvfb-run`.
 - Actions on current versions (Node 24): `actions/checkout@v6`, `upload-artifact@v6`,
   `download-artifact@v7`.
@@ -212,6 +254,8 @@ The whole state of the app can be saved as a session and switched live.
 - **Release job** (on `v*` tags, `permissions: contents: write`): downloads the zips and, if the
   release already exists (created on the web), `gh release upload --clobber`; otherwise
   `gh release create --title "<App> vX.Y.Z" --generate-notes`.
+- macOS: universal binary checked with `lipo`; optional signing with repository secrets (ad-hoc
+  signature if there are none — Lauki `packaging/macos-sign.sh`, `docs/macos-signing.md`).
 - macOS runners are sometimes cancelled for lack of capacity: "Re-run failed jobs".
 
 ---
@@ -262,5 +306,30 @@ python-xlib XTEST; crops with ImageMagick.
 - Empty environment variables still count as "set" in test scripts.
 - macOS CI: `macos-14` labels disappear; use `macos-latest`. Node 20 actions deprecated → update.
 - A PAT without the `workflow` scope cannot push workflow changes.
+- LV2 on Linux: `setStateInformation` doing `callAsync ([this] …)` ran concurrently with the next
+  `getStateInformation` (changing the sample rate re-instantiates the plugin) and corrupted the
+  heap 1 time in 8 → MessageManagerLock (§6).
+- Held keys on Linux: `KeyPress::isKeyCurrentlyDown` only knows the events; a lost key-up
+  (KDE trackpad, focus change) leaves the key "down" forever → ask the X server with
+  `XQueryKeymap` (dlopen `libX11.so.6` with RTLD_NOLOAD) on key events and in a timer.
+  Reproduce with xdotool: keydown, switch focus, keyup.
+- Drags stuck after a lost mouseUp: in `mouseDrag` check
+  `ModifierKeys::getCurrentModifiersRealtime().isAnyMouseButtonDown()`; in `mouseDown` end any
+  previous drag.
+- Partial repaint: when a component moves, also invalidate its old rectangle, or traces remain.
+- JUCE's LV2 host on Windows/macOS does not detect an instrument without the LV2 spec installed;
+  in tests read the bundle's `dsp.ttl`.
+- `JucePlugin_VersionString` is missing in targets that compile the sources separately (tests):
+  pass the version as a define.
 
-*(Lauki: to add its own.)*
+---
+
+## 11. What we would have liked to know on day 1
+
+- Agree from the start, between all the apps: branches, "sube"/"mergea", version scheme, package
+  layout.
+- Test with a real host (VST3 and LV2 binaries) from the beginning, and repeat the tests.
+- Treat every host call as possibly coming from another thread.
+- Decide the default window size early, so the side panel fits whole.
+- Generate an example session (synthetic WAVs + JSON) for screenshots and UI tests under Xvfb.
+- Keep the README, Help and `docs/DECISIONS.md` updated in the same commit as the change.
