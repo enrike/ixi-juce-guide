@@ -325,6 +325,9 @@ python-xlib XTEST; crops with ImageMagick.
   in tests read the bundle's `dsp.ttl`.
 - `JucePlugin_VersionString` is missing in targets that compile the sources separately (tests):
   pass the version as a define.
+- `juce::String` is UTF-8: `text[i]` and `length()` walk the string from the start, so an index
+  loop over a big string is O(n²). The host test's state rewrite (`replaceBlobInText`) took ~110 s
+  on SonicPen's state (PNGs in base64); convert once to `std::string` and loop on that (~3 s).
 
 ---
 
