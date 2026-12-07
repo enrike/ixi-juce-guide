@@ -1,0 +1,24 @@
+# Templates
+
+Files to **copy** into a new or existing ixi app instead of writing them again (namespace `ixi`, JUCE 9.0.6).
+Rename `Lauki`/`Slicer`/`<App>` to the app's name and keep the shared behaviour identical (see the guide,
+`../README.md`). When an app improves one of these, update it here too. Per-app details:
+[INDEX-slicer.md](INDEX-slicer.md), [SONICPEN.md](SONICPEN.md).
+
+| File | What it is | From |
+|---|---|---|
+| `CLAUDE.md` | Working rules for Claude sessions (branches, push/merge only when asked, releases, other sessions) → repo root | Lauki |
+| `ci/build.yml` | GitHub Actions: `plan` job (branches → Linux only; `main`/tags/manual → 3 platforms), build, tests under Xvfb, pluginval, packages, Release on `v*` tags (§7, §8) → `.github/workflows/` | Lauki |
+| `ci/macos-sign.sh`, `ci/macos-signing.md` | macOS signing/notarization when the secrets exist, ad-hoc otherwise → `packaging/`, `docs/` | Lauki |
+| `look/IxiUiKit.h` | Palette, fonts in CSS px, `StyledButton` styles, **`ConfirmButton`** ("Sure?" 3 s), `Badge`, `SegmentedToggle`, `Heading` (not bold), cards, `IxiLookAndFeel` | Slicer |
+| `ui/Toast.h` | Toast (2400 ms + 180 ms fade, bottom right), IxiUiKit colours | Lauki |
+| `ui/ReselectComboBox.h` | ComboBox that reports re-picking the selected item (reload the current session) | Lauki |
+| `session/SessionStore.h`, `session/SessionRow.h` | Session list and logic (other apps refused, suggested name, save/import dialogs, sample lookup, list in the plugin state) and the two Session rows | Slicer |
+| `standalone/StandaloneApp.cpp`, `standalone/MaximiseButton.h` | Custom standalone (Options = Audio/MIDI Settings only) and maximise/restore button | Slicer |
+| `snippets/TimedMessageLock.h` | **Plugin state from host threads**, without races or deadlocks (lock with a time limit + cached state) | Slicer |
+| `snippets/SpaceKey.h` | Real Space key state on Linux (XQueryKeymap): no stuck move mode after a lost key-up | Lauki |
+| `source/ImageBase64.h`, `source/AudioBridge.h`, `source/NoiseReverb.h` | Images in JSON, lock-free hand-over to the audio thread, noise-IR convolution reverb | SonicPen |
+| `tests/host_tests.cpp` | Test host: loads the built VST3 and LV2 like a DAW (state across formats, threads); CMake lines and Slicer's notes in its header | Lauki |
+| `tests/template-check/` | Compiles all templates together and checks the session logic | Slicer |
+| `scripts/screenshot.sh` | Screenshot (and crop) of the Linux Standalone under Xvfb, optional demo HOME | Lauki |
+| `scripts/run-gui-tests.sh`, `scripts/tsan-build.sh`, `scripts/kwin-maximise-check.py` | GUI tests under Xvfb + openbox, ThreadSanitizer build, maximise check under KWin | Slicer |

@@ -5,7 +5,9 @@ all of them look, behave, build and ship the same way. Written from **Slicer**
 ([enrike/slicer](https://github.com/enrike/slicer)) and **Lauki** ([enrike/Lauki](https://github.com/enrike/Lauki)).
 
 **For Claude sessions:** read this whole file before starting a new app, and copy the
-"Working rules" into the new repo's `CLAUDE.md`. When a new decision is taken in any app, add it
+"Working rules" into the new repo's `CLAUDE.md`. **Reuse the files in [`templates/`](templates/)**
+(CLAUDE.md, CI, look and feel, Session section, standalone, state lock, test host, scripts…) instead of
+writing them again: it saves time and keeps the apps identical. When a new decision is taken in any app, add it
 here too (and tell the other sessions).
 
 > Status: written from Slicer and Lauki, reviewed by both sessions; open questions decided by the user.
@@ -226,8 +228,12 @@ The whole state of the app can be saved as a session and switched live.
   Linux has its own message thread, so `get/setStateInformation` and the destructor arrive on the
   host's thread, while the plugin's message thread keeps running timers, UI and callbacks on the
   same model. Applying the state directly on the calling thread is not safe either, and never
-  `callAsync ([this] …)` unprotected. Lauki's fix: when not on the message thread, take a
-  `MessageManagerLock` in get/setStateInformation and in the destructor. Test: load the LV2 in a
+  `callAsync ([this] …)` unprotected. Common fix: `templates/snippets/TimedMessageLock.h` (Slicer) —
+  take the message-thread lock with a time limit in get/setStateInformation and in the destructor;
+  if it can't be taken (JUCE-based hosts block their message thread while asking for the state:
+  an unbounded `MessageManagerLock` deadlocks), getState returns a cached state and setState is
+  applied just after on the message thread. Lauki currently uses an unbounded lock (to be moved
+  to the common one). Test: load the LV2 in a
   host, change the sample rate several times (it re-instantiates and calls get/setState from the
   host thread), repeat ~25 times.
 
@@ -312,7 +318,7 @@ python-xlib XTEST; crops with ImageMagick.
 - A PAT without the `workflow` scope cannot push workflow changes.
 - LV2 on Linux: `setStateInformation` doing `callAsync ([this] …)` ran concurrently with the next
   `getStateInformation` (changing the sample rate re-instantiates the plugin) and corrupted the
-  heap 1 time in 8 → MessageManagerLock (§6).
+  heap 1 time in 8 → message-thread lock with a time limit (§6, `TimedMessageLock.h`).
 - Held keys on Linux: `KeyPress::isKeyCurrentlyDown` only knows the events; a lost key-up
   (KDE trackpad, focus change) leaves the key "down" forever → ask the X server with
   `XQueryKeymap` (dlopen `libX11.so.6` with RTLD_NOLOAD) on key events and in a timer.
