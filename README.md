@@ -328,6 +328,11 @@ python-xlib XTEST; crops with ImageMagick.
 - `juce::String` is UTF-8: `text[i]` and `length()` walk the string from the start, so an index
   loop over a big string is O(n²). The host test's state rewrite (`replaceBlobInText`) took ~110 s
   on SonicPen's state (PNGs in base64); convert once to `std::string` and loop on that (~3 s).
+- MSVC: a lambda without captures cannot use a local `constexpr` variable (`constexpr int A = …;
+  auto f = [] { return A * 2; };` fails with C3493; GCC and Clang accept it). Use the global constant
+  or capture it.
+- Layout tests that pass on Linux can fail on macOS: its fonts are wider (SonicPen's side panel took
+  909 px on macOS vs 895 on Linux). Leave a few % of margin in "fits" checks.
 
 ---
 
