@@ -1,10 +1,10 @@
-// ixi template (from Lauki) — toast: dark rounded box at the bottom right of its parent,
+// ixi template (from Lauki; palette and fonts from look/IxiUiKit.h) — toast: dark rounded box at the bottom right of its parent,
 // shown 2400 ms then faded out in 180 ms (same timings as the web version). Never takes clicks.
 // Usage: parent.addChildComponent (toast); toast.relayout = [&] { toast.placeIn (parent.getLocalBounds()); };
 //        toast.show ("Session loaded: 8 pads."); toast.toFront (false);
 #pragma once
 
-#include <juce_gui_basics/juce_gui_basics.h>
+#include "../look/IxiUiKit.h"
 
 namespace ixi
 {
@@ -18,8 +18,8 @@ public:
 
     std::function<void()> relayout;   // call placeIn() from here (also from the parent's resized())
     juce::String text;
-    juce::Font font { juce::FontOptions (12.0f, juce::Font::bold) };
-    juce::Colour background { 0xff1e293b }, border { 0xff64748b };
+    juce::Font font = ui::sans (12.0f, true);
+    juce::Colour background = ui::slate800, border = ui::slate700;   // same as Lauki and the web version
 
     void show (const juce::String& msg)
     {

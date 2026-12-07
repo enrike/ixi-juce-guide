@@ -1,4 +1,11 @@
 // ixi template (from Lauki): adapt the app-specific checks (parameter ids, state root type) and rename lauki.
+// Notes from Slicer:
+//  - never process a block bigger than the one given to prepareToPlay: the VST3 wrapper's buffers get
+//    corrupted, which looks like a plugin bug;
+//  - do not open the plugin editor inside the test host under Xvfb: embedding fails (BadAtom / BadWindow);
+//    test editor + host thread in-process instead;
+//  - keep the host's message loop running in slices (runDispatchLoopUntil, needs JUCE_MODAL_LOOPS_PERMITTED=1):
+//    JUCE's VST3 host locks it in prepareToPlay / getState.
 // CMake (from Lauki's CMakeLists.txt, inside the tests block):
 //   juce_add_gui_app(lauki_host_tests PRODUCT_NAME "lauki_host_tests")
 //   target_sources(lauki_host_tests PRIVATE plugin/tests/host_tests.cpp)
