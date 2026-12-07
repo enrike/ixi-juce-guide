@@ -23,5 +23,5 @@ with JUCE 9.0.6 (`-Wall -Wextra -Wshadow -Werror`).
   every ~55 ms while the user draws, then once more after the last change; the result goes to the audio
   thread with `AudioBridge::publish`.
 - **"Panel fits" test with margin.** A test that checks the side panel fits at the default size must leave
-  ~3 % margin: macOS fonts are wider than Linux ones (SonicPen: 863 px on Linux, ~880 on macOS, 896
+  ~3 % margin: macOS fonts are wider than Linux ones (SonicPen: 895 px on Linux but 909 on macOS, 896
   available).
