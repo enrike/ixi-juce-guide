@@ -5,7 +5,9 @@ all of them look, behave, build and ship the same way. Written from **Slicer**
 ([enrike/slicer](https://github.com/enrike/slicer)) and **Lauki** ([enrike/Lauki](https://github.com/enrike/Lauki)).
 
 **For Claude sessions:** read this whole file before starting a new app, and copy the
-"Working rules" into the new repo's `CLAUDE.md`. When a new decision is taken in any app, add it
+"Working rules" into the new repo's `CLAUDE.md`. **Reuse the files in [`templates/`](templates/)**
+(CLAUDE.md, CI workflow, test host, ConfirmButton, Toast, ReselectComboBox, fixes, screenshot script) instead of
+writing them again: it saves time and keeps the apps identical. When a new decision is taken in any app, add it
 here too (and tell the other sessions).
 
 > Status: written from Slicer and Lauki, reviewed by both sessions; open questions decided by the user.
