@@ -20,15 +20,18 @@ here too (and tell the other sessions).
   this guide are in **English**.
 - After every change: **build, run the tests, commit locally**. **Do not push** until the user
   says so ("sube", "quiero probarlo", "push"…). Changes are batched so CI runs once per batch.
-- **Avoid unnecessary GitHub builds.** The user mainly tests the **Linux Standalone**, so a work
-  branch builds only that (§7). Cosmetic and minor changes (texts, labels, tooltips, colours,
-  layout, docs) are **not pushed to be built**: Claude builds and tests them in the session and
-  shows a screenshot crop; they wait on the branch and go with the next batch the user wants to
-  try, or with the merge. Push only when there is something worth trying in the app.
+- **CI on demand: GitHub builds only when needed** (§7). The user mainly tests the **Linux
+  Standalone**, so a work-branch push builds only that (no plugins, tests, pluginval or other
+  platforms; the full tests run in the session). Pushes to `main` and pull requests build
+  **nothing**. The full build runs only for a `v*` tag or when the user asks for it (manual run).
+  Cosmetic and minor changes (texts, labels, tooltips, colours, layout, docs) are **not pushed to
+  be built**: Claude builds and tests them in the session and shows a screenshot crop; they wait on
+  the branch and go with the next batch the user wants to try, or with the merge. Push only when
+  there is something worth trying in the app.
 - **Never push to `main`.** Work on a branch named after the change (`fix-…`, `sessions-…`).
 - When the user has tested a build and says to merge ("mergea"), Claude opens the PR and merges
-  it. Never merge without being told. Then update local `main`, check the `main` build passes on
-  the three platforms, and start the next branch from `main`.
+  it. Never merge without being told. Then update local `main` and start the next branch from
+  `main` (merging builds nothing; the `v*` tag build is the release check).
 - When a build the user should test finishes, give the **download links**: one per platform built
   (`https://github.com/<owner>/<repo>/actions/runs/<run>/artifacts/<id>`, from
   `gh api repos/<owner>/<repo>/actions/runs/<run>/artifacts`) plus the run page. Artifact links
@@ -248,13 +251,17 @@ The whole state of the app can be saved as a session and switched live.
 
 `.github/workflows/build.yml`:
 
-- Triggers: push to any branch and `v*` tags, pull requests, manual (`workflow_dispatch`).
-  `paths-ignore: docs/**, **.md` (documentation-only pushes do not build; tags always do).
-- A `plan` job builds the matrix: **work branches and PRs → Linux Standalone only** (the user tests
-  the Linux Standalone: no VST3/LV2, no pluginval, no other platforms; the full tests already ran
-  in the session); **`main`, tags and manual runs → all formats on Linux, macOS, Windows**, with
-  tests and pluginval. Cosmetic and minor changes are not pushed just to build them (§1). (A fixed
-  `include` cannot be filtered: an include that matches nothing becomes a new entry.)
+- Triggers: `push` with `branches-ignore: ['main']` and `tags: ['v*']`, plus manual
+  (`workflow_dispatch`); **no `pull_request`**. `paths-ignore: docs/**, **.md` (documentation-only
+  pushes do not build; tags always do).
+- A `plan` job builds the matrix and a `full` flag:
+  - **work branches → Linux Standalone only** (`--target <App>_Standalone`, no tests, no pluginval,
+    the package holds only `Standalone/` — JUCE creates empty VST3/LV2 folders at configure time);
+  - **`main` and pull requests → nothing**;
+  - **`v*` tags and manual runs → full build**: all formats on Linux, macOS, Windows, tests and
+    pluginval. The tag build is the release check (the `release` job needs every build). Manual run
+    from a session: `gh api -X POST repos/<o>/<r>/actions/workflows/build.yml/dispatches -f ref=<branch>`.
+  (A fixed `include` cannot be filtered: an include that matches nothing becomes a new entry.)
 - Runners: `macos-latest` (universal), `windows-2022`, and Linux on **`ubuntu-22.04`** (glibc
   2.35, so the binary runs on older distros). Linux apt deps: ALSA, JACK, X11 libs, freetype, fontconfig, ninja, xvfb.
   Linux runs the tests under `xvfb-run`.
