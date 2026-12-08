@@ -3,8 +3,10 @@
 - Everything in the project (code, comments, docs, commit messages) is in English; the chat with the owner is in Spanish.
 - Change only what the request affects. Keep `docs/STATUS.md` up to date.
 - Work on a branch, never directly on `main`. Build and test locally and commit locally.
-- Push the branch only when the owner asks for it. A branch push builds Linux only (the owner tests the Linux
-  Standalone); `main`, `v*` tags and manual runs build Linux, Windows and macOS. Give the owner the direct artifact
+- Push the branch only when the owner asks for it. A branch push builds the Linux Standalone only (what the owner
+  tests); `main`, `v*` tags and manual runs build every format on Linux, Windows and macOS. Cosmetic and minor
+  changes are not pushed just to build them: build and test them here, show a screenshot crop, and let them go with
+  the next batch worth trying or with the merge. Give the owner the direct artifact
   link(s) of the run when it finishes. After a merge, check the 3-platform build of `main` before any Release.
 - Merge only when the owner asks for it, after testing: open and merge the PR with the REST API (`gh api
   repos/enrike/<repo>/pulls` and `.../pulls/<n>/merge`; `gh pr` uses GraphQL, which is blocked here), then update
