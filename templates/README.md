@@ -14,7 +14,7 @@ Rename `Lauki`/`Slicer`/`<App>` to the app's name and keep the shared behaviour 
 | `ui/Toast.h` | Toast (2400 ms + 180 ms fade, bottom right), IxiUiKit colours | Lauki |
 | `ui/ReselectComboBox.h` | ComboBox that reports re-picking the selected item (reload the current session) | Lauki |
 | `session/SessionStore.h`, `session/SessionRow.h` | Session list and logic (other apps refused, suggested name, save/import dialogs, sample lookup, list in the plugin state) and the two Session rows | Slicer |
-| `standalone/StandaloneApp.cpp`, `standalone/MaximiseButton.h` | Custom standalone (Options = Audio/MIDI Settings only) and maximise/restore button | Slicer |
+| `standalone/StandaloneApp.cpp`, `standalone/MaximiseButton.h` | Custom standalone (Options = Audio/MIDI Settings only, JACK on Linux) and maximise/restore button | Slicer, Lauki |
 | `snippets/TimedMessageLock.h` | **Plugin state from host threads**, without races or deadlocks (lock with a time limit + cached state) | Slicer |
 | `snippets/SpaceKey.h` | Real Space key state on Linux (XQueryKeymap): no stuck move mode after a lost key-up | Lauki |
 | `source/ImageBase64.h`, `source/AudioBridge.h`, `source/NoiseReverb.h` | Images in JSON, lock-free hand-over to the audio thread, noise-IR convolution reverb | SonicPen |
