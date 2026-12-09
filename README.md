@@ -172,6 +172,26 @@ The apps follow the look of the ixi web versions (light UI, slate greys, one acc
 - The app reopens with the state it was closed with (the standalone saves the plugin state in its
   settings file: `~/.config/<App>.settings`, `~/Library/Application Support/<App>.settings`,
   `%APPDATA%\<App>.settings`). Nothing (samples, sessions) is embedded in the binary.
+- **JACK on Linux** (every app, from Lauki v0.3.0): `JUCE_JACK=1` on Linux only
+  (`if(UNIX AND NOT APPLE) target_compile_definitions(<App> PUBLIC JUCE_JACK=1)`). JUCE loads libjack at
+  run time, so there is no new run-time dependency; the headers come from `libjack-jackd2-dev` (CI apt list).
+  With jackd or PipeWire's `pipewire-jack` the app is **one client** in qpwgraph / Helvum / Carla (ALSA
+  through PipeWire shows up as two nodes, capture and playback).
+  - **Once per machine** (flag `jackChecked` in the settings file, so also over an audio setup saved by an
+    older version): if a JACK server answers, switch to JACK and save it at once
+    (`saveAudioDeviceState()`, in case the run does not quit cleanly). No server: ALSA as before. A device
+    chosen later in Audio/MIDI Settings is saved and always wins. Code: `createPluginHolder` /
+    `preferJack` in `templates/standalone/StandaloneApp.cpp`. `scanForDevices()` never starts a server.
+  - JUCE registers one JACK port per channel of the device (e.g. `in_1..in_4` with a 4-input card); the
+    extra ones stay idle (owner decision: no JUCE patch).
+  - Apps with inputs that never reach the output (Lauki: input only feeds sampling) keep the input
+    unmuted (`getMuteInputValue().setValue (false)`); JUCE mutes it by default to avoid a feedback loop.
+    Output-only apps (SonicPen) get only `out_1`, `out_2`.
+  - Test in a session without audio: `apt install jackd2`, `jackd -n test -d dummy &`,
+    `JACK_DEFAULT_SERVER=test`, a fake ALSA card in `$HOME/.asoundrc`
+    (`pcm.!default { type null hint { show on description "Null" } }`), run the Standalone with an empty
+    `HOME`, check `jack_lsp` and `audioSetup` in the settings file. With no ALSA device at all JUCE already
+    opens JACK as the default, and since nothing was chosen explicitly `audioSetup` stays empty: harmless.
 
 ---
 
