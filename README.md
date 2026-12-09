@@ -129,6 +129,12 @@ The apps follow the look of the ixi web versions (light UI, slate greys, one acc
   Music/Lauki, Slicer asks where), Help, Hide Panel.
 - **Side panel** on the right, in cards (SAMPLES, …, SETTINGS), with a scroll bar if it does not
   fit. "Hide Panel" hides it.
+- **Sample library row** (apps with a sample library), under the Sample menu: `Load Sample(s)` (dark,
+  the rest of the width) | `delete` | `delete all` (both `ConfirmButton`, danger, a quarter of the width
+  each, 6 px gaps). **`delete`** (new, from Lauki) removes the sample shown in the menu from the library;
+  **`delete all`** empties it. Files stay on disk; each is disabled when there is nothing to delete.
+  What uses the deleted sample: Lauki empties the pads that play it; Slicer makes the next sample (or the
+  previous one, if it was the last) active and keeps playing, and stops when the library is empty.
 - **Buttons**: styles `normal`, `dark` (primary action, e.g. Save, Load), `danger` (destructive,
   rose text on pink), `armed` (confirmation state), `play`/`stop`, `rec`, `active`, plus small
   variants. OFF/ON switches as a two-segment toggle (ON colour per switch).
@@ -144,7 +150,8 @@ The apps follow the look of the ixi web versions (light UI, slate greys, one acc
   formatted overlay; Lauki as plain text with upper-case section titles.)
 - **Keyboard / mouse** (keep the same meaning in every app where it applies): Space = play/stop
   (Slicer) or move mode (Lauki: tap toggles, hold = move while held); `G` guides; `Esc` closes
-  Help / stops all; Del/Backspace deletes the selection; Shift (also Ctrl/Cmd in Lauki) + click
+  Help / stops all; `R` = Sampling on / off (SAMPLING card: "● Sample (R)" / "■ Stop (R)"; same key in
+  every app with sampling — Slicer moved its Scramble Layers from R to L); Del/Backspace deletes the selection; Shift (also Ctrl/Cmd in Lauki) + click
   adds to the selection; drag on empty space = box selection; right-click = mute or context menu.
 - MIDI (instrument apps): note 36 = first pad/layer, upward; CC 120/123 = stop all.
 - Redraw: animation at a fixed **15 fps** (moving things, playheads, meters), **60 fps while
