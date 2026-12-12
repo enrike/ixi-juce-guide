@@ -135,6 +135,10 @@ The apps follow the look of the ixi web versions (light UI, slate greys, one acc
   **`delete all`** empties it. Files stay on disk; each is disabled when there is nothing to delete.
   What uses the deleted sample: Lauki empties the pads that play it; Slicer makes the next sample (or the
   previous one, if it was the last) active and keeps playing, and stops when the library is empty.
+- **Audio file chooser filter**: list every extension in lower **and** upper case,
+  `"*.wav;*.aif;*.aiff;*.flac;*.ogg;*.mp3;*.WAV;*.AIF;*.AIFF;*.FLAC;*.OGG;*.MP3"`. On Linux JUCE hands
+  the patterns as they are to zenity/kdialog, which match case-sensitively, so `RIDED0.WAV` (common in
+  old sound collections) would not show. Drag and drop is not affected (`hasFileExtension` ignores case).
 - **Buttons**: styles `normal`, `dark` (primary action, e.g. Save, Load), `danger` (destructive,
   rose text on pink), `armed` (confirmation state), `play`/`stop`, `rec`, `active`, plus small
   variants. OFF/ON switches as a two-segment toggle (ON colour per switch).
