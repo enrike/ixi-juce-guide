@@ -384,6 +384,12 @@ python-xlib XTEST; crops with ImageMagick.
   or capture it.
 - Layout tests that pass on Linux can fail on macOS: its fonts are wider (SonicPen's side panel took
   909 px on macOS vs 895 on Linux). Leave a few % of margin in "fits" checks.
+- FileChooser patterns on Linux: JUCE passes them as they are to zenity / kdialog, which match them
+  **case-sensitively**, so `"*.wav"` hides `SOUND.WAV` (found in SpinDrum's Load Sample(s); Lauki, Slicer and
+  SonicPen had the same filter). Give both cases: `"*.wav;*.WAV"` (SonicPen builds them with a small
+  `chooserPatterns ("png;jpg")` helper and tests it with a case-sensitive `matchesWildcard`). Mixed case
+  (`Foto.Jpg`) stays hidden: `[jJ]`-style patterns would fix it on Linux but macOS's chooser does not
+  understand them. `File::hasFileExtension` (drag & drop, checks) already ignores case.
 
 ---
 
