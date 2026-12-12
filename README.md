@@ -384,6 +384,10 @@ python-xlib XTEST; crops with ImageMagick.
 
 ## 10. Pitfalls already hit (JUCE / platforms)
 
+- **`unzip` is gone from the GitHub Windows runner** (Dec 2026): the pluginval step failed with
+  `unzip: command not found` (exit 127) after the tests had passed, so the tag build made no Release.
+  Extract with `7z x -y pv.zip` on Windows (`templates/ci/build.yml`). Apps that copied the template
+  need the same change before their next release.
 - `if (auto* a = juce::JSON::parse (...).getArray())` dangles (the `var` is a temporary): keep the
   parsed `var` in a local first.
 - `setTitleBarButtonsRequired` during window construction → editor squeezed to its minimum size
