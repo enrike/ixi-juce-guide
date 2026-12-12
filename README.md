@@ -128,7 +128,15 @@ The apps follow the look of the ixi web versions (light UI, slate greys, one acc
   red above 0 dB, click to reset — and Vol), **Rec WAV** (24-bit stereo; Lauki saves to
   Music/Lauki, Slicer asks where), Help, Hide Panel.
 - **Side panel** on the right, in cards (SAMPLES, …, SETTINGS), with a scroll bar if it does not
-  fit. "Hide Panel" hides it.
+  fit. "Hide Panel" hides it. The card that holds the Session row is called **SETTINGS & SESSIONS**
+  (Lauki v0.3.0); sample buttons live in the card with the Sample menu, not in Settings.
+- **Several items selected and their sound changes** (Sample menu, one imported file, a recording
+  "into selected"): every selected item takes the new sound; the ones that were **playing go on with
+  it** (a running one-shot restarts with it), the **stopped ones stay stopped** with it assigned. With a
+  single item selected it starts playing at once, as before. (Lauki v0.3.1, owner decision.)
+- **Trigger feedback**: an item flashes (140 ms) and draws an expanding ring in its own colour
+  (scale 1 → 1.75, fading, 420 ms) **every time it starts**, one-shot or loop, from a click or MIDI.
+  Stopping does not flash. Independent of the "Pad animation" switch. (Lauki v0.3.1.)
 - **Sample library row** (apps with a sample library), under the Sample menu: `Load Sample(s)` (dark,
   the rest of the width) | `delete` | `delete all` (both `ConfirmButton`, danger, a quarter of the width
   each, 6 px gaps). **`delete`** (new, from Lauki) removes the sample shown in the menu from the library;
@@ -139,6 +147,8 @@ The apps follow the look of the ixi web versions (light UI, slate greys, one acc
   `"*.wav;*.aif;*.aiff;*.flac;*.ogg;*.mp3;*.WAV;*.AIF;*.AIFF;*.FLAC;*.OGG;*.MP3"`. On Linux JUCE hands
   the patterns as they are to zenity/kdialog, which match case-sensitively, so `RIDED0.WAV` (common in
   old sound collections) would not show. Drag and drop is not affected (`hasFileExtension` ignores case).
+  Same for session import: `"*.json;*.JSON"` (the save dialog keeps `*.json`, the file is always saved
+  as `.json`).
 - **Buttons**: styles `normal`, `dark` (primary action, e.g. Save, Load), `danger` (destructive,
   rose text on pink), `armed` (confirmation state), `play`/`stop`, `rec`, `active`, plus small
   variants. OFF/ON switches as a two-segment toggle (ON colour per switch).
@@ -263,6 +273,23 @@ The whole state of the app can be saved as a session and switched live.
 - Sample loading on a background thread pool; the audio thread swaps samples through a spin-lock
   and keeps the old one alive (graveyard) until released.
 - Rec WAV: records the master output (24-bit stereo).
+- **SAMPLING card** (apps with a sample library; Lauki v0.3.0, Slicer next): records an input, the
+  app's own output or both into a **new library sample**. Sources: Input 1, Input 2 (mono files),
+  Input 1+2, `<App> output` (after the master), Input + `<App> output` (stereo); fixed while recording.
+  Mini meter in the title row (−60…+6 dBFS, amber mark = Start at) and a badge READY / WAITING /
+  ● REC m:ss.s. **Start at** threshold (all the way left = off, record at once; otherwise wait for the
+  level and keep ~10 ms of pre-roll). **Into selected** switch (off: armed for the next item clicked;
+  on: to the selected items, see §3). Button "Sample" / "■ Stop (R)", shortcut `R`. Every recording is
+  written while it records (`ThreadedWriter`, **32-bit float WAV**, so output above 0 dBFS never clips)
+  to `~/Music/<App>/recordings/rec-NNN.wav` (next free number) and then loaded like an imported file:
+  no memory-only samples, sessions and the plugin state find it by path. **1-minute limit.** The card's
+  settings are plugin state, not session data. Audio side: preallocated buffers only; `captureInput`
+  before the output is written into the buffer, `process` after the master. Code:
+  Lauki `plugin/Source/SampleRecorder.{h,cpp}` (no Lauki dependencies).
+- **Optional audio input** for sampling: a stereo input bus (mono accepted), enabled by default only
+  in the Standalone; disabled by default in VST3/LV2 (the host may enable it; not every host feeds an
+  instrument); an instrument AU (`aumu`) gets none. The input is **never sent to the output**, so the
+  Standalone keeps it unmuted (§4). Input-only sources refuse to start without input channels (toast).
 - **Threads in plugins**: assume any host call can come from another thread. The LV2 wrapper on
   Linux has its own message thread, so `get/setStateInformation` and the destructor arrive on the
   host's thread, while the plugin's message thread keeps running timers, UI and callbacks on the
@@ -321,8 +348,17 @@ The whole state of the app can be saved as a session and switched live.
   (then v1.0.0). First release of a new app: `v0.1.0`.
 - `project(<App> VERSION X.Y.Z)` always equals the tag; the UI shows `v<version>` next to the
   name; DAWs see the same version.
-- Releases only when the user asks, from `main`, after the `main` build passed on the three
-  platforms. Batch fixes rather than one release per fix.
+- Releases only when the user asks, from `main`. Batch fixes rather than one release per fix. Merging
+  builds nothing: the tag build (three platforms, tests, pluginval) is the release check, and the
+  Release is created only if it passes.
+- **Order**: version bump on a branch named **`release-X.Y.Z`** (never `vX.Y.Z`: a branch with the
+  tag's name makes `vX.Y.Z` ambiguous in git) → merge → only then the user creates the tag on the
+  new `main`. Tell the user explicitly "now you can tag".
+- **Tag created too early** (before the bump or a last change was merged; happened twice in
+  Lauki v0.3.x): cancel the tag's run before it creates the Release
+  (`gh api -X POST repos/<owner>/<repo>/actions/runs/<run>/cancel`), merge what was missing, and the
+  user moves the tag: `git push origin :refs/tags/vX.Y.Z && git tag -d vX.Y.Z`, then tag again on
+  `main`. Check that the tag points at the new `main` before watching the build.
 - The **user creates the tag** (sessions cannot): on the web ("Draft a new release" → new tag on
   `main` → Publish) or `git fetch origin && git tag vX.Y.Z origin/main && git push origin vX.Y.Z`.
   CI builds the three platforms and attaches the zips.
