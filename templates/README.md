@@ -17,6 +17,7 @@ Rename `Lauki`/`Slicer`/`<App>` to the app's name and keep the shared behaviour 
 | `session/SessionStore.h`, `session/SessionRow.h` | Session list and logic (other apps refused, suggested name, save/import dialogs, sample lookup, list in the plugin state) and the two Session rows | Slicer |
 | `standalone/StandaloneApp.cpp`, `standalone/MaximiseButton.h` | Custom standalone (Options = Audio/MIDI Settings only, JACK on Linux) and maximise/restore button | Slicer, Lauki |
 | `snippets/TimedMessageLock.h` | **Plugin state from host threads**, without races or deadlocks (lock with a time limit + cached state) | Slicer |
+| `snippets/PitchGrid.h` | Pitch grid Off / Cents / Scale / Harmonic: scales, snapping, harmonic series (no JUCE; DSP and UI). Only for apps with a pitch axis, adapted to the app (§3) | Lauki |
 | `snippets/SpaceKey.h` | Real Space key state on Linux (XQueryKeymap): no stuck move mode after a lost key-up | Lauki |
 | `source/ImageBase64.h`, `source/AudioBridge.h`, `source/NoiseReverb.h` | Images in JSON, lock-free hand-over to the audio thread, noise-IR convolution reverb | SonicPen |
 | `tests/host_tests.cpp` | Test host: loads the built VST3 and LV2 like a DAW (state across formats, threads); CMake lines and Slicer's notes in its header | Lauki |
