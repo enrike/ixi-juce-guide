@@ -82,7 +82,8 @@ here too (and tell the other sessions).
 - **Version**: `project(<App> VERSION X.Y.Z)` is the single source of truth (§8). The UI shows it
   (`JucePlugin_VersionString`; if some targets — e.g. tests — compile the sources without the
   plugin defines, pass it as a define such as `<APP>_VERSION="${PROJECT_VERSION}"`).
-- Assets (ixi logo…) with `juce_add_binary_data(<App>Assets SOURCES Resources/ixi_logo.png)`.
+- Assets (ixi logo…) with `juce_add_binary_data(<App>Assets SOURCES Resources/ixi_logo.png)`. The logo
+  file is in `templates/Resources/ixi_logo.png` (the same in every app; web prototypes use it too).
 - **License: GPL-3.0-or-later.** `LICENSE` file, SPDX header in every source file, a License
   section in the README and a line in the in-app Help.
 - Tests (Lauki's set is the model; Slicer has the plugin-level one):

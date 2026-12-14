@@ -10,6 +10,7 @@ Rename `Lauki`/`Slicer`/`<App>` to the app's name and keep the shared behaviour 
 | `CLAUDE.md` | Working rules for Claude sessions (branches, push/merge only when asked, releases, other sessions) → repo root | Lauki |
 | `ci/build.yml` | GitHub Actions: `plan` job (branches → Linux only; `main`/tags/manual → 3 platforms), build, tests under Xvfb, pluginval, packages, Release on `v*` tags (§7, §8) → `.github/workflows/` | Lauki |
 | `ci/macos-sign.sh`, `ci/macos-signing.md` | macOS signing/notarization when the secrets exist, ad-hoc otherwise → `packaging/`, `docs/` | Lauki |
+| `Resources/ixi_logo.png` | The ixi logo for the top bar (44×28 PNG, white and orange, transparent) → `Resources/`, embedded with `juce_add_binary_data` (§2, §3) | Slicer, Lauki |
 | `look/IxiUiKit.h` | Palette, fonts in CSS px, `StyledButton` styles, **`ConfirmButton`** ("Sure?" 3 s), `Badge`, `SegmentedToggle`, `Heading` (not bold), cards, `IxiLookAndFeel` | Slicer |
 | `ui/Toast.h` | Toast (2400 ms + 180 ms fade, bottom right), IxiUiKit colours | Lauki |
 | `ui/ReselectComboBox.h` | ComboBox that reports re-picking the selected item (reload the current session) | Lauki |
