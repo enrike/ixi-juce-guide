@@ -184,6 +184,14 @@ The apps follow the look of the ixi web versions (light UI, slate greys, one acc
   Help / stops all; `R` = Sampling on / off (SAMPLING card: "● Sample (R)" / "■ Stop (R)"; same key in
   every app with sampling — Slicer moved its Scramble Layers from R to L); Del/Backspace deletes the selection; Shift (also Ctrl/Cmd in Lauki) + click
   adds to the selection; drag on empty space = box selection; right-click = mute or context menu.
+- **Selection mark** (every app with selectable items on the field; owner decision, Dec 2026): a
+  frame **separate from the item**, never a change of the item's own border, which stays free for its
+  state (green = sounding, grey = muted, dashed = empty...). Frame: blue `#2563eb`, **1 px**, **3 px
+  outside** the item's bounds, with a **1 px white line just inside it** (between frame and item) so it
+  reads on any background colour and over coloured shapes. Same frame for one or many selected items;
+  the selected items are drawn on top of the others. JUCE: `g.setColour (Colour (0xff2563eb));
+  g.drawRect (r.expanded (3.0f), 1.0f); g.setColour (Colours::white); g.drawRect (r.expanded (2.0f), 1.0f);`
+  (Replaces Lauki's red 2 px border and Slicer's 2 px #1d4ed8 frame.)
 - MIDI (instrument apps): note 36 = first pad/layer, upward; CC 120/123 = stop all.
 - Redraw: animation at a fixed **15 fps** (moving things, playheads, meters), **60 fps while
   dragging**. No user setting for it.
@@ -550,6 +558,7 @@ its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
 | Help overlay (sections, about, H / ? / Esc), updated with every change | always | §3 |
 | Keyboard: Space, G, Esc, R, Del, Shift+click, box selection, right-click | where the action exists | §3 |
 | Trigger feedback (flash + ring) | apps that trigger items | §3 |
+| Selection mark: blue 1 px frame 3 px out + white 1 px line inside, item border untouched | apps with selectable items | §3 |
 | Sample library row (Load / delete / delete all), chooser filters in both cases | apps that load samples | §3, §10 |
 | Several selected items take a new sound | apps with selectable items that play samples | §3 |
 | Region (Start / Len) selector | **every app that works on a sample, by default** | §3 |
