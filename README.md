@@ -188,6 +188,25 @@ The apps follow the look of the ixi web versions (light UI, slate greys, one acc
 - Redraw: animation at a fixed **15 fps** (moving things, playheads, meters), **60 fps while
   dragging**. No user setting for it.
 - Thin dotted lines for relations drawn on the field.
+- **Region (Start / Len)** (Slicer; Circles prototype). **Every app that works on a sample has it, by
+  default, without asking** (owner decision): it chooses the part of the sample the app works on.
+  - In the sample card, under the sample buttons and a separator: label `Region (Start / Len)`, then a
+    26 px **waveform overview of the whole sample** (110 bars with a violet → pink → orange gradient,
+    `#7c3aed` / `#ec4899` / `#f97316`, on slate 100) with the region between **two handles** (13 px wide,
+    slate 900 with a white border): outside the region darkened (slate 900 at 35 %), the region tinted
+    blue with thin blue top and bottom lines.
+  - Drag a handle to set the start or the end; **drag between the handles to shift both**; **double-click
+    between them** to go back to the whole sample (toast "Region reset to the whole sample (0% – 100%).").
+    Values in 0..1, rounded to 0.001, at least 1 % long (`kMinClipSpan = 0.01`). Tooltip "Drag the
+    handles to set start / end; drag between handles to shift both; double-click between handles to reset".
+  - Under it, three mono 9 px labels: `In 2.80s (35%)` (left), `Len: 2.00s (25%)` (centre, blue `#1d4ed8`),
+    `Out 4.80s (60%)` (right).
+  - Host parameters `clipStart` / `clipEnd` ("Region Start" / "Region End"); session `clip: {start, end}`;
+    `reset to default` and `new session` go back to 0..1. Playheads left outside a new region jump into it
+    (§6); in a granular app grains wrap inside the region.
+  - Adapt where the field shows the sample: in Circles the field shows only the region and a circle's x is
+    its place inside it.
+  - Code: Slicer `Widgets.cpp` (`RegionComponent`), `SlicerModel.h` (`clipBounds`), `InspectorPanel.cpp`.
 - **Pitch grid** (Lauki and Slicer; Circles prototype). **Only where it makes sense**: an app with a
   pitch axis on the field. It may need **adapting to the app being built** — keep the shared parts
   (names, scales, maths, drawing, texts) and write the adaptation in the app's `docs/DECISIONS.md`.
@@ -514,8 +533,9 @@ python-xlib XTEST; crops with ImageMagick.
 ## 12. Checklist of shared features
 
 Go through it when an app (or a web prototype) starts, and again before its first release. "Applies"
-says when an item is expected; an app may leave one out or adapt it, and writes why in its
-`docs/DECISIONS.md`. Add a row whenever something new becomes common.
+says when an item is expected: when it applies, **implement it without asking** (marked "by default"
+where the owner said so explicitly). An app may leave one out or adapt it only with a reason, written in
+its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
 
 | Feature | Applies | Where |
 |---|---|---|
@@ -532,6 +552,7 @@ says when an item is expected; an app may leave one out or adapt it, and writes 
 | Trigger feedback (flash + ring) | apps that trigger items | §3 |
 | Sample library row (Load / delete / delete all), chooser filters in both cases | apps that load samples | §3, §10 |
 | Several selected items take a new sound | apps with selectable items that play samples | §3 |
+| Region (Start / Len) selector | **every app that works on a sample, by default** | §3 |
 | Pitch grid (Off / Cents / Scale / Harmonic) | apps with a pitch axis | §3, `templates/snippets/PitchGrid.h` |
 | SETTINGS card: sessions, pitch range + grid, Background, Hide Guides | always (parts as they apply) | §3, §5 |
 | Sessions: JSON, list in the state, Save / Import / × / new / reset | always | §5, `templates/session/` |
