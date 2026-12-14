@@ -171,6 +171,13 @@ The apps follow the look of the ixi web versions (light UI, slate greys, one acc
 - Redraw: animation at a fixed **15 fps** (moving things, playheads, meters), **60 fps while
   dragging**. No user setting for it.
 - Thin dotted lines for relations drawn on the field.
+- **The field is the whole window.** When porting an app whose original had a fixed, smaller stage
+  (e.g. a Director movie of 800 × 600), the objects are not placed on a letterboxed copy of that stage:
+  the whole usable area of the window (everything but the top bar and the side panel) is the field. Keep
+  positions normalised (0..1) so they follow the window when it is resized, and when distances matter
+  (a radius, a range), measure them in units of the field's height (e.g. the original's stage height =
+  600 units, width = 600 × aspect), so circles stay round and the original's numbers still make sense.
+  (StockSynth v0.1.0, owner decision.)
 
 ---
 
