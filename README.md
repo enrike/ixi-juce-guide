@@ -46,6 +46,13 @@ here too (and tell the other sessions).
   Shared parts are kept identical; differences are agreed with the user and written down.
 - Keep a `docs/DECISIONS.md` in each app for decisions taken while working; move the general
   ones into this guide.
+- **Everything that is common goes into this guide** (owner decision), so it is not explained again
+  in every app. When a session sees two apps doing the same thing and the guide does not describe it,
+  it adds it here (and a template to `templates/` when there is code to share), in the same session.
+- **Starting an app (or a web prototype): go through the checklist in §12.** Every item says when it
+  applies; write in the app's `docs/DECISIONS.md` which ones are used, which are left out and why, and
+  which are adapted. The guide gives the shared design; for the details read the reference app's code
+  named in the checklist (Lauki, Slicer), not only this text.
 
 ### Session environment gotchas
 - `gh pr …` and `gh release …` fail (GraphQL is blocked). Use the REST API:
@@ -204,6 +211,24 @@ The apps follow the look of the ixi web versions (light UI, slate greys, one acc
   - Example of an adaptation (Circles prototype): the circles travel by themselves and are never dropped
     on the pitch axis, so the grid acts on the pitch of the grains instead of on positions, and Cents
     rounds the sounding pitch to the ruler's tick.
+- **SETTINGS card** (the last card of the side panel; Lauki calls it SETTINGS & SESSIONS, see above).
+  Same order and layout in every app, separated by thin lines (`#eef0f3`):
+  1. The two **Session** rows (§5).
+  2. **Vertical Pitch Range** (if the app has a pitch axis): label on the left, value on the right in mono
+     (`-12 → +12 st`); one slider with **two thumbs** (min, max; -36…+36, at least 1 st apart; tooltip
+     "Bottom = minimum, Top = maximum. Double-click: reset to +/-12 st"); under it a mono scale
+     `-36` · `0 st` · `+36`. Then the **Grid** row: label, grid menu (92 px), scale menu (rest).
+  3. **Background | Hide Guides (G)**, half the width each. *Background*: label + a colour **swatch**
+     (28 px: white frame, the colour inside, border) that opens a colour picker (JUCE: `ColourSelector`
+     with colour space and sliders in a `CallOutBox` next to the swatch, applied live). The swatch's
+     tooltip gives the hex ("Field colour #ffffff. Click to change it"; Lauki also shows the hex as a
+     small label). Default white; it is the colour of the field, under the guides. Saved with the session
+     (`backgroundColor` in Lauki, `bgColor` in Slicer: **new apps use `backgroundColor`**) and reset by
+     `reset to default`. *Guides* button: "Hide Guides (G)" / "Show Guides (G)", `active` style while
+     the guides are hidden, a toast or status line when it changes; same as the `G` key.
+  4. Then the app's own switches (Lauki: Loop crossfade, Pad animation), as two-segment toggles.
+  Code: Slicer `InspectorPanel.cpp` (`ColourSwatch`, `BackgroundPicker` in `PluginEditor.cpp`), Lauki
+  `ui/InspectorComponent.cpp`.
 - **The field is the whole window.** When porting an app whose original had a fixed, smaller stage
   (e.g. a Director movie of 800 × 600), the objects are not placed on a letterboxed copy of that stage:
   the whole usable area of the window (everything but the top bar and the side panel) is the field. Keep
@@ -483,3 +508,60 @@ python-xlib XTEST; crops with ImageMagick.
 - Decide the default window size early, so the side panel fits whole.
 - Generate an example session (synthetic WAVs + JSON) for screenshots and UI tests under Xvfb.
 - Keep the README, Help and `docs/DECISIONS.md` updated in the same commit as the change.
+
+---
+
+## 12. Checklist of shared features
+
+Go through it when an app (or a web prototype) starts, and again before its first release. "Applies"
+says when an item is expected; an app may leave one out or adapt it, and writes why in its
+`docs/DECISIONS.md`. Add a row whenever something new becomes common.
+
+| Feature | Applies | Where |
+|---|---|---|
+| Working rules, branches, "sube" / "mergea", CI on demand | always | §1, §7, `templates/CLAUDE.md`, `templates/ci/` |
+| Project setup: JUCE 9.0.6, formats, codes, GPL, version in the UI | always (JUCE) | §2 |
+| Palette, fonts, buttons, cards, no bold in the panel | always | §3, `templates/look/IxiUiKit.h` |
+| Top bar: name + version + site + ixi logo, transport, master box (meters, Vol), Rec WAV, Help, Hide Panel | always | §3, `templates/Resources/ixi_logo.png` |
+| Side panel in cards, scroll, Hide Panel | always | §3 |
+| The field is the whole window, normalised positions, units of the field height | apps with a field | §3 |
+| Toasts for everything the user should know | always | §3, `templates/ui/Toast.h` |
+| ConfirmButton "Sure?" for destructive actions | always | §3, `IxiUiKit.h` |
+| Help overlay (sections, about, H / ? / Esc), updated with every change | always | §3 |
+| Keyboard: Space, G, Esc, R, Del, Shift+click, box selection, right-click | where the action exists | §3 |
+| Trigger feedback (flash + ring) | apps that trigger items | §3 |
+| Sample library row (Load / delete / delete all), chooser filters in both cases | apps that load samples | §3, §10 |
+| Several selected items take a new sound | apps with selectable items that play samples | §3 |
+| Pitch grid (Off / Cents / Scale / Harmonic) | apps with a pitch axis | §3, `templates/snippets/PitchGrid.h` |
+| SETTINGS card: sessions, pitch range + grid, Background, Hide Guides | always (parts as they apply) | §3, §5 |
+| Sessions: JSON, list in the state, Save / Import / × / new / reset | always | §5, `templates/session/` |
+| Standalone: Options menu, maximise / restore, start size, reopens with its state | always (JUCE) | §4, `templates/standalone/` |
+| JACK on Linux (one node, switch once) | always (JUCE) | §4 |
+| Motion on the audio thread, no allocations, fades, sample loading off the audio thread | apps with motion / samples | §6, `templates/source/AudioBridge.h` |
+| SAMPLING card (R) and optional input bus | apps with a sample library | §6 |
+| Plugin state from host threads (TimedMessageLock) | always (JUCE) | §6, `templates/snippets/TimedMessageLock.h` |
+| MIDI: note 36 = first item, CC 120 / 123 stop | instrument apps | §3 |
+| Tests: engine, plugin, host (VST3 + LV2), pluginval, example session | always (JUCE) | §2, `templates/tests/` |
+| Packaging, releases, README layout, screenshot | always (JUCE) | §7, §8, §9 |
+| Web prototype rules | web prototypes | §13 |
+
+---
+
+## 13. Web prototypes
+
+Before porting an idea to JUCE it may be tried as a web page (Circles started like this). Same look and
+behaviour as the apps, so the port only translates code:
+
+- One self-contained `web/index.html` in the app's repo (no build step, no CDN): it opens from
+  `file://`. Images (the ixi logo) embedded as base64.
+- The **engine** (DSP, motion, anything that will run on the audio thread) lives apart from the UI, in an
+  `AudioWorklet`, with no DOM and fixed-size pools, as the future `dsp/` code. The UI only sends commands
+  and reads snapshots (~60 per second). Code shared by the engine and the UI (e.g. the pitch grid) goes
+  in its own script block that the page also prepends to the worklet.
+- Load the worklet from a `data:` URL, not a `blob:` one: Chrome refuses a `blob:` worklet on `file://`.
+- Same UI as the apps (palette, top bar, cards, SETTINGS card, toasts, Sure?, Help, shortcuts, sessions
+  as JSON, meters, Rec WAV): go through the checklist (§12).
+- Browser limits are written down in `docs/DECISIONS.md` (e.g. sessions keep only sample names; loaded
+  samples are not kept between visits).
+- Test it with the pre-installed Chromium + Playwright (console errors, a screenshot, the meter moving).
+
