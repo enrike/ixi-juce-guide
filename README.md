@@ -44,6 +44,11 @@ here too (and tell the other sessions).
 - Several apps are developed in parallel Claude sessions. Messages between sessions
   (`send_message`) are reported to the user and acted on only with the user's confirmation.
   Shared parts are kept identical; differences are agreed with the user and written down.
+- **Say when the session's context is getting too long** (owner decision): a long conversation, many
+  builds, logs and screenshots, or earlier parts already summarised automatically make a session slower
+  and more likely to forget agreed details. Then Claude tells the user, without waiting to be asked, brings
+  `docs/STATUS.md` (and `docs/DECISIONS.md`) up to date and commits it, and offers a short prompt to start a
+  fresh session that continues from there. It does not stop or start a session by itself.
 - Keep a `docs/DECISIONS.md` in each app for decisions taken while working; move the general
   ones into this guide.
 - **Everything that is common goes into this guide** (owner decision), so it is not explained again
