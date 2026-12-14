@@ -181,6 +181,29 @@ The apps follow the look of the ixi web versions (light UI, slate greys, one acc
 - Redraw: animation at a fixed **15 fps** (moving things, playheads, meters), **60 fps while
   dragging**. No user setting for it.
 - Thin dotted lines for relations drawn on the field.
+- **Pitch grid** (Lauki and Slicer; Circles prototype). **Only where it makes sense**: an app with a
+  pitch axis on the field. It may need **adapting to the app being built** — keep the shared parts
+  (names, scales, maths, drawing, texts) and write the adaptation in the app's `docs/DECISIONS.md`.
+  - Selector **Grid**: `Off` (free), `Cents` (the tick marks of the ruler: 10 cents, or 50 when the
+    field is short), `Scale` (the notes of the chosen scale; root = the sample's own pitch, 0 st),
+    `Harmonic` (the harmonic series h1, h2, h3… of the lowest pitch of the range). Next to it the
+    **scale** menu, enabled only with Scale: Chromatic, Major, Minor, Dorian, Lydian, Pentatonic,
+    Minor pentatonic (default), Hirajoshi, Whole tone. Quantised pitches stay inside the pitch range.
+  - In Lauki the grid is where a *dragged* pad lands (pitch only, never pan); with Scale and Harmonic
+    every pad also *sounds* on the grid wherever it is. Off and Cents leave the pitch as positioned.
+  - Pitch range: min and max in semitones (-36 to +36, default ±12; double-click resets).
+  - Drawing (`G` shows / hides it): a dashed line on every semitone (0 st stronger), the ruler of ticks
+    on the left (cents, half semitones, semitones) with semitone labels, solid lines for the Scale /
+    Harmonic grid (root and octaves stronger; `h1`, `h2`… labels on the right), and the axis labels
+    `+ PITCH (+12 st (+1200 ct))` / `- PITCH (…)` in white pills. Lauki caches it in an image.
+  - A toast when the grid or the scale changes ("Every pad plays in the scale (root = each sample's
+    own pitch).", "Scale: Minor pentatonic.", …). Sessions store grid and scale by id (`"scale"`,
+    `"minpenta"`).
+  - Code: `templates/snippets/PitchGrid.h` (no JUCE, used by the DSP and the UI); drawing in Lauki's
+    `ArenaComponent::buildGrid`.
+  - Example of an adaptation (Circles prototype): the circles travel by themselves and are never dropped
+    on the pitch axis, so the grid acts on the pitch of the grains instead of on positions, and Cents
+    rounds the sounding pitch to the ruler's tick.
 - **The field is the whole window.** When porting an app whose original had a fixed, smaller stage
   (e.g. a Director movie of 800 × 600), the objects are not placed on a letterboxed copy of that stage:
   the whole usable area of the window (everything but the top bar and the side panel) is the field. Keep
