@@ -56,6 +56,13 @@ here too (and tell the other sessions).
 - A stop hook may claim "unpushed commits" right after a push: check with
   `git ls-remote origin <branch>`; it is a stale local tracking ref (`git update-ref` fixes it).
   It does not override the "push only when asked" rule.
+- A fresh session container lacks some Linux build deps: install the same apt packages as the CI
+  (`templates/ci/build.yml`), `libxi-dev` included (JUCE 9: `X11/extensions/XInput2.h` not found
+  otherwise), plus `openbox` to run GUI tests with `scripts/run-gui-tests.sh`. (StockSynth v0.1.0.)
+- Porting a Director app: before decompiling the original's Lingo bytecode (ProjectorRays), look for
+  the source text in the script cast members' info (a small RIFX chunk reader is enough); an unprotected
+  `.dir` usually keeps it, comments included. ProjectorRays only for movies saved without it
+  (protected / `.dxr`). (StockSynth v0.1.0.)
 
 ---
 
@@ -151,7 +158,9 @@ The apps follow the look of the ixi web versions (light UI, slate greys, one acc
   as `.json`).
 - **Buttons**: styles `normal`, `dark` (primary action, e.g. Save, Load), `danger` (destructive,
   rose text on pink), `armed` (confirmation state), `play`/`stop`, `rec`, `active`, plus small
-  variants. OFF/ON switches as a two-segment toggle (ON colour per switch).
+  variants. OFF/ON switches as a two-segment toggle (ON colour per switch). A choice of 3+ exclusive options
+  can use the same look with more segments (StockSynth's `ChoiceToggle` for Mode; candidate for
+  `IxiUiKit.h` when a second app needs it).
 - **Destructive actions ask twice**: `ConfirmButton` — first click turns it into **"Sure?"**
   (armed style) for 3 s, a second click confirms. Removing an item from a list (file kept) does
   not ask.
@@ -171,6 +180,13 @@ The apps follow the look of the ixi web versions (light UI, slate greys, one acc
 - Redraw: animation at a fixed **15 fps** (moving things, playheads, meters), **60 fps while
   dragging**. No user setting for it.
 - Thin dotted lines for relations drawn on the field.
+- **The field is the whole window.** When porting an app whose original had a fixed, smaller stage
+  (e.g. a Director movie of 800 × 600), the objects are not placed on a letterboxed copy of that stage:
+  the whole usable area of the window (everything but the top bar and the side panel) is the field. Keep
+  positions normalised (0..1) so they follow the window when it is resized, and when distances matter
+  (a radius, a range), measure them in units of the field's height (e.g. the original's stage height =
+  600 units, width = 600 × aspect), so circles stay round and the original's numbers still make sense.
+  (StockSynth v0.1.0, owner decision.)
 
 ---
 
@@ -321,8 +337,9 @@ The whole state of the app can be saved as a session and switched live.
     from a session: `gh api -X POST repos/<o>/<r>/actions/workflows/build.yml/dispatches -f ref=<branch>`.
   (A fixed `include` cannot be filtered: an include that matches nothing becomes a new entry.)
 - Runners: `macos-latest` (universal), `windows-2022`, and Linux on **`ubuntu-22.04`** (glibc
-  2.35, so the binary runs on older distros). Linux apt deps: ALSA, JACK, X11 libs, freetype, fontconfig, ninja, xvfb.
-  Linux runs the tests under `xvfb-run`.
+  2.35, so the binary runs on older distros). Linux apt deps: ALSA, JACK, X11 libs (including `libxi-dev`: JUCE 9 needs
+  `X11/extensions/XInput2.h`), freetype, fontconfig, ninja, xvfb, openbox. Linux runs the tests
+  with `scripts/run-gui-tests.sh` (Xvfb + openbox: JUCE windows need a window manager).
 - Actions on current versions (Node 24): `actions/checkout@v6`, `upload-artifact@v6`,
   `download-artifact@v7`.
 - **Packaging** (same in every app):
