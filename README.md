@@ -399,6 +399,26 @@ The whole state of the app can be saved as a session and switched live.
   to the common one). Test: load the LV2 in a
   host, change the sample rate several times (it re-instantiates and calls get/setState from the
   host thread), repeat ~25 times.
+- **Following the host's transport** (apps whose events fall on the song's beat grid; SpinDrum v0.1.x,
+  found testing in Ardour 8):
+  - **A start on an event plays it.** When the host starts, loops or seeks, the app places its objects
+    at the new position; if that position is exactly on an event (play from bar 1, a loop that starts on a
+    beat), the event must sound on the first sample, as it would if the song had been playing before it.
+    Placing everything silently on a jump loses the downbeat.
+  - **LV2: JUCE gives no beats.** JUCE's LV2 wrapper passes the song position in samples, the tempo and
+    the bar count, but drops the host's `time:beat` (`getPpqPosition()` is empty). Beats = samples x the
+    current tempo is wrong after any tempo change in the song. While the song plays on (each block starts
+    where the last one ended) add the beats up block by block at each block's tempo; use samples x tempo
+    only after a start, seek or loop. What remains: up to one block at the old tempo per tempo change
+    (Ardour: 3 ms), and a start in the middle of the song after a tempo change is still off the grid.
+    VST3 / AU get the beats from the host.
+  - Test: a host test whose play head counts samples on its own (not derived from the ppq), with a tempo
+    change in the song. A real DAW, headless: Ardour (Ubuntu package) makes a session with `ardour8-lua`
+    (Dummy backend), the plugin state is written into the session (LV2: `plugins/<id>/state1/state.ttl`;
+    VST3: the `<chunk>` preset in the `.ardour` file; VST3 needs a scan first with
+    `/usr/lib/ardour8/ardour-vst3-scanner`), `ardour8-export` renders it, and the onsets are measured
+    against the grid. A copy of the LV2 left in `~/.lv2` makes JUCE's host test see two bundles with the
+    same URI: remove it before `ctest`.
 
 ---
 
