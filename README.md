@@ -2,7 +2,7 @@
 
 How ixi audio's native apps are built, so that every new app starts from the same decisions and
 all of them look, behave, build and ship the same way. Written from **Slicer**
-([enrike/slicer](https://github.com/enrike/slicer)) and **Lauki** ([enrike/Lauki](https://github.com/enrike/Lauki)).
+([enrike/Slicer](https://github.com/enrike/Slicer)) and **Lauki** ([enrike/Lauki](https://github.com/enrike/Lauki)).
 
 **For Claude sessions:** read this whole file before starting a new app, and copy the
 "Working rules" into the new repo's `CLAUDE.md`. **Reuse the files in [`templates/`](templates/)**
