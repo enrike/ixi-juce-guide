@@ -286,8 +286,9 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
      label on the left, value on the right in mono (**`-12 to +12 st`**, default ±12); one slider with **two thumbs** (min, max; -36…+36, at least 1 st apart; tooltip
      "Bottom = minimum, Top = maximum. Double-click: reset to +/-12 st"); under it a mono scale
      `-36` · `0 st` · `+36`. Then the **Grid** row: label, grid menu (92 px), scale menu (rest).
-     Pitch Range and Grid live **here in every app**, not in a card of their own (owner, Dec 2026). Exception:
-     GrainBox (two spaces, one grid per space on a rate axis, in its SPACE card; see its DECISIONS).
+     Pitch Range and Grid live **here in every app**, not in a card of their own (owner, Dec 2026). Exceptions
+     (see each app's DECISIONS): GrainBox (two spaces, one grid per space on a rate axis, in its SPACE card);
+     SonicPen (its own PITCH card — Scale, Key, low note, octaves — a note mapping, not a ±12 st range).
   3. **Background | Hide Guides (G)**, half the width each. *Background*: label + a colour **swatch**
      (28 px: white frame, the colour inside, border) that opens a colour picker (JUCE: `ColourSelector`
      with colour space and sliders in a `CallOutBox` next to the swatch, applied live). The swatch's
@@ -645,7 +646,7 @@ its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
 | Several selected items take a new sound | apps with selectable items that play samples | §3 |
 | Region (Start / End), as Lauki: Full, In / Dur / Out | **every app that works on a sample, by default** | §3, `templates/ui/RegionEditor.h` |
 | Pitch grid (Off / Cents / Scale / Harmonic) | apps with a pitch axis | §3, `templates/snippets/PitchGrid.h` |
-| SETTINGS & SESSIONS card: sessions first, Pitch Range + Grid, Background (no hex), Hide Guides | always (parts as they apply) | §3, §5 |
+| SETTINGS & SESSIONS card: sessions first, Pitch Range + Grid (exceptions: GrainBox, SonicPen), Background (no hex), Hide Guides | always (parts as they apply) | §3, §5 |
 | Sessions: JSON, list in the state, Save / Import / × / new / reset | always | §5, `templates/session/` |
 | Standalone: Options menu, maximise / restore, start size, reopens with its state | always (JUCE) | §4, `templates/standalone/` |
 | JACK on Linux (one node, switch once) | always (JUCE) | §4 |
