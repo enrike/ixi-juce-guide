@@ -75,6 +75,15 @@ here too (and tell the other sessions).
   the source text in the script cast members' info (a small RIFX chunk reader is enough); an unprotected
   `.dir` usually keeps it, comments included. ProjectorRays only for movies saved without it
   (protected / `.dxr`). (StockSynth v0.1.0.)
+- Porting a **SuperCollider** app: the program is plain source (`.sc` / `.rtf` text) inside the app bundle —
+  no decompiling. A `.sit` (StuffIt) archive opens with `unar` / `lsar` (Ubuntu package `unar`). A compiled
+  `.scsyndef` (SynthDef file, version 1) is easy to parse: it gives the constants of one real run (e.g. the
+  `rand` values drawn when the SynthDef was built) and shows multichannel expansion as it really happened. The
+  UGens' exact behaviour comes from SuperCollider's `server/plugins/*.cpp` (raw.githubusercontent.com is
+  reachable from the sessions). (GrainBox v0.1.0.)
+- Building with the **CI runner's compiler** (GCC 11.4, Ubuntu 22.04) before pushing C++ catches what a newer
+  GCC lets through (a missing `#include <cstddef>` broke GrainBox's first branch build): `apt install g++-11`,
+  a second build dir with `-DCMAKE_CXX_COMPILER=g++-11`. (GrainBox v0.1.0.)
 
 ---
 
@@ -130,6 +139,12 @@ here too (and tell the other sessions).
 
 The apps follow the look of the ixi web versions (light UI, slate greys, one accent per state).
 
+**One look for every app** (owner, Dec 2026): `templates/look/IxiUiKit.h` — palette, fonts (×1.18), buttons,
+cards, toggles, icons, the logo link — and the names and texts below. Lauki and SonicPen, which grew their own
+LookAndFeel (no ×1.18, bold buttons, titles and toggles), move to it. Before a release, compare the app with the
+others side by side (build each app's `main`, open them in the same Xvfb at the same size, screenshot): GrainBox's
+`docs/DESIGN-REVIEW.md` is the first such review and lists the differences found in Dec 2026.
+
 - **Palette** (Tailwind slate, from the web versions; common to both apps — slate 300 and amber are
   only used in Slicer): background
   `#ffffff`, panel `#f5f6f8`, border `#cfd4dc`, light border `#e2e8f0`, separator `#eef0f3`,
@@ -142,14 +157,23 @@ The apps follow the look of the ixi web versions (light UI, slate greys, one acc
   small buttons 10; numbers, meters and value labels in mono.
 - **No bold text in the side panel** (the web versions have none); bold only for the app name and
   in the Help text. Card titles (section labels) are not bold either.
-- **Top bar**: app name (sans 14, bold) + `v<version>` (sans 11, muted) + site link
-  `www.ixi-audio.net` + the **ixi logo** (white and orange, no grey frame). No square/icon before
+- **Top bar**: app name (sans 14, bold) + `v<version>` (sans 11, muted) + the **ixi logo** (white and
+  orange, no grey frame, 20 px high), which **is the link to the site**: pointing-hand cursor, tooltip
+  `www.ixi-audio.net`, a click opens https://www.ixi-audio.net (`ixi::ui::LogoLink`). **No text link**
+  (owner, Dec 2026: it replaces the `www.ixi-audio.net` link of the first apps). No square/icon before
   the name. Then transport, the master box (engine badge, L/R meters in dBFS with peak hold —
   red above 0 dB, click to reset — and Vol), **Rec WAV** (24-bit stereo; Lauki saves to
   Music/Lauki, Slicer asks where), Help, Hide Panel.
-- **Side panel** on the right, in cards (SAMPLES, …, SETTINGS), with a scroll bar if it does not
-  fit. "Hide Panel" hides it. The card that holds the Session row is called **SETTINGS & SESSIONS**
-  (Lauki v0.3.0); sample buttons live in the card with the Sample menu, not in Settings.
+  - **Play / Stop** (apps with a global transport): one `StyledButton`, `play` style (blue) "Play" with the
+    triangle icon, `stop` style (green) "Stop" with the square icon while playing (`playIcon` / `stopIcon`,
+    `setIcon`), 78 px; tooltip "Play / Stop (Space)". The same in every app (SonicPen too).
+  - **Hide Panel**: the panel icon (`panelIcon`: a frame with its right part split off) **and** the text,
+    "Hide Panel" / "Show Panel", 104 px (as Slicer; owner, Dec 2026: the icon alone does not say enough).
+  - Other buttons carry no icon (Rec WAV shows only its blinking dot while recording).
+- **Side panel** on the right, in cards (SAMPLES, …, SETTINGS & SESSIONS), with a scroll bar if it does not
+  fit. "Hide Panel" hides it. The last card, which holds the Session rows, is called **SETTINGS & SESSIONS**
+  in every app (Lauki v0.3.0; owner, Dec 2026: Slicer and SonicPen renamed); sample buttons live in the card
+  with the Sample menu, not in Settings.
 - **Several items selected and their sound changes** (Sample menu, one imported file, a recording
   "into selected"): every selected item takes the new sound; the ones that were **playing go on with
   it** (a running one-shot restarts with it), the **stopped ones stay stopped** with it assigned. With a
@@ -157,8 +181,11 @@ The apps follow the look of the ixi web versions (light UI, slate greys, one acc
 - **Trigger feedback**: an item flashes (140 ms) and draws an expanding ring in its own colour
   (scale 1 → 1.75, fading, 420 ms) **every time it starts**, one-shot or loop, from a click or MIDI.
   Stopping does not flash. Independent of the "Pad animation" switch. (Lauki v0.3.1.)
+- **Sample menu** (apps with a sample library): label "Sample" on the left, the menu on the rest of the row.
+  With an empty library, or nothing chosen, it reads **"— Choose or import audio —"** (em dashes,
+  `IXI_EMDASH`; Lauki's text, owner, Dec 2026) — not "No samples" or "— No samples loaded —".
 - **Sample library row** (apps with a sample library), under the Sample menu: `Load Sample(s)` (dark,
-  the rest of the width) | `delete` | `delete all` (both `ConfirmButton`, danger, a quarter of the width
+  no icon, the rest of the width) | `delete` | `delete all` (both `ConfirmButton`, danger, a quarter of the width
   each, 6 px gaps). **`delete`** (new, from Lauki) removes the sample shown in the menu from the library;
   **`delete all`** empties it. Files stay on disk; each is disabled when there is nothing to delete.
   What uses the deleted sample: Lauki empties the pads that play it; Slicer makes the next sample (or the
@@ -201,25 +228,33 @@ The apps follow the look of the ixi web versions (light UI, slate greys, one acc
 - Redraw: animation at a fixed **15 fps** (moving things, playheads, meters), **60 fps while
   dragging**. No user setting for it.
 - Thin dotted lines for relations drawn on the field.
-- **Region (Start / Len)** (Slicer; Circles prototype). **Every app that works on a sample has it, by
-  default, without asking** (owner decision): it chooses the part of the sample the app works on.
-  - In the sample card, under the sample buttons and a separator: label `Region (Start / Len)`, then a
-    26 px **waveform overview of the whole sample** (110 bars with a violet → pink → orange gradient,
-    `#7c3aed` / `#ec4899` / `#f97316`, on slate 100) with the region between **two handles** (13 px wide,
-    slate 900 with a white border): outside the region darkened (slate 900 at 35 %), the region tinted
-    blue with thin blue top and bottom lines.
-  - Drag a handle to set the start or the end; **drag between the handles to shift both**; **double-click
-    between them** to go back to the whole sample (toast "Region reset to the whole sample (0% – 100%).").
-    Values in 0..1, rounded to 0.001, at least 1 % long (`kMinClipSpan = 0.01`). Tooltip "Drag the
-    handles to set start / end; drag between handles to shift both; double-click between handles to reset".
-  - Under it, three mono 9 px labels: `In 2.80s (35%)` (left), `Len: 2.00s (25%)` (centre, blue `#1d4ed8`),
-    `Out 4.80s (60%)` (right).
-  - Host parameters `clipStart` / `clipEnd` ("Region Start" / "Region End"); session `clip: {start, end}`;
-    `reset to default` and `new session` go back to 0..1. Playheads left outside a new region jump into it
-    (§6); in a granular app grains wrap inside the region.
+- **Region (Start / End)** (Lauki's design for every app, owner Dec 2026; first in Slicer as "Start / Len").
+  **Every app that works on a sample has it, by default, without asking** (owner decision): it chooses the
+  part of the sample the app works on. Code: **`templates/ui/RegionEditor.h`** (`RegionEditor` +
+  `RegionSection`, needs `IxiUiKit.h`): copy it, do not redraw it.
+  - In the sample card, under the sample buttons and a separator: label `Region (Start / End)` (sans 11,
+    tooltip "Double-click the region to reset to 0-100%") with a small **`Full`** button on the right
+    (40 × 18, font 10; tooltip "Reset to full region (0% - 100%). Also: double-click the region").
+  - Under them a 26 px **waveform overview of the whole sample**: 120 bars with a violet → pink → orange
+    gradient (`#7c3aed` / `#ec4899` / `#f97316`) on slate 100 (a flat slate 300 line without a sample);
+    outside the region darkened (slate 900 at 35 %), the region tinted light blue (`#3b82f6` at 10 %, 16 %
+    while it is dragged); two **12 px handles** (slate 900, white 1 px border), kept inside the bar; slate
+    300 frame. Tooltip "Drag the handles to set Start/End, drag the band to move the region. Double-click:
+    reset 0-100%".
+  - Mouse: drag a handle to move that edge; **a click outside the band moves the nearest edge there** and
+    keeps dragging it; **drag the band to move the whole region** (its length stays); **double-click
+    anywhere** or `Full` = 0 … 100 % (with a toast, e.g. "Region reset to the whole sample (0% – 100%).").
+    At least 1 % long (`kMinGap = 0.01`).
+  - Under it, three mono 9 px labels (3 px gap): `In 2.80s (35%)` (left), `Dur: 2.00s` (centre, blue
+    `#1d4ed8`), `Out 4.80s (60%)` (right). Whole section: `RegionSection::kHeight` = 62 px.
+  - The app owns the values: `setValues (start, end, seconds)` from its sync / timer, `editor.setPeaks (id,
+    peaks)`, apply `editor.onChange`. Where the region is host parameters (`clipStart` / `clipEnd`, "Region
+    Start" / "Region End"), `onGestureStart` / `onGestureEnd` wrap a drag, `Full` and the double-click.
+    Session `clip: {start, end}` (Lauki stores it per pad as `trimStart` / `trimEnd`); `reset to default`
+    and `new session` go back to 0..1. Playheads left outside a new region jump into it (§6); in a granular
+    app grains wrap inside the region.
   - Adapt where the field shows the sample: in Circles the field shows only the region and a circle's x is
     its place inside it.
-  - Code: Slicer `Widgets.cpp` (`RegionComponent`), `SlicerModel.h` (`clipBounds`), `InspectorPanel.cpp`.
 - **Pitch grid** (Lauki and Slicer; Circles prototype). **Only where it makes sense**: an app with a
   pitch axis on the field. It may need **adapting to the app being built** — keep the shared parts
   (names, scales, maths, drawing, texts) and write the adaptation in the app's `docs/DECISIONS.md`.
@@ -230,7 +265,8 @@ The apps follow the look of the ixi web versions (light UI, slate greys, one acc
     Minor pentatonic (default), Hirajoshi, Whole tone. Quantised pitches stay inside the pitch range.
   - In Lauki the grid is where a *dragged* pad lands (pitch only, never pan); with Scale and Harmonic
     every pad also *sounds* on the grid wherever it is. Off and Cents leave the pitch as positioned.
-  - Pitch range: min and max in semitones (-36 to +36, default ±12; double-click resets).
+  - **Pitch Range**: min and max in semitones (-36 to +36, default ±12; double-click resets), shown as
+    `-12 to +12 st`.
   - Drawing (`G` shows / hides it): a dashed line on every semitone (0 st stronger), the ruler of ticks
     on the left (cents, half semitones, semitones) with semitone labels, solid lines for the Scale /
     Harmonic grid (root and octaves stronger; `h1`, `h2`… labels on the right), and the axis labels
@@ -243,18 +279,20 @@ The apps follow the look of the ixi web versions (light UI, slate greys, one acc
   - Example of an adaptation (Circles prototype): the circles travel by themselves and are never dropped
     on the pitch axis, so the grid acts on the pitch of the grains instead of on positions, and Cents
     rounds the sounding pitch to the ruler's tick.
-- **SETTINGS card** (the last card of the side panel; Lauki calls it SETTINGS & SESSIONS, see above).
+- **SETTINGS & SESSIONS card** (the last card of the side panel, title `SETTINGS & SESSIONS` in every app).
   Same order and layout in every app, separated by thin lines (`#eef0f3`):
-  1. The two **Session** rows (§5).
-  2. **Vertical Pitch Range** (if the app has a pitch axis): label on the left, value on the right in mono
-     (`-12 → +12 st`); one slider with **two thumbs** (min, max; -36…+36, at least 1 st apart; tooltip
+  1. The two **Session** rows (§5), always first (StockSynth moves them up).
+  2. **Pitch Range** (if the app has a pitch axis; the label is "Pitch Range" in every app, owner Dec 2026):
+     label on the left, value on the right in mono (**`-12 to +12 st`**, default ±12); one slider with **two thumbs** (min, max; -36…+36, at least 1 st apart; tooltip
      "Bottom = minimum, Top = maximum. Double-click: reset to +/-12 st"); under it a mono scale
      `-36` · `0 st` · `+36`. Then the **Grid** row: label, grid menu (92 px), scale menu (rest).
+     Pitch Range and Grid live **here in every app**, not in a card of their own (owner, Dec 2026). Exception:
+     GrainBox (two spaces, one grid per space on a rate axis, in its SPACE card; see its DECISIONS).
   3. **Background | Hide Guides (G)**, half the width each. *Background*: label + a colour **swatch**
      (28 px: white frame, the colour inside, border) that opens a colour picker (JUCE: `ColourSelector`
      with colour space and sliders in a `CallOutBox` next to the swatch, applied live). The swatch's
-     tooltip gives the hex ("Field colour #ffffff. Click to change it"; Lauki also shows the hex as a
-     small label). Default white; it is the colour of the field, under the guides. Saved with the session
+     tooltip gives the hex ("Field colour #ffffff. Click to change it"); **no hex label** next to it
+     (owner, Dec 2026; Lauki and SpinDrum drop theirs). Default white; it is the colour of the field, under the guides. Saved with the session
      (`backgroundColor` in Lauki, `bgColor` in Slicer: **new apps use `backgroundColor`**) and reset by
      `reset to default`. *Guides* button: "Hide Guides (G)" / "Show Guides (G)", `active` style while
      the guides are hidden, a toast or status line when it changes; same as the `G` key.
@@ -502,6 +540,25 @@ python-xlib XTEST; crops with ImageMagick.
 
 ## 10. Pitfalls already hit (JUCE / platforms)
 
+- **The host test opens the plugin's editor**: run `ctest` (or the host test) under
+  `scripts/run-gui-tests.sh`; without an X display it crashes in JUCE's `XEmbedComponent` right after
+  "editor created". (GrainBox.)
+- **ASan + UBSan run of the tests**: `templates/scripts/asan-build.sh` (an example from GrainBox: change the
+  target names) builds the engine, plugin and host tests with `-fsanitize=address,undefined
+  -fno-sanitize-recover=undefined` (RelWithDebInfo, `-O1`, IPO off, as `tsan-build.sh`) and runs them; any
+  report stops the binary. JUCE 9.0.6's **LV2 host** (only the test host uses it) reads an uninitialised
+  `bool` (`juce_LV2PluginFormat.cpp`, `ConfiguredEditorComponent::resizingSelf`, when the plugin's UI asks for
+  a resize while it is being built): the script compiles the host test's `juce_audio_processors.cpp` again with
+  `-fno-sanitize=bool`; the plugin keeps every check. (GrainBox v0.1.0.)
+- **Synthetic mouse drags in the plugin tests**: a `mouseDrag` that checks
+  `ModifierKeys::getCurrentModifiersRealtime().isAnyMouseButtonDown()` ends the drag at once with the tests'
+  synthetic events; trust the event in `mouseDrag` and catch a lost mouse-up in the timer instead, so the tests
+  can drag for real. (GrainBox.)
+- **Field positions as host parameters** (GrainBox's boxes): a custom `NormalisableRange` whose
+  `convertFrom0to1` / `convertTo0to1` is the app's own warp makes the parameter's normalised value equal the
+  position on the field; a drag is `setValueNotifyingHost (position)` between `beginChangeGesture` /
+  `endChangeGesture` (one gesture per drag, opened on the first movement) and the field just reads
+  `getValue()`, so automation moves the item. (GrainBox decision 16.)
 - **`unzip` is gone from the GitHub Windows runner** (Dec 2026): the pluginval step failed with
   `unzip: command not found` (exit 127) after the tests had passed, so the tag build made no Release.
   Extract with `7z x -y pv.zip` on Windows (`templates/ci/build.yml`). Apps that copied the template
@@ -574,8 +631,8 @@ its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
 |---|---|---|
 | Working rules, branches, "sube" / "mergea", CI on demand | always | §1, §7, `templates/CLAUDE.md`, `templates/ci/` |
 | Project setup: JUCE 9.0.6, formats, codes, GPL, version in the UI | always (JUCE) | §2 |
-| Palette, fonts, buttons, cards, no bold in the panel | always | §3, `templates/look/IxiUiKit.h` |
-| Top bar: name + version + site + ixi logo, transport, master box (meters, Vol), Rec WAV, Help, Hide Panel | always | §3, `templates/Resources/ixi_logo.png` |
+| One look: palette, fonts, buttons, cards, no bold in the panel (Lauki and SonicPen too) | always | §3, `templates/look/IxiUiKit.h` |
+| Top bar: name + version + ixi logo as the site link (no text link), Play / Stop with icons, master box (meters, Vol), Rec WAV, Help, Hide Panel with icon + text | always | §3, `templates/Resources/ixi_logo.png`, `IxiUiKit.h` (`LogoLink`, `playIcon`, `stopIcon`, `panelIcon`) |
 | Side panel in cards, scroll, Hide Panel | always | §3 |
 | The field is the whole window, normalised positions, units of the field height | apps with a field | §3 |
 | Toasts for everything the user should know | always | §3, `templates/ui/Toast.h` |
@@ -584,11 +641,11 @@ its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
 | Keyboard: Space, G, Esc, R, Del, Shift+click, box selection, right-click | where the action exists | §3 |
 | Trigger feedback (flash + ring) | apps that trigger items | §3 |
 | Selection mark: blue 1 px frame 3 px out + white 1 px line inside, item border untouched | apps with selectable items | §3 |
-| Sample library row (Load / delete / delete all), chooser filters in both cases | apps that load samples | §3, §10 |
+| Sample menu ("— Choose or import audio —" when empty), library row (Load / delete / delete all), chooser filters in both cases | apps that load samples | §3, §10 |
 | Several selected items take a new sound | apps with selectable items that play samples | §3 |
-| Region (Start / Len) selector | **every app that works on a sample, by default** | §3 |
+| Region (Start / End), as Lauki: Full, In / Dur / Out | **every app that works on a sample, by default** | §3, `templates/ui/RegionEditor.h` |
 | Pitch grid (Off / Cents / Scale / Harmonic) | apps with a pitch axis | §3, `templates/snippets/PitchGrid.h` |
-| SETTINGS card: sessions, pitch range + grid, Background, Hide Guides | always (parts as they apply) | §3, §5 |
+| SETTINGS & SESSIONS card: sessions first, Pitch Range + Grid, Background (no hex), Hide Guides | always (parts as they apply) | §3, §5 |
 | Sessions: JSON, list in the state, Save / Import / × / new / reset | always | §5, `templates/session/` |
 | Standalone: Options menu, maximise / restore, start size, reopens with its state | always (JUCE) | §4, `templates/standalone/` |
 | JACK on Linux (one node, switch once) | always (JUCE) | §4 |

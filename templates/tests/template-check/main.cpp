@@ -4,6 +4,7 @@
 #include "session/SessionRow.h"
 #include "snippets/TimedMessageLock.h"
 #include "standalone/MaximiseButton.h"
+#include "ui/RegionEditor.h"
 #include <iostream>
 static int fails = 0;
 static void check (bool ok, const char* what) { std::cout << (ok ? "  [ok]   " : "  [FAIL] ") << what << std::endl; if (! ok) ++fails; }
@@ -56,6 +57,24 @@ int main (int, char** argv)
     t.join();   // the message thread is busy here (joining), so the lock cannot be had
     check (gaveUp, "TimedMessageLock gives up when the message thread is blocked");
     ixi::MaximiseButton mb; juce::ignoreUnused (mb);
+    // Region (Start / End) as Lauki: values, Full / double-click with gestures, labels
+    {
+        ixi::ui::RegionSection rs; rs.setBounds (0, 0, 262, ixi::ui::RegionSection::kHeight);
+        float s0 = -1, e0 = -1; int gestures = 0, resets = 0;
+        rs.editor.onChange = [&] (float s, float e) { s0 = s; e0 = e; };
+        rs.editor.onGestureStart = [&] { ++gestures; };
+        rs.editor.onGestureEnd = [&] { --gestures; };
+        rs.editor.onReset = [&] { ++resets; };
+        rs.editor.setPeaks (1, std::vector<float> (512, 0.5f));
+        rs.setValues (0.25f, 0.75f, 4.0);
+        check (juce::approximatelyEqual (rs.editor.start(), 0.25f) && juce::approximatelyEqual (rs.editor.end(), 0.75f), "RegionSection shows the values");
+        rs.editor.reset();
+        check (juce::approximatelyEqual (s0, 0.0f) && juce::approximatelyEqual (e0, 1.0f) && gestures == 0 && resets == 1, "Full: 0..1, one closed gesture, onReset");
+        rs.setValues (0.25f, 0.75f, 4.0);
+        juce::ignoreUnused (rs.createComponentSnapshot (rs.getLocalBounds()));
+        ixi::ui::LogoLink logo (juce::Image (juce::Image::ARGB, 44, 28, true));
+        check (logo.idealWidth() == 31, "LogoLink keeps the logo's proportions at 20 px");
+    }
     juce::LookAndFeel::setDefaultLookAndFeel (nullptr);
     std::cout << (fails == 0 ? "ALL TEMPLATE CHECKS PASSED" : "FAILED") << std::endl;
     return fails;

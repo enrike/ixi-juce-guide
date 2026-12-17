@@ -11,8 +11,9 @@ Rename `Lauki`/`Slicer`/`<App>` to the app's name and keep the shared behaviour 
 | `ci/build.yml` | GitHub Actions: `plan` job (branches → Linux only; `main`/tags/manual → 3 platforms), build, tests under Xvfb, pluginval, packages, Release on `v*` tags (§7, §8) → `.github/workflows/` | Lauki |
 | `ci/macos-sign.sh`, `ci/macos-signing.md` | macOS signing/notarization when the secrets exist, ad-hoc otherwise → `packaging/`, `docs/` | Lauki |
 | `Resources/ixi_logo.png` | The ixi logo for the top bar (44×28 PNG, white and orange, transparent) → `Resources/`, embedded with `juce_add_binary_data` (§2, §3) | Slicer, Lauki |
-| `look/IxiUiKit.h` | Palette, fonts in CSS px, `StyledButton` styles, **`ConfirmButton`** ("Sure?" 3 s), `Badge`, `SegmentedToggle`, `Heading` (not bold), cards, `IxiLookAndFeel` | Slicer |
+| `look/IxiUiKit.h` | Palette, fonts in CSS px, `StyledButton` styles, **`ConfirmButton`** ("Sure?" 3 s), `Badge`, `SegmentedToggle`, `Heading` (not bold), cards, `IxiLookAndFeel`, top-bar icons `playIcon` / `stopIcon` / `panelIcon`, **`LogoLink`** (the ixi logo is the site link) | Slicer, GrainBox |
 | `ui/Toast.h` | Toast (2400 ms + 180 ms fade, bottom right), IxiUiKit colours | Lauki |
+| `ui/RegionEditor.h` | **Region (Start / End)** as Lauki: `RegionEditor` (waveform, handles, band) + `RegionSection` (title, Full, In / Dur / Out); gesture callbacks for host parameters (§3) | Lauki, GrainBox |
 | `ui/ReselectComboBox.h` | ComboBox that reports re-picking the selected item (reload the current session) | Lauki |
 | `session/SessionStore.h`, `session/SessionRow.h` | Session list and logic (other apps refused, suggested name, save/import dialogs, sample lookup, list in the plugin state) and the two Session rows | Slicer |
 | `standalone/StandaloneApp.cpp`, `standalone/MaximiseButton.h` | Custom standalone (Options = Audio/MIDI Settings only, JACK on Linux) and maximise/restore button | Slicer, Lauki |
@@ -24,3 +25,4 @@ Rename `Lauki`/`Slicer`/`<App>` to the app's name and keep the shared behaviour 
 | `tests/template-check/` | Compiles all templates together and checks the session logic | Slicer |
 | `scripts/screenshot.sh` | Screenshot (and crop) of the Linux Standalone under Xvfb, optional demo HOME | Lauki |
 | `scripts/run-gui-tests.sh`, `scripts/tsan-build.sh`, `scripts/kwin-maximise-check.py` | GUI tests under Xvfb + openbox, ThreadSanitizer build, maximise check under KWin | Slicer |
+| `scripts/asan-build.sh` | ASan + UBSan build and run of the engine, plugin and host tests (example: rename the targets), with the JUCE LV2-host workaround (§10) | GrainBox |
