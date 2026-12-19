@@ -407,8 +407,17 @@ The whole state of the app can be saved as a session and switched live.
   once on mouse-up.
 - Stop with a short fade-out (30 ms), never a hard cut.
 - Sample loading on a background thread pool; the audio thread swaps samples through a spin-lock
-  and keeps the old one alive (graveyard) until released.
-- Rec WAV: records the master output (24-bit stereo).
+  and keeps the old one alive (graveyard) until released. A whole file decoded to float can take
+  gigabytes, and a damaged FLAC / Ogg header can claim hours (JUCE 9 does refuse a WAV whose data chunk
+  is longer than the file): refuse files over a length limit (Slicer: 30 minutes) and catch
+  `std::bad_alloc` around the allocation, since an exception on the loader thread terminates the app
+  (or the host). The job checks `ThreadPoolJob::getCurrentThreadPoolJob()->shouldExit()` between files
+  and between chunks of the read, so destroying the processor does not wait for a long load.
+- Rec WAV: records the master output (24-bit stereo; a mono output is written to both channels). The
+  audio thread only **try-locks** the writer (`SpinLock::ScopedTryLockType`; skip the block if it is
+  taken), never a `CriticalSection`; count the frames written, so stopping with none (engine suspended)
+  says "Nothing was recorded" instead of offering an empty file (JUCE's WAV header is ~100 bytes, so a
+  "file larger than 44 bytes" check does not work).
 - **SAMPLING card** (apps with a sample library; Lauki v0.3.0, Slicer next): records an input, the
   app's own output or both into a **new library sample**. Sources: Input 1, Input 2 (mono files),
   Input 1+2, `<App> output` (after the master), Input + `<App> output` (stereo); fixed while recording.
@@ -426,6 +435,11 @@ The whole state of the app can be saved as a session and switched live.
   in the Standalone; disabled by default in VST3/LV2 (the host may enable it; not every host feeds an
   instrument); an instrument AU (`aumu`) gets none. The input is **never sent to the output**, so the
   Standalone keeps it unmuted (§4). Input-only sources refuse to start without input channels (toast).
+  **Also when the host bypasses the plugin**: override `processBlockBypassed` to clear the buffer
+  (and the MIDI); JUCE's default leaves the input channels as they are, so a bypass passes the input
+  through. The buffer has max(in, out) channels: render and meter `getTotalNumOutputChannels()`
+  channels (a mono output with a stereo input gets two; the host hears the first, which must carry
+  the mono downmix). (Slicer code review, Dec 2026.)
 - **Threads in plugins**: assume any host call can come from another thread. The LV2 wrapper on
   Linux has its own message thread, so `get/setStateInformation` and the destructor arrive on the
   host's thread, while the plugin's message thread keeps running timers, UI and callbacks on the
@@ -584,6 +598,9 @@ python-xlib XTEST; crops with ImageMagick.
   (KDE trackpad, focus change) leaves the key "down" forever → ask the X server with
   `XQueryKeymap` (dlopen `libX11.so.6` with RTLD_NOLOAD) on key events and in a timer.
   Reproduce with xdotool: keydown, switch focus, keyup.
+- A drag cancelled from outside (Slicer: H opens Help in the middle of a node drag and resets the
+  drag) must still call `endChangeGesture` for every gesture the drag began, or the host keeps the
+  parameter "touched" and touch / latch automation goes on writing.
 - Drags stuck after a lost mouseUp: in `mouseDrag` check
   `ModifierKeys::getCurrentModifiersRealtime().isAnyMouseButtonDown()`; in `mouseDown` end any
   previous drag.
