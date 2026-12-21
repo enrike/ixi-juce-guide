@@ -513,7 +513,8 @@ The whole state of the app can be saved as a session and switched live.
     `zip -qry` on Linux (keeps symlinks and the executable bit).
 - **Release job** (on `v*` tags, `permissions: contents: write`): downloads the zips and, if the
   release already exists (created on the web), `gh release upload --clobber`; otherwise
-  `gh release create --title "<App> vX.Y.Z" --generate-notes`.
+  `gh release create --title "<App> vX.Y.Z" --generate-notes`. Then, while macOS is unsigned, it appends the
+  macOS opening notes to the Release (§8), so they are never pasted by hand.
 - macOS: universal binary checked with `lipo`; optional signing with repository secrets (ad-hoc
   signature if there are none — Lauki `packaging/macos-sign.sh`, `docs/macos-signing.md`).
 - macOS runners are sometimes cancelled for lack of capacity: "Re-run failed jobs".
@@ -543,8 +544,11 @@ The whole state of the app can be saved as a session and switched live.
 - Old test releases are marked **pre-release** (by the user, on the web).
 - macOS builds are **unsigned** (no certificate yet). Say so in the README **and in every Release's notes**.
   Right-click → Open is no longer enough on macOS 15 (Sequoia) and later, and plugins need their own
-  command. Text used in Slicer v0.4.1 (replace every `<App>`: Slicer v0.4.0's notes, copied from GrainBox,
-  still said `GrainBox.app`):
+  command. **The release job adds this text by itself** (`templates/ci/build.yml`, step "macOS notes in the
+  Release"): after the notes written on the web or generated, once (it checks for "not signed or notarized"),
+  with the app's name, and not when the `MACOS_CERTIFICATE` secret exists. Nobody pastes it by hand (owner,
+  Dec 2026; StockSynth v0.2.0). Change the app name in that step's `sed` when copying the workflow. The text
+  (from Slicer v0.4.1; v0.4.0's notes, copied from GrainBox by hand, still said `GrainBox.app`):
 
   ```
   **macOS:** the packages are not signed or notarized yet, so macOS blocks them the first time:
