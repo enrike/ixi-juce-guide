@@ -251,6 +251,19 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   ticks): nothing. Where the items have names or numbers, the menu adds `copy sound to ▸` with them (to
   that one item). First in SpinDrum (`FieldComponent`: `Drag::Sound`, `Model::soundTargets` / `copySound`).
   Apps that already use Alt + drag (Shell: path recording) keep it; do not use Alt or a letter key for this.
+- **Audio files dropped on an item** (owner decision, Dec 2026; **every app where items are tied to sounds**,
+  by default). Dropping audio files from the file manager **on an item** gives that item the first file (all
+  of them go to the library); dropped on a **selected** item, the whole selection gets it (the same rule as
+  the right-button drag). The selection does not change; the panel's sound changes only when the item it
+  shows got the new one. While the files are dragged over an item (`fileDragMove`, the item under the point),
+  the items that will get the sound are **ringed in blue** as in the right-button drag, and a dark label at the
+  top of the field says it ("Drop here: spin 4 (3 squares) gets this sound", "Drop here: the 3 selected pads
+  get this sound") instead of the full-window "Drop audio files or .json sessions" overlay, so the field stays
+  visible. Dropped anywhere else: as before (the selected items and the panel get the first file; `.json`
+  files are sessions). The load is asynchronous: pass the target ids to the loader and apply the sound to
+  them when it ends, so a selection change meanwhile does not move it. The toast says where it went ("Loaded
+  "kick" (0.20 s) · on spin 4."). First in SpinDrum (`SpinDrumEditor::fileDragMove` / `filesDropped`,
+  `Model::dropTargets`, `importAudioFiles (files, toSpins)`).
 - **Selection mark** (every app with selectable items on the field; owner decision, Dec 2026): a
   frame **separate from the item**, never a change of the item's own border, which stays free for its
   state (green = sounding, grey = muted, dashed = empty...). Frame: blue `#2563eb`, **1 px**, **3 px
@@ -725,6 +738,7 @@ its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
 | Keyboard: Space, G, Esc, R, Del, Shift+click, box selection, right-click | where the action exists | §3 |
 | Item context menu (right-click at mouse up): header, the sound (mute, reverse sound, import sound…, sound ▸, copy sound to ▸), the app's own, clone, delete, the whole field | apps with items that have a sound | §3 |
 | Copy a sound by dragging with the right button (copy cursor, dotted line, targets ringed, selection rule, toast) | apps with items tied to sounds | §3 |
+| Audio files dropped on an item: that item (or its selection) gets the first one; targets ringed while dragging | **apps with items tied to sounds, by default** | §3 |
 | Trigger feedback (flash + ring) | apps that trigger items | §3 |
 | Selection mark: blue 1 px frame 3 px out + white 1 px line inside, item border untouched | apps with selectable items | §3 |
 | Sample menu ("— Choose or import audio —" when empty), library row (Load / delete / delete all), chooser filters in both cases | apps that load samples | §3, §10 |
