@@ -166,7 +166,9 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   Music/Lauki, Slicer asks where), Help, Hide Panel.
   - **Play / Stop** (apps with a global transport): one `StyledButton`, `play` style (blue) "Play" with the
     triangle icon, `stop` style (green) "Stop" with the square icon while playing (`playIcon` / `stopIcon`,
-    `setIcon`), 78 px; tooltip "Play / Stop (Space)". The same in every app (SonicPen too).
+    `setIcon`), 78 px; tooltip "Play / Stop (Space)". The same in every app (SonicPen too). The editor's
+    timer sets text, style and icon **only when the play state changes** (`setIcon` always repaints; Slicer
+    was repainting it several times a second while idle).
   - **Hide Panel**: the panel icon (`panelIcon`: a frame with its right part split off) **and** the text,
     "Hide Panel" / "Show Panel", 104 px (as Slicer; owner, Dec 2026: the icon alone does not say enough).
   - Other buttons carry no icon (Rec WAV shows only its blinking dot while recording).
@@ -406,6 +408,10 @@ The whole state of the app can be saved as a session and switched live.
   + 5 ms fade in; Lauki: checks every 32-sample sub-block, 2 ms fade). Region edits relocate at
   once on mouse-up.
 - Stop with a short fade-out (30 ms), never a hard cut.
+- Master gain (smoothed, tau 15 ms): the per-sample loop only while the gain moves; once settled
+  (|target − current| < 1e-6, then current = target) one `FloatVectorOperations::multiply` per output
+  channel, and the meter peaks from `buffer.getMagnitude`. Take the channel pointers once per block, not
+  per sample. (Slicer code review, Dec 2026.)
 - Sample loading on a background thread pool; the audio thread swaps samples through a spin-lock
   and keeps the old one alive (graveyard) until released. A whole file decoded to float can take
   gigabytes, and a damaged FLAC / Ogg header can claim hours (JUCE 9 does refuse a WAV whose data chunk
@@ -418,7 +424,7 @@ The whole state of the app can be saved as a session and switched live.
   taken), never a `CriticalSection`; count the frames written, so stopping with none (engine suspended)
   says "Nothing was recorded" instead of offering an empty file (JUCE's WAV header is ~100 bytes, so a
   "file larger than 44 bytes" check does not work).
-- **SAMPLING card** (apps with a sample library; Lauki v0.3.0, Slicer next): records an input, the
+- **SAMPLING card** (apps with a sample library; Lauki v0.3.0, Slicer): records an input, the
   app's own output or both into a **new library sample**. Sources: Input 1, Input 2 (mono files),
   Input 1+2, `<App> output` (after the master), Input + `<App> output` (stereo); fixed while recording.
   Mini meter in the title row (−60…+6 dBFS, amber mark = Start at) and a badge READY / WAITING /
@@ -429,7 +435,8 @@ The whole state of the app can be saved as a session and switched live.
   to `~/Music/<App>/recordings/rec-NNN.wav` (next free number) and then loaded like an imported file:
   no memory-only samples, sessions and the plugin state find it by path. **1-minute limit.** The card's
   settings are plugin state, not session data. Audio side: preallocated buffers only; `captureInput`
-  before the output is written into the buffer, `process` after the master. Code:
+  before the output is written into the buffer, `process` after the master; `process` returns at once if
+  `prepare()` has not run yet (its scratch buffers are still empty). Code:
   Lauki `plugin/Source/SampleRecorder.{h,cpp}` (no Lauki dependencies).
 - **Optional audio input** for sampling: a stereo input bus (mono accepted), enabled by default only
   in the Standalone; disabled by default in VST3/LV2 (the host may enable it; not every host feeds an
@@ -534,8 +541,24 @@ The whole state of the app can be saved as a session and switched live.
   `main` → Publish) or `git fetch origin && git tag vX.Y.Z origin/main && git push origin vX.Y.Z`.
   CI builds the three platforms and attaches the zips.
 - Old test releases are marked **pre-release** (by the user, on the web).
-- macOS builds are **unsigned** (no certificate yet): first launch with right-click → Open, or
-  `xattr -dr com.apple.quarantine <App>.app`. Say so in the README.
+- macOS builds are **unsigned** (no certificate yet). Say so in the README **and in every Release's notes**.
+  Right-click → Open is no longer enough on macOS 15 (Sequoia) and later, and plugins need their own
+  command. Text used in Slicer v0.4.1 (replace every `<App>`: Slicer v0.4.0's notes, copied from GrainBox,
+  still said `GrainBox.app`):
+
+  ```
+  **macOS:** the packages are not signed or notarized yet, so macOS blocks them the first time:
+
+  - **App:** right-click `<App>.app` → Open → Open. On macOS 15 (Sequoia) and later, try to open it once,
+    then go to System Settings → Privacy & Security and click "Open Anyway".
+  - **Plugins (VST3 / AU):** after copying them, remove the quarantine flag in Terminal, or the DAW may not
+    load them:
+
+        xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/<App>.vst3
+        xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/<App>.component
+
+    The same command works for the app: `xattr -dr com.apple.quarantine /path/to/<App>.app`.
+  ```
 
 ---
 
@@ -605,6 +628,12 @@ python-xlib XTEST; crops with ImageMagick.
   `ModifierKeys::getCurrentModifiersRealtime().isAnyMouseButtonDown()`; in `mouseDown` end any
   previous drag.
 - Partial repaint: when a component moves, also invalidate its old rectangle, or traces remain.
+- **Idle CPU from the editor's timers.** Editors refresh their widgets from timers several times a second,
+  so a setter that always repaints keeps the GUI busy while nothing changes (Slicer repainted ~35 buttons a
+  second while idle). Setters compare before repainting (`IxiUiKit.h`: `StyledButton::setStyle / setFontPx
+  / setRadius`); `setIcon` and similar setters that cannot compare are called only on a real change. Work
+  done every frame (Slicer's field "signatures" that decide whether to redraw) reuses member scratch
+  vectors (`clear()` keeps the capacity) instead of allocating new ones. (Slicer code review, Dec 2026.)
 - JUCE's LV2 host on Windows/macOS does not detect an instrument without the LV2 spec installed;
   in tests read the bundle's `dsp.ttl`.
 - `JucePlugin_VersionString` is missing in targets that compile the sources separately (tests):
@@ -670,6 +699,7 @@ its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
 | Motion on the audio thread, no allocations, fades, sample loading off the audio thread | apps with motion / samples | §6, `templates/source/AudioBridge.h` |
 | SAMPLING card (R) and optional input bus | apps with a sample library | §6 |
 | Plugin state from host threads (TimedMessageLock) | always (JUCE) | §6, `templates/snippets/TimedMessageLock.h` |
+| Robustness (Slicer code review, Dec 2026): bypass = silence, render / meter the output bus's channels, long or damaged files refused, `bad_alloc` caught, loader stops on `shouldExit()`, Rec WAV try-lock + frame count ("Nothing was recorded"), gestures closed when a drag is cancelled, no idle repaints; tests for each, ASan + UBSan and TSan runs | always (JUCE; the sample / input / Rec WAV parts where they exist) | §6, §10, Slicer `Tests/OfflineRenderTest.cpp` ("Robustness"), `templates/scripts/asan-build.sh`, `tsan-build.sh` |
 | MIDI: note 36 = first item, CC 120 / 123 stop | instrument apps | §3 |
 | Tests: engine, plugin, host (VST3 + LV2), pluginval, example session | always (JUCE) | §2, `templates/tests/` |
 | Packaging, releases, README layout, screenshot | always (JUCE) | §7, §8, §9 |
