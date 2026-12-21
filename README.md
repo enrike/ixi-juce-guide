@@ -217,7 +217,40 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   (Slicer) or move mode (Lauki: tap toggles, hold = move while held); `G` guides; `Esc` closes
   Help / stops all; `R` = Sampling on / off (SAMPLING card: "● Sample (R)" / "■ Stop (R)"; same key in
   every app with sampling — Slicer moved its Scramble Layers from R to L); Del/Backspace deletes the selection; Shift (also Ctrl/Cmd in Lauki) + click
-  adds to the selection; drag on empty space = box selection; right-click = mute or context menu.
+  adds to the selection; drag on empty space = box selection; right button on an item = its context
+  menu (click) or copy its sound (drag), below.
+- **Item context menu (right-click)** (every app with items on the field that have a sound; owner decision,
+  Dec 2026, from Shell's). A right-click on an item opens it **at mouse up** (so a drag can start
+  instead); on empty space, nothing (or the app's own field menu). It acts on the **selection when the item is
+  part of it**; otherwise it first selects that item alone. Look: `IxiLookAndFeel`'s PopupMenu colours (white,
+  slate800 text, `#dbeafe` highlight, sans 12) — never a custom menu. Words in **lower case**; ticks for on/off
+  states; `…` when a dialog follows; disabled (not hidden) when an item does not apply. Order:
+  1. header (`addSectionHeader`): the item's name ("Spin 4 (3 squares)", "Shape 2 (red)") or "N spins" when
+     several are selected;
+  2. **the sound**, the same words in every app: `mute` / `unmute`, `reverse sound` (tick), `import sound…`,
+     `sound ▸` (the library, the current one ticked), `copy sound to ▸` (only when the items can be told
+     apart by name or number, below); then the app's own sound items (Shell: `lock sound`, `effect ▸`);
+  3. separator, **the app's own items** for that item (restart, squares ▸, stop movement, reset...), then
+     `clone <item>` (a copy next to it, as Lauki's Clone pad: same sound and pitch, the copies selected) and
+     `delete <item>` last (Lauki: `Kill pad`, rose);
+  4. separator, **the whole field**: `stop all sounds`, `pause all` / `resume all` (as the app has them).
+  Each item in the menu also exists elsewhere (panel, key); the panel's tooltips say "Also in the right-click
+  menu". (SpinDrum and Shell follow it; Lauki's menu keeps its words for now.)
+- **Copy a sound from one item to another: drag with the right button** (owner decision, Dec 2026; every
+  app where items are tied to sounds). The menu alone does not work when the items cannot be told apart
+  (800 identical boxes), so the gesture is the same in every app: press the right button on an item
+  (Ctrl + click on a Mac, which JUCE reports as `isPopupMenu()` too) and drag it onto another item; less
+  than 4 px of movement is a click and opens the menu. While dragging: `MouseCursor::CopyingCursor`, a
+  **dotted blue line** (`#2563eb`, 1.5 px, dashes 2 / 3) from the item's edge to the pointer, and every item
+  that will get the sound **ringed in blue** (2 px, light blue fill). On release over an item it gets the
+  source's **sound** (sample, region, reverse: what `sound ▸` and the Region set, not its place, volume or
+  pitch) and a toast says it: "Sound of spin 4 (kick) copied to spin 7." **Selection rule**: dropped on a
+  **selected** item, every selected item but the source gets it ("... copied to 5 items."); dropped on an
+  item that is not selected, that item alone. The press selects nothing (the selection may be the target).
+  Dropped on empty space or on the source, `Esc`, or a lost mouse-up (no button down for a few timer
+  ticks): nothing. Where the items have names or numbers, the menu adds `copy sound to ▸` with them (to
+  that one item). First in SpinDrum (`FieldComponent`: `Drag::Sound`, `Model::soundTargets` / `copySound`).
+  Apps that already use Alt + drag (Shell: path recording) keep it; do not use Alt or a letter key for this.
 - **Selection mark** (every app with selectable items on the field; owner decision, Dec 2026): a
   frame **separate from the item**, never a change of the item's own border, which stays free for its
   state (green = sounding, grey = muted, dashed = empty...). Frame: blue `#2563eb`, **1 px**, **3 px
@@ -690,6 +723,8 @@ its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
 | ConfirmButton "Sure?" for destructive actions | always | §3, `IxiUiKit.h` |
 | Help overlay (sections, about, H / ? / Esc), updated with every change | always | §3 |
 | Keyboard: Space, G, Esc, R, Del, Shift+click, box selection, right-click | where the action exists | §3 |
+| Item context menu (right-click at mouse up): header, the sound (mute, reverse sound, import sound…, sound ▸, copy sound to ▸), the app's own, clone, delete, the whole field | apps with items that have a sound | §3 |
+| Copy a sound by dragging with the right button (copy cursor, dotted line, targets ringed, selection rule, toast) | apps with items tied to sounds | §3 |
 | Trigger feedback (flash + ring) | apps that trigger items | §3 |
 | Selection mark: blue 1 px frame 3 px out + white 1 px line inside, item border untouched | apps with selectable items | §3 |
 | Sample menu ("— Choose or import audio —" when empty), library row (Load / delete / delete all), chooser filters in both cases | apps that load samples | §3, §10 |
