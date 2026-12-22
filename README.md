@@ -162,8 +162,9 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   `www.ixi-audio.net`, a click opens https://www.ixi-audio.net (`ixi::ui::LogoLink`). **No text link**
   (owner, Dec 2026: it replaces the `www.ixi-audio.net` link of the first apps). No square/icon before
   the name. Then transport, the master box (engine badge, L/R meters in dBFS with peak hold —
-  red above 0 dB, click to reset — and Vol), **Rec WAV** (24-bit stereo; Lauki saves to
-  Music/Lauki, Slicer asks where), Help, Hide Panel.
+  red above 0 dB, click to reset — and Vol), **Rec WAV** (24-bit stereo, written while it
+  records straight to `~/Music/<App>/<app>_YYYY_MM_DD_HH_MM_SS.wav`, **no dialog**; toasts "Recording to <file>" and
+  "Recording saved to <full path>"; every app, Slicer too since Dec 2026), Help, Hide Panel.
   - **Play / Stop** (apps with a global transport): one `StyledButton`, `play` style (blue) "Play" with the
     triangle icon, `stop` style (green) "Stop" with the square icon while playing (`playIcon` / `stopIcon`,
     `setIcon`), 78 px; tooltip "Play / Stop (Space)". The same in every app (SonicPen too). The editor's
@@ -481,7 +482,7 @@ The whole state of the app can be saved as a session and switched live.
 - Rec WAV: records the master output (24-bit stereo; a mono output is written to both channels). The
   audio thread only **try-locks** the writer (`SpinLock::ScopedTryLockType`; skip the block if it is
   taken), never a `CriticalSection`; count the frames written, so stopping with none (engine suspended)
-  says "Nothing was recorded" instead of offering an empty file (JUCE's WAV header is ~100 bytes, so a
+  deletes the empty file and says "Nothing was recorded" (JUCE's WAV header is ~100 bytes, so a
   "file larger than 44 bytes" check does not work).
 - **SAMPLING card** (apps with a sample library; Lauki v0.3.0, Slicer): records an input, the
   app's own output or both into a **new library sample**. Sources: Input 1, Input 2 (mono files),
