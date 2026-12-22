@@ -329,7 +329,9 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     Harmonic (full lines = the grid's own notes) on a short tick at the left. First in SpinDrum
     (`FieldComponent::paintGuides`). Exception (owner, Dec 2026): GrainBox with the grid Off draws nothing (its Red
     box has a fixed rate axis, -36 to +12 st, with no Pitch Range); its Cents and Scale grids follow the rule
-    (GrainBox decision 27).
+    (GrainBox decision 27). `pitchLabelStepCents` assumes a linear axis: **if the app's pitch axis is not linear**,
+    count the numbers that fit in pixels through the app's own semitone -> y mapping, with the same steps, margin and
+    minimum (Slicer: two halves around 0 st, each with its own scale; `slicer::pitchLabelStepCents`).
   - A toast when the grid or the scale changes ("Every pad plays in the scale (root = each sample's
     own pitch).", "Scale: Minor pentatonic.", …). Sessions store grid and scale by id (`"scale"`,
     `"minpenta"`).
