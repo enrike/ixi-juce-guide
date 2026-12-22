@@ -90,7 +90,9 @@ inline double snapToHarmonic (double st, double lo, double hi)
 /** Step in cents (1200, 600, 300, 100, 50 or 10) between the numbered pitch references of the field: the widest one
     that leaves at least minLabels of them inside [lo + margin, hi - margin], so that some numbers are on screen
     whatever the Pitch Range (the octaves alone vanish when it is narrow). margin: semitones at each end where a
-    label does not fit. References are the multiples of the step (0 st = the sample's own pitch). */
+    label does not fit. References are the multiples of the step (0 st = the sample's own pitch).
+    Only for a linear axis (lo at the bottom, hi at the top); otherwise count the numbers that fit in pixels through
+    the app's own semitone -> y mapping (as Slicer). */
 inline int pitchLabelStepCents (double lo, double hi, double margin = 0.0, int minLabels = 3)
 {
     for (int step : { 1200, 600, 300, 100, 50 })
