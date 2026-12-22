@@ -250,7 +250,8 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   Dropped on empty space or on the source, `Esc`, or a lost mouse-up (no button down for a few timer
   ticks): nothing. Where the items have names or numbers, the menu adds `copy sound to ▸` with them (to
   that one item). First in SpinDrum (`FieldComponent`: `Drag::Sound`, `Model::soundTargets` / `copySound`).
-  Apps that already use Alt + drag (Shell: path recording) keep it; do not use Alt or a letter key for this.
+  Do not use Alt or a letter key for this. **No app uses Alt + drag** for anything: Linux window managers take
+  it to move the window (Shell records paths with `M` + drag).
 - **Audio files dropped on an item** (owner decision, Dec 2026; **every app where items are tied to sounds**,
   by default). Dropping audio files from the file manager **on an item** gives that item the first file (all
   of them go to the library); dropped on a **selected** item, the whole selection gets it (the same rule as
@@ -736,9 +737,9 @@ its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
 | ConfirmButton "Sure?" for destructive actions | always | §3, `IxiUiKit.h` |
 | Help overlay (sections, about, H / ? / Esc), updated with every change | always | §3 |
 | Keyboard: Space, G, Esc, R, Del, Shift+click, box selection, right-click | where the action exists | §3 |
-| Item context menu (right-click at mouse up): header, the sound (mute, reverse sound, import sound…, sound ▸, copy sound to ▸), the app's own, clone, delete, the whole field | apps with items that have a sound | §3 |
-| Copy a sound by dragging with the right button (copy cursor, dotted line, targets ringed, selection rule, toast) | apps with items tied to sounds | §3 |
-| Audio files dropped on an item: that item (or its selection) gets the first one; targets ringed while dragging | **apps with items tied to sounds, by default** | §3 |
+| Item context menu (right-click at mouse up): header, the sound (mute, reverse sound, import sound…, sound ▸, copy sound to ▸), the app's own, clone, delete, the whole field | apps with items that have a sound (not Slicer: its layers share one sample) | §3 |
+| Copy a sound by dragging with the right button (copy cursor, dotted line, targets ringed, selection rule, toast) | apps with items tied to sounds (not Slicer: its layers share one sample) | §3 |
+| Audio files dropped on an item: that item (or its selection) gets the first one; targets ringed while dragging | **apps with items tied to sounds, by default** (not Slicer: its layers share one sample) | §3 |
 | Trigger feedback (flash + ring) | apps that trigger items | §3 |
 | Selection mark: blue 1 px frame 3 px out + white 1 px line inside, item border untouched | apps with selectable items | §3 |
 | Sample menu ("— Choose or import audio —" when empty), library row (Load / delete / delete all), chooser filters in both cases | apps that load samples | §3, §10 |
