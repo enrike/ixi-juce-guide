@@ -320,6 +320,14 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     on the left (cents, half semitones, semitones) with semitone labels, solid lines for the Scale /
     Harmonic grid (root and octaves stronger; `h1`, `h2`… labels on the right), and the axis labels
     `+ PITCH (+12 st (+1200 ct))` / `- PITCH (…)` in white pills. Lauki caches it in an image.
+  - **Numbered references always in view** (owner decision, Dec 2026; every app with a pitch axis). Whatever the
+    Pitch Range, **at least 3 numbered semitone references** are on the field, so the user can always tell the
+    pitch of a position: numbering only the octaves (-12, 0, +12) leaves a narrow range with none. Step: the widest
+    of 12, 6, 3, 1, 0.5 or 0.1 st that leaves 3 inside (`pitchLabelStepCents` in `PitchGrid.h`; its margin = the
+    ~16 px at the top and bottom where a label does not fit). ±12 shows -6, 0, +6; +1 to +8 every semitone; +4 to +5
+    every 10 cents (`+4.5 st`). In every grid mode: with Off / Cents on a line across the field, with Scale /
+    Harmonic (full lines = the grid's own notes) on a short tick at the left. First in SpinDrum
+    (`FieldComponent::paintGuides`).
   - A toast when the grid or the scale changes ("Every pad plays in the scale (root = each sample's
     own pitch).", "Scale: Minor pentatonic.", …). Sessions store grid and scale by id (`"scale"`,
     `"minpenta"`).
@@ -745,7 +753,7 @@ its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
 | Sample menu ("— Choose or import audio —" when empty), library row (Load / delete / delete all), chooser filters in both cases | apps that load samples | §3, §10 |
 | Several selected items take a new sound | apps with selectable items that play samples | §3 |
 | Region (Start / End), as Lauki: Full, In / Dur / Out | **every app that works on a sample, by default** | §3, `templates/ui/RegionEditor.h` |
-| Pitch grid (Off / Cents / Scale / Harmonic) | apps with a pitch axis | §3, `templates/snippets/PitchGrid.h` |
+| Pitch grid (Off / Cents / Scale / Harmonic), numbered references always in view (at least 3 in any Pitch Range) | apps with a pitch axis | §3, `templates/snippets/PitchGrid.h` |
 | SETTINGS & SESSIONS card: sessions first, Pitch Range + Grid (exceptions: GrainBox, SonicPen), Background (no hex), Hide Guides | always (parts as they apply) | §3, §5 |
 | Sessions: JSON, list in the state, Save / Import / × / new / reset | always | §5, `templates/session/` |
 | Standalone: Options menu, maximise / restore, start size, reopens with its state | always (JUCE) | §4, `templates/standalone/` |
