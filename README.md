@@ -327,7 +327,9 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     ~16 px at the top and bottom where a label does not fit). ±12 shows -6, 0, +6; +1 to +8 every semitone; +4 to +5
     every 10 cents (`+4.5 st`). In every grid mode: with Off / Cents on a line across the field, with Scale /
     Harmonic (full lines = the grid's own notes) on a short tick at the left. First in SpinDrum
-    (`FieldComponent::paintGuides`).
+    (`FieldComponent::paintGuides`). Exception (owner, Dec 2026): GrainBox with the grid Off draws nothing (its Red
+    box has a fixed rate axis, -36 to +12 st, with no Pitch Range); its Cents and Scale grids follow the rule
+    (GrainBox decision 27).
   - A toast when the grid or the scale changes ("Every pad plays in the scale (root = each sample's
     own pitch).", "Scale: Minor pentatonic.", …). Sessions store grid and scale by id (`"scale"`,
     `"minpenta"`).
@@ -753,7 +755,7 @@ its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
 | Sample menu ("— Choose or import audio —" when empty), library row (Load / delete / delete all), chooser filters in both cases | apps that load samples | §3, §10 |
 | Several selected items take a new sound | apps with selectable items that play samples | §3 |
 | Region (Start / End), as Lauki: Full, In / Dur / Out | **every app that works on a sample, by default** | §3, `templates/ui/RegionEditor.h` |
-| Pitch grid (Off / Cents / Scale / Harmonic), numbered references always in view (at least 3 in any Pitch Range) | apps with a pitch axis | §3, `templates/snippets/PitchGrid.h` |
+| Pitch grid (Off / Cents / Scale / Harmonic), numbered references always in view (at least 3 in any Pitch Range; exception: GrainBox with the grid Off) | apps with a pitch axis | §3, `templates/snippets/PitchGrid.h` |
 | SETTINGS & SESSIONS card: sessions first, Pitch Range + Grid (exceptions: GrainBox, SonicPen), Background (no hex), Hide Guides | always (parts as they apply) | §3, §5 |
 | Sessions: JSON, list in the state, Save / Import / × / new / reset | always | §5, `templates/session/` |
 | Standalone: Options menu, maximise / restore, start size, reopens with its state | always (JUCE) | §4, `templates/standalone/` |
