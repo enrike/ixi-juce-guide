@@ -223,8 +223,8 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
 - **What the item cards act on: the selected items, or all of them when none is selected** (owner, Dec 2026; first in Circles). It goes for every
   card whose controls belong to an item (its volume, Mute, Lock, sample, sound source...), in the panel's own words (pads, spins, boxes):
   - The **badge** on the right of the title row says it: `PAD #1`, `3 PADS`, `ALL PADS`. When it is every item (none selected, or all of them) the
-    whole card changes, not only the badge: amber border of 2 px (`#d97706`), background `#fffbeb`, solid amber badge with white text. It must be seen
-    before touching anything. With a single item the title may keep the number and the badge the name of its sound.
+    badge lights up: solid amber (`#d97706`) with white text, a little bigger (11 px). Only the badge: the card stays white (the whole card in amber was
+    tried in Circles; owner: not needed). With a single item the title may keep the number and the badge the name of its sound.
   - **Volume of more than one item is relative**: the slider shows the loudest and moves them all, keeping their differences in dB, so that a touch does
     not flatten the mix. Remember the differences while nothing else changes those volumes: items that reached -60 dB come back to their place.
     Double-click: all of them to the default. The other sliders and menus give the same value to all.
@@ -238,7 +238,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     have none; in SpinDrum, none selected means NEW SPINS, the values of the next spins only.
     Owner's decision for SpinDrum: ALL SPINS, as everywhere; the spins created next take those same values.
     GrainBox (its cards belong to a space) and Slicer (all the layers share one sample) only where a control belongs to an item.
-  - Reference: Circles `web/index.html` (`sourcePads`, `forPads`, `setVolumes`, `refreshPanel`, `#padCard.all`).
+  - Reference: Circles `web/index.html` (`sourcePads`, `forPads`, `setVolumes`, `refreshPanel`, `#padSource`).
 - **Several items selected and their sound changes** (Sample menu, one imported file, a recording
   "into selected"): every selected item takes the new sound; the ones that were **playing go on with
   it** (a running one-shot restarts with it), the **stopped ones stay stopped** with it assigned. With a
@@ -825,7 +825,7 @@ its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
 | Trigger feedback (flash + ring) | apps that trigger items | §3 |
 | Selection mark: blue 1 px frame 3 px out + white 1 px line inside, item border untouched | apps with selectable items | §3 |
 | Sample menu ("— Choose or import audio —" when empty), library row (Load / delete / delete all), chooser filters in both cases | apps that load samples | §3, §10 |
-| Item cards act on the selected items, or on all (amber, ALL PADS) when none is selected; relative volume; mixed switches unlit | apps with selectable items and a card for them | §3 |
+| Item cards act on the selected items, or on all (badge ALL PADS in amber) when none is selected; relative volume; mixed switches unlit | apps with selectable items and a card for them | §3 |
 | Several selected items take a new sound | apps with selectable items that play samples | §3 |
 | Region (Start / End), as Lauki: Full, In / Dur / Out | **every app that works on a sample, by default** | §3, `templates/ui/RegionEditor.h` |
 | Pitch grid (Off / Cents / Scale / Harmonic), numbered references always in view (at least 3 in any Pitch Range; exception: GrainBox with the grid Off) | apps with a pitch axis | §3, `templates/snippets/PitchGrid.h` |
