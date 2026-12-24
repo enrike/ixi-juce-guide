@@ -117,6 +117,18 @@ int main (int, char** argv)
     sess->setProperty ("samples", smp); sess->setProperty ("activeSample", 0);
     juce::StringArray missing; int active = -1;
     auto files = ixi::SessionStore::resolveSamples (juce::var (sess), out.getChildFile ("a.json"), missing, active);
+    {
+        // the background image is linked in the same way
+        const auto picture = out.getChildFile ("back.png");
+        picture.replaceWithText ("x");
+        juce::String name;
+        const bool byPath = ixi::SessionStore::resolveFile (ixi::SessionStore::sampleEntry (picture), {}, name) == picture;
+        const auto elsewhere = juce::JSON::parse (R"({ "path": "C:\\Pictures\\back.png" })");
+        const bool bySide = ixi::SessionStore::resolveFile (elsewhere, out.getChildFile ("a.json"), name) == picture && name == "back.png";
+        picture.deleteFile();
+        const bool gone = ixi::SessionStore::resolveFile (elsewhere, out.getChildFile ("a.json"), name) == juce::File() && name == "back.png";
+        check (byPath && bySide && gone, "a linked file: by path, next to the session, missing (its name is kept)");
+    }
     check (files.size() == 1 && files[0] == wav && active == 0, "sample found by name next to the session");
     check (missing.size() == 1 && missing[0] == "gone.wav", "missing sample reported");
     // UI snapshot
