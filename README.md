@@ -507,7 +507,12 @@ The whole state of the app can be saved as a session and switched live.
   Input 1+2, `<App> output` (after the master), Input + `<App> output` (stereo); fixed while recording.
   Mini meter in the title row (−60…+6 dBFS, amber mark = Start at) and a badge READY / WAITING /
   ● REC m:ss.s. **Start at** threshold (all the way left = off, record at once; otherwise wait for the
-  level and keep ~10 ms of pre-roll). **Into selected** switch (off: armed for the next item clicked;
+  level and keep ~10 ms of pre-roll). **Gain** slider under Source: -24..+24 dB, step 0.1, double-click = default, **one value per
+  source**, applied before the meter and Start at (what they show is what is recorded). An item plays its sample below
+  its own level (item volume, headroom, pan law, master), so each time the app's output was sampled and played again it came back
+  quieter. So the default of the two sources with the app's output **is that loss, in dB** (measure it: one item at its
+  default volume, pan centre, default master; Circles 12.4), and 0 dB for the inputs. Check: sample
+  the output into the item that plays it four times in a row; the level must stay within 1 dB. **Into selected** switch (off: armed for the next item clicked;
   on: to the selected items, see §3). Button "Sample" / "■ Stop (R)", shortcut `R`. Every recording is
   written while it records (`ThreadedWriter`, **32-bit float WAV**, so output above 0 dBFS never clips)
   to `~/Music/<App>/recordings/rec-NNN.wav` (next free number) and then loaded like an imported file:
