@@ -242,6 +242,10 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - The **badge** on the right of the title row says it: `PAD #1`, `3 PADS`, `ALL PADS`. When it is every item (none selected, or all of them) the
     badge lights up: solid amber (`#d97706`) with white text, a little bigger (11 px). Only the badge: the card stays white (the whole card in amber was
     tried in Circles; owner: not needed). With a single item the title may keep the number and the badge the name of its sound.
+  - **The colour of the item** (owner, Dec 2026; first in Circles): where items have their own colour on the stage, the item's card (PAD, SPIN...) shows it
+    before its title, as a solid 14 x 14 square, corners 3. With two or three selected, one square per colour, 9 wide, 2 apart (a colour that repeats, once).
+    With more than three, or ALL PADS, none: it says nothing then. Only in that card, not in the others that have the badge. Do not colour the
+    badge: an amber item would read as ALL PADS. Reference: Circles, `padCols`.
   - **Volume of more than one item is relative**: the slider shows the loudest and moves them all, keeping their differences in dB, so that a touch does
     not flatten the mix. Remember the differences while nothing else changes those volumes: items that reached -60 dB come back to their place.
     Double-click: all of them to the default. The other sliders and menus give the same value to all.
@@ -849,6 +853,7 @@ its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
 | Selection mark: blue 1 px frame 3 px out + white 1 px line inside, item border untouched | apps with selectable items | §3 |
 | Sample menu ("— Choose or import audio —" when empty), library row (Load / delete / delete all), chooser filters in both cases | apps that load samples | §3, §10 |
 | Item cards act on the selected items, or on all (badge ALL PADS in amber) when none is selected; relative volume; mixed switches unlit | apps with selectable items and a card for them | §3 |
+| The item card shows the colour of the selected item (two or three: one square each; more: none) | apps whose items have their own colour | §3 |
 | Several selected items take a new sound | apps with selectable items that play samples | §3 |
 | Region (Start / End), as Lauki: Full, In / Dur / Out | **every app that works on a sample, by default** | §3, `templates/ui/RegionEditor.h` |
 | Pitch grid (Off / Cents / Scale / Harmonic), numbered references always in view (at least 3 in any Pitch Range; exception: GrainBox with the grid Off) | apps with a pitch axis | §3, `templates/snippets/PitchGrid.h` |
