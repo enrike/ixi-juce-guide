@@ -85,6 +85,26 @@ int main (int, char** argv)
         ixi::ui::LogoLink logo (juce::Image (juce::Image::ARGB, 44, 28, true));
         check (logo.idealWidth() == 31, "LogoLink keeps the logo's proportions at 20 px");
     }
+    // item cards (guide §3): the switch with mixed values, the delete button that only asks for all, the ALL badge
+    {
+        ixi::ui::SegmentedToggle seg ("OFF", "ON", ixi::ui::amber);
+        seg.setState (true); seg.setMixed(); check (seg.isMixed(), "SegmentedToggle: mixed");
+        seg.setState (true); check (! seg.isMixed() && seg.getState(), "SegmentedToggle: the same state again ends mixed");
+        ixi::ui::Badge badge; badge.set ("ALL PADS", ixi::ui::Badge::Tone::neutral); const int small = badge.getIdealWidth();
+        badge.set ("ALL PADS", ixi::ui::Badge::Tone::all); check (badge.getIdealWidth() > small, "Badge: ALL is a little bigger");
+        ixi::ui::ConfirmButton plain ("delete all", ixi::ui::StyledButton::danger(), 10.0f), del ("Delete", ixi::ui::StyledButton::danger(), 11.0f);
+        int plainRuns = 0, runs = 0; bool all = false;
+        plain.onConfirm = [&] { ++plainRuns; }; del.onConfirm = [&] { ++runs; };
+        plain.onClick(); check (plain.isArmed() && plainRuns == 0, "ConfirmButton: asks");
+        plain.onClick(); check (! plain.isArmed() && plainRuns == 1, "ConfirmButton: the second click confirms");
+        del.asks = [&] { return all; }; del.minGapMs = 600;
+        del.onClick(); check (runs == 1 && ! del.isArmed(), "asks false: at once");
+        all = true;
+        del.onClick(); check (runs == 1 && ! del.isArmed(), "asks true, too soon: nothing");
+        juce::Thread::sleep (650); del.onClick(); check (runs == 1 && del.isArmed(), "asks true: Sure?");
+        del.onClick(); check (runs == 1, "a double click does not confirm");
+        juce::Thread::sleep (650); del.onClick(); check (runs == 2 && ! del.isArmed(), "a slower second click confirms");
+    }
     juce::LookAndFeel::setDefaultLookAndFeel (nullptr);
     std::cout << (fails == 0 ? "ALL TEMPLATE CHECKS PASSED" : "FAILED") << std::endl;
     return fails;

@@ -255,10 +255,17 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - Without items the cards are disabled.
   - The values also stay for the next item created, where the app already did that.
   - State on 24 Dec 2026: Lauki disables the card with none selected and says "(+2 sel.)"; StockSynth disables Mute and gives a sample to the boxes that
-    have none; in SpinDrum, none selected means NEW SPINS, the values of the next spins only.
-    Owner's decision for SpinDrum: ALL SPINS, as everywhere; the spins created next take those same values.
+    have none. SpinDrum does it all: ALL SPINS, and the spins created next take those same values.
+    Its exceptions (owner's OK): with no spins the card stays on (NEW SPINS) and prepares the first one; a sound loaded or recorded
+    with none selected, and the number keys, only set the next spins.
     GrainBox (its cards belong to a space) and Slicer (all the layers share one sample) only where a control belongs to an item.
   - Reference: Circles `web/index.html` (`sourcePads`, `forPads`, `setVolumes`, `refreshPanel`, `#padSource`).
+  - JUCE (first in SpinDrum: `Model::cardSpins`, `setGainDb`; `InspectorContent::syncFromModel`), with `templates/look/IxiUiKit.h`:
+    - Badge: `Badge::Tone::all`. Its width changes with the text: set the bounds again after `set`.
+    - Switch: `SegmentedToggle::setMixed()` when the items differ, `setState` when they agree.
+    - Delete: a `ConfirmButton` with `asks` (true when none is selected) and `minGapMs = 600`. Call `disarm()` when an item gets selected,
+      so that "Sure?" never stays over a different target.
+    - Volume: do not use JUCE's double-click value, it would go through the relative move; override `mouseDoubleClick`.
 - **Several items selected and their sound changes** (Sample menu, one imported file, a recording
   "into selected"): every selected item takes the new sound; the ones that were **playing go on with
   it** (a running one-shot restarts with it), the **stopped ones stay stopped** with it assigned. With a
@@ -839,7 +846,7 @@ its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
 | Side panel measures: 6 between cards, 8 / 10 card padding, 5 between widgets, buttons 24 (exception: Slicer 22) | always | §3 |
 | The field is the whole window, normalised positions, units of the field height | apps with a field | §3 |
 | Toasts for everything the user should know | always | §3, `templates/ui/Toast.h` |
-| ConfirmButton "Sure?" for destructive actions | always | §3, `IxiUiKit.h` |
+| ConfirmButton "Sure?" for destructive actions (`asks`: only when it would act on all) | always | §3, `IxiUiKit.h` |
 | Help overlay (sections, about, H / ? / Esc), updated with every change | always | §3 |
 | Keyboard: Space, G, V, Esc, R, Del, Shift+click, box selection, right-click | where the action exists | §3 |
 | Item context menu (right-click at mouse up): header, the sound (mute, reverse sound, import sound…, sound ▸, copy sound to ▸), the app's own, clone, delete, the whole field | apps with items that have a sound (not Slicer: its layers share one sample) | §3 |
@@ -848,7 +855,7 @@ its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
 | Trigger feedback (flash + ring) | apps that trigger items | §3 |
 | Selection mark: blue 1 px frame 3 px out + white 1 px line inside, item border untouched | apps with selectable items | §3 |
 | Sample menu ("— Choose or import audio —" when empty), library row (Load / delete / delete all), chooser filters in both cases | apps that load samples | §3, §10 |
-| Item cards act on the selected items, or on all (badge ALL PADS in amber) when none is selected; relative volume; mixed switches unlit | apps with selectable items and a card for them | §3 |
+| Item cards act on the selected items, or on all (badge ALL PADS in amber) when none is selected; relative volume; mixed switches unlit | apps with selectable items and a card for them | §3, `IxiUiKit.h` |
 | Several selected items take a new sound | apps with selectable items that play samples | §3 |
 | Region (Start / End), as Lauki: Full, In / Dur / Out | **every app that works on a sample, by default** | §3, `templates/ui/RegionEditor.h` |
 | Pitch grid (Off / Cents / Scale / Harmonic), numbered references always in view (at least 3 in any Pitch Range; exception: GrainBox with the grid Off) | apps with a pitch axis | §3, `templates/snippets/PitchGrid.h` |
