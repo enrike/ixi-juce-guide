@@ -445,8 +445,25 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
      (`backgroundColor` in Lauki, `bgColor` in Slicer: **new apps use `backgroundColor`**) and reset by
      `reset to default`. *Guides* button: "Hide Guides (G)" / "Show Guides (G)", `active` style while
      the guides are hidden, a toast or status line when it changes; same as the `G` key.
-  4. Then the app's own switches (Lauki: Loop crossfade, Pad animation), as two-segment toggles.
-  5. `reset to default` at the end, on the right: it resets the settings, not the sessions.
+  4. **Background image** (owner, Dec 2026; **every app with a field**; first in Circles). The user puts a picture of theirs behind the field: a
+     score, a graphic score, a map, a photo, a drawing to play over. It is only seen: it never controls the sound.
+     - *Row Image*, under Background: label + a button, `Load Image` (with an image: its file name, cut with "…"; a click chooses another) + `×` (danger,
+       22 px) that removes it. With an image, two more rows: **Amount** (0 to 100 %, starts at 35 %, double-click = 35 %) mixes it with the background
+       colour, so that items and guides read well; **Fit**: `Stretch` (default) | `Crop`. Without an image these rows and the `×` are hidden.
+     - *Stretch* by default because positions are relative to the field: each item stays on the same point of the image when the window
+       changes size. *Crop* fills the field and keeps the proportions, but the items move over the image when the shape of the window changes.
+     - PNG and JPG (JUCE reads no WebP; a web page also takes it). An image **dropped on the window** is the background too, also over an item;
+       audio and `.json` files as before. A file that cannot be read: a toast, and the image there was stays.
+     - Under everything: colour, image, guides, items. `G` hides the guides, not the image. Seen in full screen too.
+     - Draw it **once** into a cached layer (key: field size, display scale, colour, image, Amount, Fit), never scaled on every frame.
+     - *Sessions* carry a **copy**, not a path, so they open whole on any computer: `image: { name, id, amount, fit, data }`, `data` = a data URL
+       (JPEG 0.82, or PNG when it is transparent) of up to 1600 px and about 600 000 characters, made smaller until it fits. Decode and scale it off
+       the audio thread. Keep each image once in the state, by its `id` (a hash of the data), however many sessions of the list use it.
+     - `reset to default` and `new session` remove it, like the background colour.
+     - **Help**: say it in SETTINGS, with what it is for: "a score, a graphic score, a map or a photo to play over".
+     Code: Circles `web/index.html` (`backLayer`, `loadImage`, `setImage`, `keepImages`).
+  5. Then the app's own switches (Lauki: Loop crossfade, Pad animation), as two-segment toggles.
+  6. `reset to default` at the end, on the right: it resets the settings, not the sessions.
   Code: Slicer `InspectorPanel.cpp` (`ColourSwatch`, `BackgroundPicker` in `PluginEditor.cpp`), Lauki
   `ui/InspectorComponent.cpp`.
 - **The field is the whole window.** When porting an app whose original had a fixed, smaller stage
@@ -858,6 +875,7 @@ its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
 | Region (Start / End), as Lauki: Full, In / Dur / Out | **every app that works on a sample, by default** | §3, `templates/ui/RegionEditor.h` |
 | Pitch grid (Off / Cents / Scale / Harmonic), numbered references always in view (at least 3 in any Pitch Range; exception: GrainBox with the grid Off) | apps with a pitch axis | §3, `templates/snippets/PitchGrid.h` |
 | SESSIONS card, and SETTINGS card: Pitch Range + Grid (exceptions: GrainBox, SonicPen), Background (no hex), Hide Guides | always (parts as they apply) | §3, §5 |
+| Background image (a score, a map, a photo...): Image, Amount, Fit in SETTINGS; dropped on the window; a copy in the session; in the help | **every app with a field** | §3 |
 | Sessions: JSON, list in the state, Save / Import / × / new / reset | always | §5, `templates/session/` |
 | Standalone: Options menu, maximise / restore, start size, reopens with its state | always (JUCE) | §4, `templates/standalone/` |
 | JACK on Linux (one node, switch once) | always (JUCE) | §4 |
