@@ -188,6 +188,10 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - **Heights**: buttons 24, the big button of a card (Sample) 26, small buttons 20 (`Full` 18), menus 22 (the Sample
     menu may be 24), sliders 20, two-segment switches 76 x 20 (in JUCE, rows of 24 with the switch 2 px down).
     Exception: Slicer has more cards, so its buttons are 22 (big 24), and in short windows it has a compact layout.
+  - **Mute and Lock share one line** (owner, Dec 2026; first in Circles) in the card of the selected item, where the app has both: two halves
+    with 18 between them, Mute on the left and Lock on the right, each with its label on the left and its 76 x 20 switch on the
+    right. No state pill next to them (there is no room: about 114 px per half in a 290 px panel); MUTED / LOCKED go with the
+    card's other badges. Any other switch keeps its own line. An app without Lock (SpinDrum) keeps Mute alone on its line.
   - Blocks with their own inner spacing, the same in every app: Session rows (22 + 4 + 20, `SessionRow.h`), Region
     (62, `RegionSection`), Pitch Range (label 16, slider 21, scale 12).
   - Put these numbers in constants (`cardGap`, `cardPad`, `btnGap`, `btnH`...) and lay out with small helpers (`head`,
