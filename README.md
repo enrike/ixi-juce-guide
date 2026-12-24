@@ -235,7 +235,8 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - Without items the cards are disabled.
   - The values also stay for the next item created, where the app already did that.
   - State on 24 Dec 2026: Lauki disables the card with none selected and says "(+2 sel.)"; StockSynth disables Mute and gives a sample to the boxes that
-    have none; in SpinDrum, none selected means NEW SPINS, the values of the next spins (**to be decided with the owner** before changing it).
+    have none; in SpinDrum, none selected means NEW SPINS, the values of the next spins only.
+    Owner's decision for SpinDrum: ALL SPINS, as everywhere; the spins created next take those same values.
     GrainBox (its cards belong to a space) and Slicer (all the layers share one sample) only where a control belongs to an item.
   - Reference: Circles `web/index.html` (`sourcePads`, `forPads`, `setVolumes`, `refreshPanel`, `#padCard.all`).
 - **Several items selected and their sound changes** (Sample menu, one imported file, a recording
