@@ -517,9 +517,15 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
        audio and `.json` files as before. A file that cannot be read: a toast, and the image there was stays.
      - Under everything: colour, image, guides, items. `G` hides the guides, not the image. Seen in full screen too.
      - Draw it **once** into a cached layer (key: field size, display scale, colour, image, Amount, Fit), never scaled on every frame.
-     - *Sessions* carry a **copy**, not a path, so they open whole on any computer: `image: { name, id, amount, fit, data }`, `data` = a data URL
-       (JPEG 0.82, or PNG when it is transparent) of up to 1600 px and about 600 000 characters, made smaller until it fits. Decode and scale it off
-       the audio thread. Keep each image once in the state, by its `id` (a hash of the data), however many sessions of the list use it.
+     - *Sessions* **link** it, like the samples (owner, 24 Dec 2026; before, they carried a copy): `image: { path, name, amount, fit }`, next to the
+       background colour (`settings.image`, or wherever the app keeps the colour), in the file and in the plugin state. No image data in either.
+       Found like a sample (§5; `SessionStore::resolveFile`). Not found: the plain colour, a toast with its name, and the link stays in the
+       session, so that saving again does not lose it; the row shows the name and `×`. Load and scale it off the message and audio threads;
+       in memory, no larger than the screen needs.
+     - Sessions already saved with the copy inside (`data`, no `path`) still open and show it, and keep it when saved again. No new ones are made.
+     - **Circles is the exception** (owner): a web page cannot see paths, so its sessions keep a reduced copy, `image: { name, id, amount, fit, data }`:
+       a data URL of up to 1600 px and about 600 000 characters, each image once in the state. Pictures that *are* the sound (SonicPen's drawings
+       and photos) are not a background: they stay inside the session.
      - `reset to default` and `new session` remove it, like the background colour.
      - **Help**: say it in SETTINGS, with what it is for: "a score, a graphic score, a map or a photo to play over".
      Code: Circles `web/index.html` (`backLayer`, `loadImage`, `setImage`, `keepImages`).
@@ -989,7 +995,7 @@ its `docs/DECISIONS.md`. The guide session adds a row whenever something new bec
 | Region (Start / End), as Lauki: Full, In / Dur / Out | **every app that works on a sample, by default** | §3, `templates/ui/RegionEditor.h` |
 | Pitch grid (Off / Cents / Scale / Harmonic), numbered references always in view (at least 3 in any Pitch Range; exception: GrainBox with the grid Off) | apps with a pitch axis | §3, `templates/snippets/PitchGrid.h` |
 | SESSIONS card, and SETTINGS card: Pitch Range + Grid (exceptions: GrainBox, SonicPen), Background (no hex), Hide Guides | always (parts as they apply) | §3, §5 |
-| Background image (a score, a map, a photo...): Image, Amount, Fit in SETTINGS; dropped on the window; a copy in the session; in the help | **every app with a field** | §3 |
+| Background image (a score, a map, a photo...): Image, Amount, Fit in SETTINGS; dropped on the window; linked in the session, like the samples (Circles: a copy); in the help | **every app with a field** | §3 |
 | Sessions: JSON, list in the state, Save / Import / × / new / reset | always | §5, `templates/session/` |
 | Four presets: 1 Calm, 2 Rhythm, 3 Melody, 4 Extreme; without samples, they keep the user's | always | §5 Presets, `templates/session/SessionStore.h` (`addPreset`) |
 | Standalone: Options menu, maximise / restore, start size, reopens with its state | always (JUCE) | §4, `templates/standalone/` |
