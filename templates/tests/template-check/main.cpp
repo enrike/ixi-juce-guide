@@ -3,6 +3,7 @@
 #include "look/IxiUiKit.h"
 #include "session/SessionStore.h"
 #include "session/SessionRow.h"
+#include "snippets/PitchGrid.h"
 #include "snippets/TimedMessageLock.h"
 #include "standalone/MaximiseButton.h"
 #include "standalone/FullScreen.h"
@@ -64,6 +65,49 @@ int main (int, char** argv)
        #endif
         const char* original = BinaryData::getNamedResourceOriginalFilename ("_1_Calm_json");
         check (original != nullptr && juce::String (original) == "1 Calm.json" && BinaryData::_1_Calm_jsonSize > 0, "name of an embedded preset");
+    }
+    // scales: well formed, the first nine where they were (host parameter, sessions), snapping
+    {
+        bool wellFormed = true; juce::StringArray ids;
+        for (const auto& s : ixi::kScales)
+        {
+            wellFormed = wellFormed && s.count > 0 && s.count <= 12 && juce::approximatelyEqual (s.steps[0], 0.0) && s.steps[s.count - 1] < 12;
+            for (int k = 1; k < s.count; ++k) wellFormed = wellFormed && s.steps[k] > s.steps[k - 1];
+            ids.add (s.id);
+        }
+        const int all = ids.size(); ids.removeDuplicates (false);
+        check (wellFormed && all == 16 && ids.size() == all, "16 scales, ascending from the root, each with its id");
+        check (ids.indexOf ("chromatic") == 0 && ids.indexOf ("minpenta") == ixi::kDefaultScale && ids.indexOf ("whole") == 8, "the older scales keep their index");
+        // as before for the scales in whole semitones (reference: the former search, semitone by semitone)
+        auto former = [] (double semis, const ixi::ScaleDef& sc, int lo, int hi)
+        {
+            auto in = [&] (int n) { for (int k = 0; k < sc.count; ++k) if (juce::roundToInt (sc.steps[k]) == ((n % 12) + 12) % 12) return true; return false; };
+            const int r = std::clamp ((int) std::lround (semis), lo, hi);
+            for (int k = 0; k <= hi - lo; ++k)
+            {
+                int best = 0; bool found = false;
+                for (int c : { r + k, r - k })
+                    if (c >= lo && c <= hi && in (c) && (! found || std::abs (c - semis) < std::abs (best - semis))) { best = c; found = true; }
+                if (found) return (double) best;
+            }
+            return (double) r;
+        };
+        const int pelog = ids.indexOf ("pelog");
+        int compared = 0, different = 0;
+        for (int sc = 0; sc < ixi::kNumScales; ++sc)
+            for (auto range : { juce::Range<int> (-12, 12), { -36, 36 }, { 1, 8 }, { -5, 3 }, { 1, 2 } })
+                for (int i = -4007; sc != pelog && i <= 4007; i += 7)   // never on a tie
+                {
+                    const double semis = i / 100.0 + 0.001;
+                    ++compared;
+                    if (std::abs (former (semis, ixi::kScales[sc], range.getStart(), range.getEnd()) - ixi::snapToScale (semis, sc, range.getStart(), range.getEnd())) > 1e-9) ++different;
+                }
+        check (compared > 50000 && different == 0, "the scales in semitones snap as before");
+        juce::Array<double> notes; int roots = 0;
+        ixi::forEachScaleNote (pelog, -12, 12, [&] (double semis, bool root) { notes.add (semis); roots += root ? 1 : 0; });
+        check (notes.size() == 11 && roots == 3 && std::abs (notes[1] + 10.8) < 1e-9 && std::abs (notes[9] - 7.85) < 1e-9, "the notes of Pelog, two octaves");
+        check (std::abs (ixi::snapToScale (7.0, pelog, -12, 12) - 6.7) < 1e-9 && std::abs (ixi::snapToScale (-4.9, pelog, -12, 12) + 5.3) < 1e-9
+                   && ixi::snapToScale (12.9, pelog, -12, 12) <= 12.0, "Pelog snaps to its own cents");
     }
     // samples: absolute path, by name next to the session, missing
     auto wav = out.getChildFile ("s1.wav"); wav.replaceWithText ("x");
