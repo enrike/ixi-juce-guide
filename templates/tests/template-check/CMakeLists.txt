@@ -9,7 +9,7 @@ set(JUCE_DIR "" CACHE PATH "JUCE 9.0.6 checkout")
 add_subdirectory(${JUCE_DIR} JUCE EXCLUDE_FROM_ALL)
 juce_add_gui_app(TplTest PRODUCT_NAME TplTest)
 juce_generate_juce_header(TplTest)
-target_sources(TplTest PRIVATE main.cpp)
+target_sources(TplTest PRIVATE main.cpp ../../standalone/FullScreen.cpp)
 target_include_directories(TplTest PRIVATE ../..)   # templates/
 target_compile_definitions(TplTest PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
 target_compile_options(TplTest PRIVATE -Wall -Wextra -Wshadow)

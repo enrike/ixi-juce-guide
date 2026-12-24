@@ -4,6 +4,7 @@
 #include "session/SessionRow.h"
 #include "snippets/TimedMessageLock.h"
 #include "standalone/MaximiseButton.h"
+#include "standalone/FullScreen.h"
 #include "ui/RegionEditor.h"
 #include <iostream>
 static int fails = 0;
@@ -57,6 +58,15 @@ int main (int, char** argv)
     t.join();   // the message thread is busy here (joining), so the lock cannot be had
     check (gaveUp, "TimedMessageLock gives up when the message thread is blocked");
     ixi::MaximiseButton mb; juce::ignoreUnused (mb);
+    // full screen: the window fills the display and gets its bounds back
+    {
+        juce::DocumentWindow w ("Full", juce::Colours::black, juce::DocumentWindow::allButtons);
+        w.setBounds (100, 80, 500, 400); w.setVisible (true);
+        const auto normal = w.getBounds(), display = juce::Desktop::getInstance().getDisplays().getPrimaryDisplay()->logicalBounds.getSmallestIntegerContainer();
+        ixi::setWindowFullScreen (w, true);  check (w.isKioskMode() && w.getBounds() == display, "full screen fills the display");
+        ixi::setWindowFullScreen (w, false); check (! w.isKioskMode() && w.getBounds() == normal, "leaving it restores the bounds");
+        ixi::setWindowFullScreen (w, true); ixi::leaveFullScreen (w); check (w.getBounds() == normal, "closing in full screen restores them too");
+    }
     // Region (Start / End) as Lauki: values, Full / double-click with gestures, labels
     {
         ixi::ui::RegionSection rs; rs.setBounds (0, 0, 262, ixi::ui::RegionSection::kHeight);
