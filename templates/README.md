@@ -2,7 +2,7 @@
 
 Files to **copy** into a new or existing ixi app instead of writing them again (namespace `ixi`, JUCE 9.0.6).
 Rename `Lauki`/`Slicer`/`<App>` to the app's name and keep the shared behaviour identical (see the guide,
-`../README.md`). When an app improves one of these, update it here too. Per-app details:
+`../README.md`). When an app improves one of these, it sends the change to the guide session, the only one that edits this repo (guide §1). Per-app details:
 [INDEX-slicer.md](INDEX-slicer.md), [SONICPEN.md](SONICPEN.md).
 
 | File | What it is | From |

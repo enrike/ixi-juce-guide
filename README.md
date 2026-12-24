@@ -7,8 +7,8 @@ all of them look, behave, build and ship the same way. Written from **Slicer**
 **For Claude sessions:** read this whole file before starting a new app, and copy the
 "Working rules" into the new repo's `CLAUDE.md`. **Reuse the files in [`templates/`](templates/)**
 (CLAUDE.md, CI, look and feel, Session section, standalone, state lock, test host, scripts…) instead of
-writing them again: it saves time and keeps the apps identical. When a new decision is taken in any app, add it
-here too (and tell the other sessions).
+writing them again: it saves time and keeps the apps identical. When a new decision is taken in any app, send it
+to the guide session, the only one that edits this repo (§1).
 
 > Status: written from Slicer and Lauki, reviewed by both sessions; open questions decided by the user.
 
@@ -22,8 +22,8 @@ change, however small:
 1. **Before**: does this guide describe it? Does another app already do it? Look here and in the other apps' code, not from memory.
    If so, do it the same way: same names, texts, sizes, colours, shortcuts, behaviour, session format and code.
 2. **While doing it**: if you are about to write your own version of something common, or to touch a file copied from
-   `templates/`, stop: the change goes to the template or to this guide first.
-3. **After**: could another app want this? Then tell the user and propose it here, so that it does not stay in one app only.
+   `templates/`, stop: the change goes to the template or to this guide first, through the guide session (§1).
+3. **After**: could another app want this? Then tell the user and propose it to the guide session, so that it does not stay in one app only.
 4. **When in doubt, ask the user** before going a different way.
 
 *As far as possible* means that an app can differ where its instrument really needs it (GrainBox's pitch, for example). That is a
@@ -72,20 +72,27 @@ The working rules for this are in §1, "Stay in sync".
   and more likely to forget agreed details. Then Claude tells the user, without waiting to be asked, brings
   `docs/STATUS.md` (and `docs/DECISIONS.md`) up to date and commits it, and offers a short prompt to start a
   fresh session that continues from there. It does not stop or start a session by itself.
+- **Only the guide session edits this guide** (owner, 24 Dec 2026), `templates/` included, so that changes do not cross:
+  - It is one Claude session, now `session_01UHj6KcXnNyFk2eF1S7wsi9`. If the user moves the job to another one, that one changes the id here.
+  - The other sessions only read this repo: no branches, commits, pull requests or merges here, even for a typo. They tell the user
+    what they propose and send it with `send_message`: what, why, in which app and commit it can be seen, and the text or code if there is any.
+  - If the user asks an app's session for a change in the guide, it passes the request on to the guide session, saying so.
+  - The guide session agrees it with the user, makes the change on a branch, tests the templates, merges when the user says so
+    and tells the apps, once, when it is in `main`.
 - **Stay in sync** (owner, 24 Dec 2026: no app goes its own way; there are common guidelines and all follow them):
   - Before starting anything, and before asking for a merge, read what is new in this guide's `main`. Write in the app's
     `docs/STATUS.md` the guide commit the app is up to date with ("Guide: d110f38").
-  - Something that more than one app will have is agreed **here first** (a branch of this guide, merged by the user) and only then
-    built in the apps. Do not invent a local version meanwhile: if the guide does not cover it, propose it here.
-  - Files copied from `templates/` stay **identical** in every app. If one needs a change, change it in the template and copy it
+  - Something that more than one app will have is agreed **here first** (a branch made by the guide session, merged when the user says so) and only then
+    built in the apps. Do not invent a local version meanwhile: if the guide does not cover it, propose it to the guide session.
+  - Files copied from `templates/` stay **identical** in every app. If one needs a change, the guide session makes it in the template and the apps copy it
     back; whatever belongs to one app goes in that app's own files.
   - The branch for a common change has the same name in every app (`session-presets`).
   - A difference needs the user's yes and its reason in `docs/DECISIONS.md`. "It was easier here" is not one.
-- Keep a `docs/DECISIONS.md` in each app for decisions taken while working; move the general
-  ones into this guide.
+- Keep a `docs/DECISIONS.md` in each app for decisions taken while working; send the general
+  ones to the guide session.
 - **Everything that is common goes into this guide** (owner decision), so it is not explained again
   in every app. When a session sees two apps doing the same thing and the guide does not describe it,
-  it adds it here (and a template to `templates/` when there is code to share), in the same session.
+  it proposes it to the guide session (with the code to share, if any), without leaving it for later.
 - **Starting an app (or a web prototype): go through the checklist in §12.** Every item says when it
   applies; write in the app's `docs/DECISIONS.md` which ones are used, which are left out and why, and
   which are adapted. The guide gives the shared design; for the details read the reference app's code
@@ -934,7 +941,7 @@ python-xlib XTEST; crops with ImageMagick.
 Go through it when an app (or a web prototype) starts, and again before its first release. "Applies"
 says when an item is expected: when it applies, **implement it without asking** (marked "by default"
 where the owner said so explicitly). An app may leave one out or adapt it only with a reason, written in
-its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
+its `docs/DECISIONS.md`. The guide session adds a row whenever something new becomes common.
 
 | Feature | Applies | Where |
 |---|---|---|
