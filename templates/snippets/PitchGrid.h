@@ -21,7 +21,8 @@ constexpr int kNumPitchGrids = 4;
 inline constexpr const char* kPitchGridIds[kNumPitchGrids]   = { "off", "cents", "scale", "harmonic" };
 inline constexpr const char* kPitchGridNames[kNumPitchGrids] = { "Off", "Cents", "Scale", "Harmonic" };
 
-/** Same scales (ids, names, steps) as Slicer and SonicPen (SonicPen's "Free" is Grid Off). */
+/** Same scales (ids, names, steps) in every app (SonicPen's "Free" is Grid Off). The index is the value of the host
+    parameter: new ones go at the end, and the order and the ids never change. From Phrygian on: from ixiQuarks. */
 struct ScaleDef { const char* id; const char* name; int steps[12]; int count; };
 inline constexpr ScaleDef kScales[] = {
     { "chromatic", "Chromatic",        { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 }, 12 },
@@ -33,6 +34,13 @@ inline constexpr ScaleDef kScales[] = {
     { "minpenta",  "Minor pentatonic", { 0, 3, 5, 7, 10 }, 5 },
     { "hirajoshi", "Hirajoshi",        { 0, 2, 3, 7, 8 }, 5 },
     { "whole",     "Whole tone",       { 0, 2, 4, 6, 8, 10 }, 6 },
+    { "phrygian",  "Phrygian",         { 0, 1, 3, 5, 7, 8, 10 }, 7 },
+    { "spanish",   "Spanish",          { 0, 1, 4, 5, 7, 8, 10 }, 7 },
+    { "harmminor", "Harmonic minor",   { 0, 2, 3, 5, 7, 8, 11 }, 7 },
+    { "pelog",     "Pelog",            { 0, 1, 3, 7, 8 }, 5 },               // the nearest semitones
+    { "iwato",     "Iwato",            { 0, 1, 5, 6, 10 }, 5 },
+    { "bhairav",   "Bhairav",          { 0, 1, 4, 5, 7, 8, 11 }, 7 },
+    { "diminished", "Diminished",      { 0, 1, 3, 4, 6, 7, 9, 10 }, 8 },     // half - whole
 };
 constexpr int kNumScales    = (int) (sizeof (kScales) / sizeof (kScales[0]));
 constexpr int kDefaultScale = 6;    // Minor pentatonic, as in Slicer and SonicPen

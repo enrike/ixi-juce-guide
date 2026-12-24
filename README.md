@@ -446,7 +446,10 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     field is short), `Scale` (the notes of the chosen scale; root = the sample's own pitch, 0 st),
     `Harmonic` (the harmonic series h1, h2, h3… of the lowest pitch of the range). Next to it the
     **scale** menu, enabled only with Scale: Chromatic, Major, Minor, Dorian, Lydian, Pentatonic,
-    Minor pentatonic (default), Hirajoshi, Whole tone. Quantised pitches stay inside the pitch range.
+    Minor pentatonic (default), Hirajoshi, Whole tone, Phrygian, Spanish, Harmonic minor, Pelog, Iwato, Bhairav, Diminished
+    (the last seven chosen from ixiQuarks, owner, 24 Dec 2026). A short list on purpose: no families or submenus. Quantised pitches stay inside
+    the pitch range. **New scales only at the end**, in all the apps at once: the index is the value of the host parameter, and the ids are in the
+    sessions. A longer list moves the automation of `Scale` recorded in a DAW (the host keeps it as 0..1): say it in the Release notes.
   - In Lauki the grid is where a *dragged* pad lands (pitch only, never pan); with Scale and Harmonic
     every pad also *sounds* on the grid wherever it is. Off and Cents leave the pitch as positioned.
   - **Pitch Range**: min and max in semitones (-36 to +36, default ±12; double-click resets), shown as

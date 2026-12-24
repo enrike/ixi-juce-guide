@@ -3,6 +3,7 @@
 #include "look/IxiUiKit.h"
 #include "session/SessionStore.h"
 #include "session/SessionRow.h"
+#include "snippets/PitchGrid.h"
 #include "snippets/TimedMessageLock.h"
 #include "standalone/MaximiseButton.h"
 #include "standalone/FullScreen.h"
@@ -64,6 +65,21 @@ int main (int, char** argv)
        #endif
         const char* original = BinaryData::getNamedResourceOriginalFilename ("_1_Calm_json");
         check (original != nullptr && juce::String (original) == "1 Calm.json" && BinaryData::_1_Calm_jsonSize > 0, "name of an embedded preset");
+    }
+    // scales: well formed, the first nine where they were (host parameter, sessions), snapping
+    {
+        bool wellFormed = true; juce::StringArray ids;
+        for (const auto& s : ixi::kScales)
+        {
+            wellFormed = wellFormed && s.count > 0 && s.count <= 12 && s.steps[0] == 0 && s.steps[s.count - 1] < 12;
+            for (int k = 1; k < s.count; ++k) wellFormed = wellFormed && s.steps[k] > s.steps[k - 1];
+            ids.add (s.id);
+        }
+        const int all = ids.size(); ids.removeDuplicates (false);
+        check (wellFormed && all == 16 && ids.size() == all, "16 scales, ascending from the root, each with its id");
+        check (ids.indexOf ("chromatic") == 0 && ids.indexOf ("minpenta") == ixi::kDefaultScale && ids.indexOf ("whole") == 8, "the older scales keep their index");
+        const int spanish = ids.indexOf ("spanish"), iwato = ids.indexOf ("iwato");
+        check (juce::approximatelyEqual (ixi::snapToScale (2.9, spanish, -12, 12), 4.0) && ixi::inScale (-2, iwato) && ! ixi::inScale (3, iwato), "snapping to the new scales");
     }
     // samples: absolute path, by name next to the session, missing
     auto wav = out.getChildFile ("s1.wav"); wav.replaceWithText ("x");
