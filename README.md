@@ -172,11 +172,32 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     was repainting it several times a second while idle).
   - **Hide Panel**: the panel icon (`panelIcon`: a frame with its right part split off) **and** the text,
     "Hide Panel" / "Show Panel", 104 px (as Slicer; owner, Dec 2026: the icon alone does not say enough).
+  - **Full Screen**: a text button after Hide Panel, tooltip "Only the field, without the top bar and the panel (V or F11). Esc comes
+    back"; hidden when the bar has no room for it. See "Full screen" below.
   - Other buttons carry no icon (Rec WAV shows only its blinking dot while recording).
 - **Side panel** on the right, in cards (SAMPLES, …, SETTINGS & SESSIONS), with a scroll bar if it does not
   fit. "Hide Panel" hides it. The last card, which holds the Session rows, is called **SETTINGS & SESSIONS**
   in every app (Lauki v0.3.0; owner, Dec 2026: Slicer and SonicPen renamed); sample buttons live in the card
   with the Sample menu, not in Settings.
+- **Full screen** (every app with a field; asked by the owner, Dec 2026; first in Circles, `setFull` in `web/index.html`): only the
+  field is left, for playing live, projecting or recording video.
+  - It hides the top bar and the side panel. Mouse, menus, shortcuts, Help and toasts go on working. The guides stay: they have their
+    own key (`G`).
+  - Keys **`V`** (used by none of Lauki, Slicer, SpinDrum, GrainBox, StockSynth, Circles; SonicPen and Shell to be checked) and `F11` (macOS
+    keeps it for itself), both in and out.
+  - **`Esc` must not cut the sound when it only leaves**: it cancels a drag or closes a menu or Help first, then leaves full screen, and only the
+    next one does what it does in the app (stop all).
+  - A way out always in sight: a toast on entering ("Full screen · Esc or V: back"), and a button "Exit Full Screen" at the top right
+    that shows only while the pointer is within 60 px of the top and nothing is being dragged.
+  - Not saved, neither in the session nor in the plugin state: an app always opens with its controls.
+  - **Standalone and web**: the real full screen. **Plugin**: the window belongs to the host, so the field only fills the plugin's
+    window. In a web page, if the browser refuses, the same.
+  - Web: the browser leaves its full screen with Esc by itself, and may or may not send the key as well: follow `fullscreenchange`, and
+    ignore an Esc that arrives less than 400 ms after leaving.
+  - JUCE (not tried yet): `Desktop::setKioskModeComponent` on the standalone's window; the bounds tracked for the maximise button (§4) must
+    not be stored meanwhile.
+  - The field changes its proportions, as with Hide Panel: where distances matter (Circles: the volume of a pad), the sound may change
+    a little.
 - **Side panel measures** (owner, Dec 2026; taken from Lauki's and SpinDrum's `InspectorComponent::resized`, where
   they were until now only in the code). The spaces between widgets are equal; px:
   - **Panel**: 24 % of the window's width, 290 to 350 (SpinDrum and Circles: 25 %, 300 to 350); 8 at the sides of the
@@ -233,7 +254,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   dedication). Updated **in the same commit** as every behaviour change. (Slicer draws it as a
   formatted overlay; Lauki as plain text with upper-case section titles.)
 - **Keyboard / mouse** (keep the same meaning in every app where it applies): Space = play/stop
-  (Slicer) or move mode (Lauki: tap toggles, hold = move while held); `G` guides; `Esc` closes
+  (Slicer) or move mode (Lauki: tap toggles, hold = move while held); `G` guides; `V` full screen; `Esc` closes
   Help / stops all; `R` = Sampling on / off (SAMPLING card: "● Sample (R)" / "■ Stop (R)"; same key in
   every app with sampling — Slicer moved its Scramble Layers from R to L); Del/Backspace deletes the selection; Shift (also Ctrl/Cmd in Lauki) + click
   adds to the selection; drag on empty space = box selection; right button on an item = its context
@@ -768,12 +789,13 @@ its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
 | One look: palette, fonts, buttons, cards, no bold in the panel (Lauki and SonicPen too) | always | §3, `templates/look/IxiUiKit.h` |
 | Top bar: name + version + ixi logo as the site link (no text link), Play / Stop with icons, master box (meters, Vol), Rec WAV, Help, Hide Panel with icon + text | always | §3, `templates/Resources/ixi_logo.png`, `IxiUiKit.h` (`LogoLink`, `playIcon`, `stopIcon`, `panelIcon`) |
 | Side panel in cards, scroll, Hide Panel | always | §3 |
+| Full screen (V, F11): only the field; Esc leaves without stopping the sound; in a plugin the field fills its window | apps with a field | §3 |
 | Side panel measures: 6 between cards, 8 / 10 card padding, 5 between widgets, buttons 24 (exception: Slicer 22) | always | §3 |
 | The field is the whole window, normalised positions, units of the field height | apps with a field | §3 |
 | Toasts for everything the user should know | always | §3, `templates/ui/Toast.h` |
 | ConfirmButton "Sure?" for destructive actions | always | §3, `IxiUiKit.h` |
 | Help overlay (sections, about, H / ? / Esc), updated with every change | always | §3 |
-| Keyboard: Space, G, Esc, R, Del, Shift+click, box selection, right-click | where the action exists | §3 |
+| Keyboard: Space, G, V, Esc, R, Del, Shift+click, box selection, right-click | where the action exists | §3 |
 | Item context menu (right-click at mouse up): header, the sound (mute, reverse sound, import sound…, sound ▸, copy sound to ▸), the app's own, clone, delete, the whole field | apps with items that have a sound (not Slicer: its layers share one sample) | §3 |
 | Copy a sound by dragging with the right button (copy cursor, dotted line, targets ringed, selection rule, toast) | apps with items tied to sounds (not Slicer: its layers share one sample) | §3 |
 | Audio files dropped on an item: that item (or its selection) gets the first one; targets ringed while dragging | **apps with items tied to sounds, by default** (not Slicer: its layers share one sample) | §3 |
