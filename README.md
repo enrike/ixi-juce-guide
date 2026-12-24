@@ -579,6 +579,7 @@ which had their own, move to them **before** adding the presets, as a step of it
 
 - `SessionRow` has no `reset to default`: it is the last row of the SETTINGS card, drawn by the app. The local versions that
   hid it (`setResetShown`, `showReset`) go away.
+- `setNewSessionTooltip`: each app says what its `new session` does with the samples and the items (Slicer removes the samples, Lauki keeps them).
 - **Nobody loses sessions**: states saved by earlier versions must still open, with the same list and the same one selected. Test it with a state
   written by the last release.
   - Slicer: its state has the same format (`sessions`, `selectedSession`): `fromState` reads it as it is.
@@ -615,7 +616,7 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   Save after changing one writes a new file, as always: a preset is never overwritten.
 - **Code**: `SessionStore::addPreset`, in the constructor after `looksValid`, and
   `juce_add_binary_data(<App>Assets SOURCES ... "presets/1 Calm.json" ...)` (the symbol is `BinaryData::_1_Calm_json`).
-  Slicer and Lauki move to the common session code first (see "One session code" below).
+  Slicer and Lauki move to the common session code first (see "One session code" above).
   Web prototypes: the same four files, inside the page.
 - **Tests**: the four load; none has `samples` or a path; applying one keeps the loaded samples and the sound of the items, and does not touch Play;
   a state saved before the presets shows them; a removed one stays removed after save / restore; the output of each stays under 0 dBFS.
