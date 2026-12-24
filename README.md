@@ -572,6 +572,22 @@ The whole state of the app can be saved as a session and switched live.
   "Import <App> JSON session(s): select one or several files"; new session "Start from scratch:
   …"; reset "Back to the default settings (keeps the samples and the session list)".
 
+### One session code
+
+Every JUCE app uses `templates/session/SessionStore.h` and `SessionRow.h`, **copied without changes** (owner, 24 Dec 2026). Slicer and Lauki,
+which had their own, move to them **before** adding the presets, as a step of its own (its own commit, tests passing).
+
+- `SessionRow` has no `reset to default`: it is the last row of the SETTINGS card, drawn by the app. The local versions that
+  hid it (`setResetShown`, `showReset`) go away.
+- **Nobody loses sessions**: states saved by earlier versions must still open, with the same list and the same one selected. Test it with a state
+  written by the last release.
+  - Slicer: its state has the same format (`sessions`, `selectedSession`): `fromState` reads it as it is.
+  - Lauki: its state has a `SESSIONS` child (`active` index; per `SESSION`: `name`, `file`, `json`). Lauki's own code turns it into the
+    properties `sessions` (a JSON array of `{key, file, data}`) and `selectedSession` (a key) and then calls `fromState`; the store does not
+    know about it. The key is the file name with `.json` (Lauki's `name` has no extension) and is unique: two sessions with the same name need different ones. Only when the state has no `sessions` property.
+    New states are written with `toState`. `SessionStore` sorts by name; Lauki's list was in the order of loading.
+- If an app needs something the store does not do, it is added to the template first.
+
 ### Presets
 
 Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Session menu from the first start.
@@ -599,7 +615,7 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   Save after changing one writes a new file, as always: a preset is never overwritten.
 - **Code**: `SessionStore::addPreset`, in the constructor after `looksValid`, and
   `juce_add_binary_data(<App>Assets SOURCES ... "presets/1 Calm.json" ...)` (the symbol is `BinaryData::_1_Calm_json`).
-  Slicer and Lauki have their own session code: same names, format and behaviour, and the same `removedPresets` in the state.
+  Slicer and Lauki move to the common session code first (see "One session code" below).
   Web prototypes: the same four files, inside the page.
 - **Tests**: the four load; none has `samples` or a path; applying one keeps the loaded samples and the sound of the items, and does not touch Play;
   a state saved before the presets shows them; a removed one stays removed after save / restore; the output of each stays under 0 dBFS.
