@@ -6,7 +6,7 @@ The rules are in `README.md` §1, "Stay in sync"; the full list of shared featur
 `main` = merged · `branch` = built, not merged · **NO** = missing · `old copy` = has it, with an outdated copy of the template · `-` = does not apply ·
 `own` = differs with the owner's yes (see the app's `docs/DECISIONS.md`) · `?` = not checked.
 
-Last look: 24 Dec 2026, 20:30 UTC, guide 028d0e3. SonicPen's repo is private: its session has to fill in its column.
+Last look: 24 Dec 2026, 20:30 UTC, guide 028d0e3 (12 and 14 are newer: nobody has them yet). SonicPen's repo is private: its session has to fill in its column.
 
 | # | Date | What | Guide | Slicer | Lauki | SpinDrum | GrainBox | StockSynth | SHELL | Circles | SonicPen |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -21,8 +21,9 @@ Last look: 24 Dec 2026, 20:30 UTC, guide 028d0e3. SonicPen's repo is private: it
 | 9 | 24 Dec | Four presets | §5 | **NO** | branch | **NO** | **NO** | **NO** | **NO** | main | branch |
 | 10 | 24 Dec | "The common line comes first" in `CLAUDE.md`; "Guide:" in STATUS | §1 | **NO** | branch | branch | branch | **NO** | **NO** | main | ? |
 | 11 | 24 Dec | `tsan-build.sh` that finds the JUCE programs | - | - | - | old copy | old copy | old copy | old copy | - | ? |
-| 12 | 24 Dec | Sliders move pixel by pixel | §3 | not told yet | not told yet | not told yet | not told yet | not told yet | not told yet | not told yet | not told yet |
+| 12 | 24 Dec | Sliders move pixel by pixel | §3 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | ? | ? |
 | 13 | 24 Dec | Seven more scales, real Pelog | §3 | waits | waits | branch | waits | waits | waits | waits | waits |
+| 14 | 24 Dec | The background image is linked, not copied | §3 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | own | ? |
 
 13 waits until the owner has listened to it in SpinDrum.
 
