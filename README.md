@@ -223,6 +223,9 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     (Slicer 8). Title (`Heading`) 14 high, then 6. A badge in the title row: 16 high, on the right.
   - **Between the widgets of a card: 5**, vertically; **6** between widgets on the same row. Separator
     (`paintSeparator`): a 1 px line with 5 on each side (11 in all; Lauki and SpinDrum add `6 + 5`).
+  - **Sliders in a row are closer together: 1, not 5** (owner, Dec 2026; first in Circles), so 21 from one slider to the next. Only between two
+    slider rows (label, slider, value) that are next to each other; from a slider to a switch, a menu, a button or a separator it is still 5. A
+    hidden row does not count. In a web page: `.row:has(> input[type=range]) + .row:has(> input[type=range]) { margin-top:-4px }`.
   - **Heights**: buttons 24, the big button of a card (Sample) 26, small buttons 20 (`Full` 18), menus 22 (the Sample
     menu may be 24), sliders 20, two-segment switches 76 x 20 (in JUCE, rows of 24 with the switch 2 px down).
     Exception: Slicer has more cards, so its buttons are 22 (big 24), and in short windows it has a compact layout.
@@ -234,7 +237,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     (62, `RegionSection`), Pitch Range (label 16, slider 21, scale 12).
   - Put these numbers in constants (`cardGap`, `cardPad`, `btnGap`, `btnH`...) and lay out with small helpers (`head`,
     `row`, `sep`, `two`), not with a number per widget. In a web page: one flex column per card with `gap: 5px` and
-    no margins on single widgets (Circles).
+    no margins on single widgets, but for the sliders in a row (Circles).
   - Check: measure the spaces (component bounds, or `getBoundingClientRect` in a page), not by eye.
     Reference: the old SETTINGS & SESSIONS card without the app's own switches was ~202 high.
 - **What the item cards act on: the selected items, or all of them when none is selected** (owner, Dec 2026; first in Circles). It goes for every
@@ -857,7 +860,7 @@ its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
 | Top bar: name + version + ixi logo as the site link (no text link), Play / Stop with icons, master box (meters, Vol), Rec WAV, Help, Hide Panel with icon + text | always | §3, `templates/Resources/ixi_logo.png`, `IxiUiKit.h` (`LogoLink`, `playIcon`, `stopIcon`, `panelIcon`) |
 | Side panel in cards, scroll, Hide Panel | always | §3 |
 | Full screen (V, F11): only the field; Esc leaves without stopping the sound; in a plugin the field fills its window | apps with a field | §3, `templates/standalone/FullScreen.h` |
-| Side panel measures: 6 between cards, 8 / 10 card padding, 5 between widgets, buttons 24 (exception: Slicer 22) | always | §3 |
+| Side panel measures: 6 between cards, 8 / 10 card padding, 5 between widgets (1 between sliders in a row), buttons 24 (exception: Slicer 22) | always | §3 |
 | The field is the whole window, normalised positions, units of the field height | apps with a field | §3 |
 | Toasts for everything the user should know | always | §3, `templates/ui/Toast.h` |
 | ConfirmButton "Sure?" for destructive actions | always | §3, `IxiUiKit.h` |
