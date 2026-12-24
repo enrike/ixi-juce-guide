@@ -447,7 +447,9 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     `Harmonic` (the harmonic series h1, h2, h3… of the lowest pitch of the range). Next to it the
     **scale** menu, enabled only with Scale: Chromatic, Major, Minor, Dorian, Lydian, Pentatonic,
     Minor pentatonic (default), Hirajoshi, Whole tone, Phrygian, Spanish, Harmonic minor, Pelog, Iwato, Bhairav, Diminished
-    (the last seven chosen from ixiQuarks, owner, 24 Dec 2026). A short list on purpose: no families or submenus. Quantised pitches stay inside
+    (the last seven chosen from ixiQuarks, owner, 24 Dec 2026). **Pelog has its real tuning**, not the nearest semitones: 0, 120, 270, 670, 785 cents, the
+    average of 39 Javanese gamelans (Kunst, 1949; every gamelan has its own). So a scale's notes may lie between semitones: draw its lines
+    with `forEachScaleNote`, not by asking each semitone (`inScale` is gone on purpose), and show such pitches with their decimals. A short list on purpose: no families or submenus. Quantised pitches stay inside
     the pitch range. **New scales only at the end**, in all the apps at once: the index is the value of the host parameter, and the ids are in the
     sessions. A longer list moves the automation of `Scale` recorded in a DAW (the host keeps it as 0..1): say it in the Release notes.
   - In Lauki the grid is where a *dragged* pad lands (pitch only, never pan); with Scale and Harmonic
