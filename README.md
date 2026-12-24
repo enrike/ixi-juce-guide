@@ -237,8 +237,11 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     Double-click: all of them to the default. The other sliders and menus give the same value to all.
   - A **switch** lights neither side when some items are on and some off; a click sets them all. State badges (LOOPING, MUTED...) are for one item only.
   - A Sample menu with none selected and different samples shows no sample, so that any choice applies.
-  - What needs one item (Region: each item has its own waveform) stays disabled with none selected. **Delete and clone never act on all** because
-    nothing is selected: they are disabled.
+  - What needs one item (Region: each item has its own waveform) stays disabled with none selected. **Clone** too:
+    copying every item makes no sense.
+  - **Delete / Kill** (the button) also follows the badge. Selected items go at once; all of them, because none is selected, ask first ("Sure?", 3 s).
+    Clicks less than 0.6 s apart do not count for that, so deleting items one after another never ends in all of them, nor does a double click.
+    The **Del key only deletes selected items**. The card with these buttons has the badge too (Circles, PAD CONTROL).
   - Without items the cards are disabled.
   - The values also stay for the next item created, where the app already did that.
   - State on 24 Dec 2026: Lauki disables the card with none selected and says "(+2 sel.)"; StockSynth disables Mute and gives a sample to the boxes that
