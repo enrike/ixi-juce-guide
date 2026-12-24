@@ -12,6 +12,29 @@ here too (and tell the other sessions).
 
 > Status: written from Slicer and Lauki, reviewed by both sessions; open questions decided by the user.
 
+## The common line comes first
+
+**All the apps follow one common line, as far as each one allows** (owner, 24 Dec 2026). They are one family: whoever knows
+one must feel at home in the others, and a fix made in one must serve all. It is very important, and it is easy to break
+without noticing, because each app is developed in its own session and none sees what the others do. So take care with **every**
+change, however small:
+
+1. **Before**: does this guide describe it? Does another app already do it? Look here and in the other apps' code, not from memory.
+   If so, do it the same way: same names, texts, sizes, colours, shortcuts, behaviour, session format and code.
+2. **While doing it**: if you are about to write your own version of something common, or to touch a file copied from
+   `templates/`, stop: the change goes to the template or to this guide first.
+3. **After**: could another app want this? Then tell the user and propose it here, so that it does not stay in one app only.
+4. **When in doubt, ask the user** before going a different way.
+
+*As far as possible* means that an app can differ where its instrument really needs it (GrainBox's pitch, for example). That is a
+decision of the user, with its reason in the app's `docs/DECISIONS.md`; never an accident, nor "it was easier here".
+
+What happens otherwise: in December 2026 `reset to default` moved to another card and the shared `SessionRow.h` was not changed with
+it. SpinDrum, GrainBox and StockSynth each solved it in a different way in their own copy, while Lauki and Slicer had session code of
+their own; the template had to be corrected afterwards and every app brought back to it.
+
+The working rules for this are in §1, "Stay in sync".
+
 ---
 
 ## 1. Working rules (agreed with the user)
