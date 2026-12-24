@@ -265,6 +265,12 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - **Sliders in a row are closer together: 1, not 5** (owner, Dec 2026; first in Circles), so 21 from one slider to the next. Only between two
     slider rows (label, slider, value) that are next to each other; from a slider to a switch, a menu, a button or a separator it is still 5. A
     hidden row does not count. In a web page: `.row:has(> input[type=range]) + .row:has(> input[type=range]) { margin-top:-4px }`.
+  - **Sliders move pixel by pixel** (owner, 24 Dec 2026): each pixel of the track gives its own value, with no jumps, for the thumb and for what is heard.
+    So the step is no larger than the range divided by the length of the track in pixels, at the widest the panel can be; when in doubt, continuous
+    (`setRange (min, max, 0.0)`, in the web `step="any"`). The host parameter must not round more coarsely than the slider (the interval of its `NormalisableRange`).
+    The value shown may be rounded (0.1 dB, 1 %); the one applied is not.
+    - Exception: values for which such fine steps make no sense, and then the step is the natural one: whole semitones in Pitch Range, a number of
+      items or beats, a value that snaps to the Grid.
   - **Heights**: buttons 24, the big button of a card (Sample) 26, small buttons 20 (`Full` 18), menus 22 (the Sample
     menu may be 24), sliders 20, two-segment switches 76 x 20 (in JUCE, rows of 24 with the switch 2 px down).
     Exception: Slicer has more cards, so its buttons are 22 (big 24), and in short windows it has a compact layout.
@@ -951,6 +957,7 @@ its `docs/DECISIONS.md`. The guide session adds a row whenever something new bec
 | Top bar: name + version + ixi logo as the site link (no text link), Play / Stop with icons, master box (meters, Vol), Rec WAV, Help, Hide Panel with icon + text | always | §3, `templates/Resources/ixi_logo.png`, `IxiUiKit.h` (`LogoLink`, `playIcon`, `stopIcon`, `panelIcon`) |
 | Side panel in cards, scroll, Hide Panel | always | §3 |
 | Full screen (V, F11): only the field; Esc leaves without stopping the sound; in a plugin the field fills its window | apps with a field | §3, `templates/standalone/FullScreen.h` |
+| Sliders move pixel by pixel, except where the value has a natural step (semitones, counts) | always | §3 |
 | Side panel measures: 6 between cards, 8 / 10 card padding, 5 between widgets (1 between sliders in a row), buttons 24 (exception: Slicer 22) | always | §3 |
 | The field is the whole window, normalised positions, units of the field height | apps with a field | §3 |
 | Toasts for everything the user should know | always | §3, `templates/ui/Toast.h` |
