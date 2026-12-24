@@ -49,6 +49,15 @@ here too (and tell the other sessions).
   and more likely to forget agreed details. Then Claude tells the user, without waiting to be asked, brings
   `docs/STATUS.md` (and `docs/DECISIONS.md`) up to date and commits it, and offers a short prompt to start a
   fresh session that continues from there. It does not stop or start a session by itself.
+- **Stay in sync** (owner, 24 Dec 2026: no app goes its own way; there are common guidelines and all follow them):
+  - Before starting anything, and before asking for a merge, read what is new in this guide's `main`. Write in the app's
+    `docs/STATUS.md` the guide commit the app is up to date with ("Guide: d110f38").
+  - Something that more than one app will have is agreed **here first** (a branch of this guide, merged by the user) and only then
+    built in the apps. Do not invent a local version meanwhile: if the guide does not cover it, propose it here.
+  - Files copied from `templates/` stay **identical** in every app. If one needs a change, change it in the template and copy it
+    back; whatever belongs to one app goes in that app's own files.
+  - The branch for a common change has the same name in every app (`session-presets`).
+  - A difference needs the user's yes and its reason in `docs/DECISIONS.md`. "It was easier here" is not one.
 - Keep a `docs/DECISIONS.md` in each app for decisions taken while working; move the general
   ones into this guide.
 - **Everything that is common goes into this guide** (owner decision), so it is not explained again
@@ -496,7 +505,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   960×600).
 - The app reopens with the state it was closed with (the standalone saves the plugin state in its
   settings file: `~/.config/<App>.settings`, `~/Library/Application Support/<App>.settings`,
-  `%APPDATA%\<App>.settings`). Nothing (samples, sessions) is embedded in the binary.
+  `%APPDATA%\<App>.settings`). No samples are embedded in the binary; the only sessions in it are the four presets (§5).
 - **JACK on Linux** (every app, from Lauki v0.3.0): `JUCE_JACK=1` on Linux only
   (`if(UNIX AND NOT APPLE) target_compile_definitions(<App> PUBLIC JUCE_JACK=1)`). JUCE loads libjack at
   run time, so there is no new run-time dependency; the headers come from `libjack-jackd2-dev` (CI apt list).
@@ -559,6 +568,39 @@ The whole state of the app can be saved as a session and switched live.
   deleted)"; Save "Save the session (settings and loaded samples) to a JSON file"; Import
   "Import <App> JSON session(s): select one or several files"; new session "Start from scratch:
   …"; reset "Back to the default settings (keeps the samples and the session list)".
+
+### Presets
+
+Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Session menu from the first start.
+
+- **The same four roles in the same order**, so that the apps feel like one family:
+  1. **Calm**: slow, few elements, room to listen.
+  2. **Rhythm**: clear pulses or loops.
+  3. **Melody**: pitches in a scale or the harmonic series (where there is no pitch axis: contrast between registers or timbres).
+  4. **Extreme**: the far end of what the app does, still at a safe level.
+- **Files**: `presets/1 Calm.json`, `2 Rhythm.json`, `3 Melody.json`, `4 Extreme.json` in the repo. The names are the same in
+  every app, are the text in the menu (the number keeps them first) and are the id in saved states: never rename them once
+  released. Improving what is inside is fine.
+- **Format**: a normal session of the app, saved by the app itself, with `"app"` and the schema version. Then take out
+  `samples`, `activeSample`, every sample index, name and path (also per item: SHELL's `buffer`) and the background image.
+  No paths or names from anybody's computer.
+- **No samples: the user's sound stays.** A session without the `samples` key keeps the library, and each item keeps the sound it has;
+  an item without one takes the active sample. With nothing loaded, the items that need a sample are silent and the toast says so
+  ("Preset "1 Calm" loaded. Load a sample to hear it."). Items with a synthetic source (Circles, SonicPen...) sound at once.
+  **Check this in `applySessionJson`**: in GrainBox, StockSynth and SHELL a session without samples emptied the items. GrainBox,
+  StockSynth and SpinDrum always write `samples`, even when empty, so their own sessions behave as before; check it in the other apps. SHELL has no
+  `samples` key, only a `buffer` per shape: it is written even when empty, so there a shape without the `buffer` key keeps its sound.
+- **Behaviour**: they work like any session (pick, pick again to reload, ×), and do not start or stop playback. The app does not pick
+  one by itself: it opens as before, with "None selected" the first time. They also appear for people who already use the app.
+  × takes one off the list for good (kept in the plugin state); it comes back by importing its file from `presets/`.
+  Save after changing one writes a new file, as always: a preset is never overwritten.
+- **Code**: `SessionStore::addPreset`, in the constructor after `looksValid`, and
+  `juce_add_binary_data(<App>Assets SOURCES ... "presets/1 Calm.json" ...)` (the symbol is `BinaryData::_1_Calm_json`).
+  Slicer and Lauki have their own session code: same names, format and behaviour, and the same `removedPresets` in the state.
+  Web prototypes: the same four files, inside the page.
+- **Tests**: the four load; none has `samples` or a path; applying one keeps the loaded samples and the sound of the items, and does not touch Play;
+  a state saved before the presets shows them; a removed one stays removed after save / restore; the output of each stays under 0 dBFS.
+- **The user listens to the four** before the merge. The help mentions them in the sessions part.
 
 ---
 
@@ -877,6 +919,7 @@ its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
 | SESSIONS card, and SETTINGS card: Pitch Range + Grid (exceptions: GrainBox, SonicPen), Background (no hex), Hide Guides | always (parts as they apply) | §3, §5 |
 | Background image (a score, a map, a photo...): Image, Amount, Fit in SETTINGS; dropped on the window; a copy in the session; in the help | **every app with a field** | §3 |
 | Sessions: JSON, list in the state, Save / Import / × / new / reset | always | §5, `templates/session/` |
+| Four presets: 1 Calm, 2 Rhythm, 3 Melody, 4 Extreme; without samples, they keep the user's | always | §5 Presets, `templates/session/SessionStore.h` (`addPreset`) |
 | Standalone: Options menu, maximise / restore, start size, reopens with its state | always (JUCE) | §4, `templates/standalone/` |
 | JACK on Linux (one node, switch once) | always (JUCE) | §4 |
 | Motion on the audio thread, no allocations, fades, sample loading off the audio thread | apps with motion / samples | §6, `templates/source/AudioBridge.h` |
