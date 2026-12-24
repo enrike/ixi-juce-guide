@@ -79,6 +79,7 @@ int main (int, char** argv)
     ixi::ui::IxiLookAndFeel lnf; juce::LookAndFeel::setDefaultLookAndFeel (&lnf);
     ixi::SessionRow row ("Slicer");
     row.setSessions ({ "slicer-drums-2026", "b" }, 0);
+    check (row.getNumChildComponents() == 6, "no reset to default in the Session rows");
     juce::Component card; card.setSize (290, ixi::SessionRow::idealHeight + 40);
     struct Card : juce::Component { void paint (juce::Graphics& g) override { g.fillAll (ixi::ui::panel); ixi::ui::paintCard (g, getLocalBounds().reduced (4)); } } bg;
     bg.setBounds (card.getLocalBounds()); card.addAndMakeVisible (bg);
