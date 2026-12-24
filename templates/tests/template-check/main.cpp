@@ -1,5 +1,7 @@
 #include <JuceHeader.h>
+#include <BinaryData.h>
 #include "look/IxiUiKit.h"
+#include "look/BackImage.h"
 #include "session/SessionStore.h"
 #include "session/SessionRow.h"
 #include "snippets/TimedMessageLock.h"
@@ -28,6 +30,42 @@ int main (int, char** argv)
     bool applied = false; back.apply = [&] (const juce::var&, const juce::File&) { applied = true; return true; };
     check (back.select (0).contains ("\"a\" loaded") && applied && back.selected == "a.json", "select applies and reports");
     check (back.remove (0).contains ("file is kept") && back.sessions.size() == 1 && back.selected.isEmpty(), "remove keeps the file, clears selection");
+    // presets: in the list at once and in older states, not written to the state, removed ones stay removed
+    {
+        const auto isMine = store.looksValid;
+        auto addTwo = [&] (ixi::SessionStore& s)
+        {
+            s.looksValid = isMine;
+            const juce::String one (R"({"app":"Slicer","boxes":[],"v":1})"), two (R"({"app":"Slicer","boxes":[],"v":2})");
+            return s.addPreset ("1 Calm.json", one.toRawUTF8(), (int) one.getNumBytesAsUTF8())
+                && s.addPreset ("2 Rhythm.json", two.toRawUTF8(), (int) two.getNumBytesAsUTF8());
+        };
+        ixi::SessionStore p ("Slicer");
+        check (addTwo (p) && p.displayNames() == juce::StringArray ({ "1 Calm", "2 Rhythm" }) && p.selected.isEmpty(), "presets in the list, none selected");
+        p.fromState (st);
+        check (p.sessions.size() == 4 && p.selected == "b.json" && p.keyAt (0) == "1 Calm.json", "a state from before the presets gets them, first in the list");
+        int v = 0; juce::File from ("/x"); p.apply = [&] (const juce::var& d, const juce::File& f) { v = (int) d["v"]; from = f; return true; };
+        check (p.select (1).contains ("\"2 Rhythm\" loaded") && v == 2 && from == juce::File(), "a preset applies, without a file");
+        juce::ValueTree s1 ("State"); p.toState (s1);
+        check (! s1["sessions"].toString().contains ("Rhythm"), "presets are not written to the state");
+        ixi::SessionStore q ("Slicer"); addTwo (q); q.fromState (s1);
+        check (q.sessions.size() == 4 && q.selected == "2 Rhythm.json", "a selected preset is still selected after reopening");
+        check (! q.remove (q.selectedIndex()).contains ("file") && q.selected.isEmpty(), "a preset can be removed");
+        juce::ValueTree s2 ("State"); q.toState (s2);
+        ixi::SessionStore r ("Slicer"); addTwo (r); r.fromState (s2);
+        check (r.sessions.size() == 3 && r.sessions.count ("2 Rhythm.json") == 0, "a removed preset stays removed after reopening");
+        r.sessions["1 Calm.json"] = { out.getChildFile ("1 Calm.json"), mk ("Slicer") };
+        juce::ValueTree s3 ("State"); r.toState (s3);
+        ixi::SessionStore u ("Slicer"); addTwo (u); u.fromState (s3);
+        check (! u.sessions["1 Calm.json"].preset && u.sessions["1 Calm.json"].file.getFileName() == "1 Calm.json", "the user's file with a preset's name wins");
+       #if ! JUCE_DEBUG   // addPreset asserts on these
+        const juce::String other (R"({"app":"Lauki","boxes":[]})"), withSamples (R"({"app":"Slicer","boxes":[],"samples":[]})");
+        check (! r.addPreset ("x.json", other.toRawUTF8(), (int) other.getNumBytesAsUTF8())
+                   && ! r.addPreset ("y.json", withSamples.toRawUTF8(), (int) withSamples.getNumBytesAsUTF8()), "refused: another app's preset, a preset with samples");
+       #endif
+        const char* original = BinaryData::getNamedResourceOriginalFilename ("_1_Calm_json");
+        check (original != nullptr && juce::String (original) == "1 Calm.json" && BinaryData::_1_Calm_jsonSize > 0, "name of an embedded preset");
+    }
     // samples: absolute path, by name next to the session, missing
     auto wav = out.getChildFile ("s1.wav"); wav.replaceWithText ("x");
     auto* sess = new juce::DynamicObject(); juce::Array<juce::var> smp;
@@ -42,6 +80,11 @@ int main (int, char** argv)
     ixi::ui::IxiLookAndFeel lnf; juce::LookAndFeel::setDefaultLookAndFeel (&lnf);
     ixi::SessionRow row ("Slicer");
     row.setSessions ({ "slicer-drums-2026", "b" }, 0);
+    check (row.getNumChildComponents() == 6, "no reset to default in the Session rows");
+    row.setNewSessionTooltip ("Start from scratch: removes the samples");
+    bool tipFound = false;
+    for (auto* c : row.getChildren()) if (auto* t = dynamic_cast<juce::TooltipClient*> (c)) tipFound = tipFound || t->getTooltip() == "Start from scratch: removes the samples";
+    check (tipFound, "the app's own tooltip for new session");
     juce::Component card; card.setSize (290, ixi::SessionRow::idealHeight + 40);
     struct Card : juce::Component { void paint (juce::Graphics& g) override { g.fillAll (ixi::ui::panel); ixi::ui::paintCard (g, getLocalBounds().reduced (4)); } } bg;
     bg.setBounds (card.getLocalBounds()); card.addAndMakeVisible (bg);
@@ -104,6 +147,31 @@ int main (int, char** argv)
         juce::Thread::sleep (650); del.onClick(); check (runs == 1 && del.isArmed(), "asks true: Sure?");
         del.onClick(); check (runs == 1, "a double click does not confirm");
         juce::Thread::sleep (650); del.onClick(); check (runs == 2 && ! del.isArmed(), "a slower second click confirms");
+    }
+    // cards that fold (guide §3)
+    {
+        ixi::ui::FoldHead head ("Sampling"); int toggles = 0; head.onToggle = [&] { ++toggles; };
+        head.setOpen (false); check (! head.isOpen() && head.getTextEnd() > ixi::ui::FoldHead::kText, "FoldHead: closed");
+        juce::Component meter; head.alsoOn (meter);
+        check (! head.getMouseClickGrabsKeyboardFocus() && ! meter.getMouseClickGrabsKeyboardFocus(), "FoldHead: the clicks leave the keyboard focus alone");
+        juce::ignoreUnused (toggles);
+    }
+    // the user's image behind the field (guide §3)
+    {
+        auto isRed = [] (juce::Colour c) { return c.getRed() > 200 && c.getBlue() < 80; };
+        juce::Image im (juce::Image::RGB, 160, 80, true, juce::SoftwareImageType());
+        { juce::Graphics g (im); g.fillAll (juce::Colours::blue); g.setColour (juce::Colours::red); g.fillRect (0, 0, 80, 80); }
+        juce::MemoryOutputStream jpg; juce::JPEGImageFormat().writeImageToStream (im, jpg);
+        const juce::uint8 app1[] = { 0xff, 0xe1, 0, 34, 'E', 'x', 'i', 'f', 0, 0, 'M', 'M', 0, 42, 0, 0, 0, 8, 0, 1, 1, 0x12, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0, 0, 0, 0 };
+        juce::MemoryBlock photo (jpg.getData(), 2); photo.append (app1, sizeof (app1));
+        photo.append (juce::addBytesToPointer (jpg.getData(), 2), jpg.getDataSize() - 2);
+        const auto f = out.getChildFile ("phone.jpg"); f.replaceWithData (photo.getData(), photo.getSize());
+        const auto p = ixi::BackImage::pack (f);
+        check (p.ok() && p.image.getWidth() == 80 && p.image.getHeight() == 160 && isRed (p.image.getPixelAt (40, 20)), "BackImage: a phone's photo stands upright");
+        const auto q = ixi::BackImage::unpack (p.data);
+        check (q.ok() && q.id == p.id && q.image.getHeight() == 160 && p.data.length() < ixi::BackImage::kMaxChars, "BackImage: the copy of the session reads back");
+        const auto bad = out.getChildFile ("bad.png"); bad.replaceWithText ("not a picture");
+        check (! ixi::BackImage::pack (bad).ok() && ! ixi::BackImage::unpack ("x").ok(), "BackImage: damaged files are refused");
     }
     juce::LookAndFeel::setDefaultLookAndFeel (nullptr);
     std::cout << (fails == 0 ? "ALL TEMPLATE CHECKS PASSED" : "FAILED") << std::endl;
