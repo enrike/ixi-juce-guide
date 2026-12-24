@@ -17,6 +17,7 @@ Rename `Lauki`/`Slicer`/`<App>` to the app's name and keep the shared behaviour 
 | `ui/ReselectComboBox.h` | ComboBox that reports re-picking the selected item (reload the current session) | Lauki |
 | `session/SessionStore.h`, `session/SessionRow.h` | Session list and logic (other apps refused, suggested name, save/import dialogs, sample lookup, list in the plugin state) and the two Session rows | Slicer |
 | `standalone/StandaloneApp.cpp`, `standalone/MaximiseButton.h` | Custom standalone (Options = Audio/MIDI Settings only, JACK on Linux) and maximise/restore button | Slicer, Lauki |
+| `standalone/FullScreen.h`, `standalone/FullScreen.cpp` | Real full screen of the standalone window (§3), asking the window manager on Linux; add the `.cpp` to the sources | Slicer |
 | `snippets/TimedMessageLock.h` | **Plugin state from host threads**, without races or deadlocks (lock with a time limit + cached state) | Slicer |
 | `snippets/PitchGrid.h` | Pitch grid Off / Cents / Scale / Harmonic: scales, snapping, harmonic series (no JUCE; DSP and UI). Only for apps with a pitch axis, adapted to the app (§3) | Lauki |
 | `snippets/SpaceKey.h` | Real Space key state on Linux (XQueryKeymap): no stuck move mode after a lost key-up | Lauki |
@@ -25,4 +26,5 @@ Rename `Lauki`/`Slicer`/`<App>` to the app's name and keep the shared behaviour 
 | `tests/template-check/` | Compiles all templates together and checks the session logic | Slicer |
 | `scripts/screenshot.sh` | Screenshot (and crop) of the Linux Standalone under Xvfb, optional demo HOME | Lauki |
 | `scripts/run-gui-tests.sh`, `scripts/tsan-build.sh`, `scripts/kwin-maximise-check.py` | GUI tests under Xvfb + openbox, ThreadSanitizer build, maximise check under KWin | Slicer |
+| `scripts/full-screen-check.sh` | Full screen of the Linux Standalone under KWin or openbox, with a fake desktop panel: sizes after every step (§3) | Slicer |
 | `scripts/asan-build.sh` | ASan + UBSan build and run of the engine, plugin and host tests (example: rename the targets), with the JUCE LV2-host workaround (§10) | GrainBox |

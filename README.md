@@ -194,8 +194,15 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     window. In a web page, if the browser refuses, the same.
   - Web: the browser leaves its full screen with Esc by itself, and may or may not send the key as well: follow `fullscreenchange`, and
     ignore an Esc that arrives less than 400 ms after leaving.
-  - JUCE (not tried yet): `Desktop::setKioskModeComponent` on the standalone's window; the bounds tracked for the maximise button (§4) must
-    not be stored meanwhile.
+  - JUCE (first in Slicer, `setFull` in `PluginEditor.cpp`; code in `templates/standalone/FullScreen.h` + `.cpp`):
+    - `Desktop::setKioskModeComponent` on the standalone's window. **On Linux it only gives the window the size of the display**, and a desktop
+      panel may stay on top: ask the window manager for `_NET_WM_STATE_FULLSCREEN` first (before JUCE changes the size, so that it
+      remembers the normal one).
+    - Meanwhile do not store the bounds tracked for the maximise button (§4), and hide the editor's resize corner.
+    - **Leave it before the window is destroyed**: JUCE saves the position there and would save 0,0 (`leaveFullScreen` in the window's destructor).
+    - V held repeats: ignore the key until it is released (`KeyPress::isCurrentlyDown`), or it goes in and out.
+    - Check the real Standalone with `templates/scripts/full-screen-check.sh` (KWin and openbox): normal and maximised window, closing in full
+      screen. Checked that way in Slicer; macOS, Windows and several displays not tried yet.
   - The field changes its proportions, as with Hide Panel: where distances matter (Circles: the volume of a pad), the sound may change
     a little.
 - **Side panel measures** (owner, Dec 2026; taken from Lauki's and SpinDrum's `InspectorComponent::resized`, where
@@ -447,6 +454,8 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   maximised; the maximise button's `onClick` toggles itself — the second click calls
   `setFullScreen (false)` and restores the bounds. On Linux with the non-native title bar the
   second click did not restore (the peer re-reads `_NET_WM_STATE`).
+  The click leaves the keyboard focus on the title bar and the shortcuts stop working: give it back to the editor
+  (`grabKeyboardFocus` in the same `onClick`).
 - Opens at a size where the whole side panel fits without scrolling (Lauki 1280×950, Slicer
   1280×780), clamped to the screen's user area; never at the minimum (Lauki 760×480, Slicer
   960×600).
@@ -812,7 +821,7 @@ its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
 | One look: palette, fonts, buttons, cards, no bold in the panel (Lauki and SonicPen too) | always | §3, `templates/look/IxiUiKit.h` |
 | Top bar: name + version + ixi logo as the site link (no text link), Play / Stop with icons, master box (meters, Vol), Rec WAV, Help, Hide Panel with icon + text | always | §3, `templates/Resources/ixi_logo.png`, `IxiUiKit.h` (`LogoLink`, `playIcon`, `stopIcon`, `panelIcon`) |
 | Side panel in cards, scroll, Hide Panel | always | §3 |
-| Full screen (V, F11): only the field; Esc leaves without stopping the sound; in a plugin the field fills its window | apps with a field | §3 |
+| Full screen (V, F11): only the field; Esc leaves without stopping the sound; in a plugin the field fills its window | apps with a field | §3, `templates/standalone/FullScreen.h` |
 | Side panel measures: 6 between cards, 8 / 10 card padding, 5 between widgets, buttons 24 (exception: Slicer 22) | always | §3 |
 | The field is the whole window, normalised positions, units of the field height | apps with a field | §3 |
 | Toasts for everything the user should know | always | §3, `templates/ui/Toast.h` |
