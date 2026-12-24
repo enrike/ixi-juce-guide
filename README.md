@@ -177,6 +177,24 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   fit. "Hide Panel" hides it. The last card, which holds the Session rows, is called **SETTINGS & SESSIONS**
   in every app (Lauki v0.3.0; owner, Dec 2026: Slicer and SonicPen renamed); sample buttons live in the card
   with the Sample menu, not in Settings.
+- **Side panel measures** (owner, Dec 2026; taken from Lauki's and SpinDrum's `InspectorComponent::resized`, where
+  they were until now only in the code). The spaces between widgets are equal; px:
+  - **Panel**: 24 % of the window's width, 290 to 350 (SpinDrum and Circles: 25 %, 300 to 350); 8 at the sides of the
+    cards (Slicer 6), **6 above the first card and between cards**.
+  - **Card**: `paintCard` (white, 1 px `line` border, radius 4); padding **8 above and below, 10 at the sides**
+    (Slicer 8). Title (`Heading`) 14 high, then 6. A badge in the title row: 16 high, on the right.
+  - **Between the widgets of a card: 5**, vertically; **6** between widgets on the same row. Separator
+    (`paintSeparator`): a 1 px line with 5 on each side (11 in all; Lauki and SpinDrum add `6 + 5`).
+  - **Heights**: buttons 24, the big button of a card (Sample) 26, small buttons 20 (`Full` 18), menus 22 (the Sample
+    menu may be 24), sliders 20, two-segment switches 76 x 20 (in JUCE, rows of 24 with the switch 2 px down).
+    Exception: Slicer has more cards, so its buttons are 22 (big 24), and in short windows it has a compact layout.
+  - Blocks with their own inner spacing, the same in every app: Session rows (22 + 4 + 20, `SessionRow.h`), Region
+    (62, `RegionSection`), Pitch Range (label 16, slider 21, scale 12).
+  - Put these numbers in constants (`cardGap`, `cardPad`, `btnGap`, `btnH`...) and lay out with small helpers (`head`,
+    `row`, `sep`, `two`), not with a number per widget. In a web page: one flex column per card with `gap: 5px` and
+    no margins on single widgets (Circles).
+  - Check: measure the spaces (component bounds, or `getBoundingClientRect` in a page), not by eye.
+    Reference: SETTINGS & SESSIONS without the app's own switches is ~202 high.
 - **Several items selected and their sound changes** (Sample menu, one imported file, a recording
   "into selected"): every selected item takes the new sound; the ones that were **playing go on with
   it** (a running one-shot restarts with it), the **stopped ones stay stopped** with it assigned. With a
@@ -745,6 +763,7 @@ its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
 | One look: palette, fonts, buttons, cards, no bold in the panel (Lauki and SonicPen too) | always | §3, `templates/look/IxiUiKit.h` |
 | Top bar: name + version + ixi logo as the site link (no text link), Play / Stop with icons, master box (meters, Vol), Rec WAV, Help, Hide Panel with icon + text | always | §3, `templates/Resources/ixi_logo.png`, `IxiUiKit.h` (`LogoLink`, `playIcon`, `stopIcon`, `panelIcon`) |
 | Side panel in cards, scroll, Hide Panel | always | §3 |
+| Side panel measures: 6 between cards, 8 / 10 card padding, 5 between widgets, buttons 24 (exception: Slicer 22) | always | §3 |
 | The field is the whole window, normalised positions, units of the field height | apps with a field | §3 |
 | Toasts for everything the user should know | always | §3, `templates/ui/Toast.h` |
 | ConfirmButton "Sure?" for destructive actions | always | §3, `IxiUiKit.h` |
@@ -786,7 +805,7 @@ behaviour as the apps, so the port only translates code:
   and reads snapshots (~60 per second). Code shared by the engine and the UI (e.g. the pitch grid) goes
   in its own script block that the page also prepends to the worklet.
 - Load the worklet from a `data:` URL, not a `blob:` one: Chrome refuses a `blob:` worklet on `file://`.
-- Same UI as the apps (palette, top bar, cards, SETTINGS card, toasts, Sure?, Help, shortcuts, sessions
+- Same UI as the apps (palette, top bar, cards, the side panel's measures and drawn controls, SETTINGS card, toasts, Sure?, Help, shortcuts, sessions
   as JSON, meters, Rec WAV): go through the checklist (§12).
 - Browser limits are written down in `docs/DECISIONS.md` (e.g. sessions keep only sample names; loaded
   samples are not kept between visits).
