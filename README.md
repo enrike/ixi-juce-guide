@@ -603,6 +603,8 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
 - **Format**: a normal session of the app, saved by the app itself, with `"app"` and the schema version. Then take out
   `samples`, `activeSample`, every sample index, name and path (also per item: SHELL's `buffer`) and the background image.
   No paths or names from anybody's computer.
+- **The user's background image stays too**, with its Amount and Fit: a session without `samples` and without `image` does not touch it. A normal session
+  without an image removes it, as before. (First in Circles.)
 - **No samples: the user's sound stays.** A session without the `samples` key keeps the library, and each item keeps the sound it has;
   an item without one takes the active sample. With nothing loaded, the items that need a sample are silent and the toast says so
   ("Preset "1 Calm" loaded. Load a sample to hear it."). Items with a synthetic source (Circles, SonicPen...) sound at once.
