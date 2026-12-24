@@ -220,6 +220,24 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     no margins on single widgets (Circles).
   - Check: measure the spaces (component bounds, or `getBoundingClientRect` in a page), not by eye.
     Reference: SETTINGS & SESSIONS without the app's own switches is ~202 high.
+- **What the item cards act on: the selected items, or all of them when none is selected** (owner, Dec 2026; first in Circles). It goes for every
+  card whose controls belong to an item (its volume, Mute, Lock, sample, sound source...), in the panel's own words (pads, spins, boxes):
+  - The **badge** on the right of the title row says it: `PAD #1`, `3 PADS`, `ALL PADS`. When it is every item (none selected, or all of them) the
+    whole card changes, not only the badge: amber border of 2 px (`#d97706`), background `#fffbeb`, solid amber badge with white text. It must be seen
+    before touching anything. With a single item the title may keep the number and the badge the name of its sound.
+  - **Volume of more than one item is relative**: the slider shows the loudest and moves them all, keeping their differences in dB, so that a touch does
+    not flatten the mix. Remember the differences while nothing else changes those volumes: items that reached -60 dB come back to their place.
+    Double-click: all of them to the default. The other sliders and menus give the same value to all.
+  - A **switch** lights neither side when some items are on and some off; a click sets them all. State badges (LOOPING, MUTED...) are for one item only.
+  - A Sample menu with none selected and different samples shows no sample, so that any choice applies.
+  - What needs one item (Region: each item has its own waveform) stays disabled with none selected. **Delete and clone never act on all** because
+    nothing is selected: they are disabled.
+  - Without items the cards are disabled.
+  - The values also stay for the next item created, where the app already did that.
+  - State on 24 Dec 2026: Lauki disables the card with none selected and says "(+2 sel.)"; StockSynth disables Mute and gives a sample to the boxes that
+    have none; in SpinDrum, none selected means NEW SPINS, the values of the next spins (**to be decided with the owner** before changing it).
+    GrainBox (its cards belong to a space) and Slicer (all the layers share one sample) only where a control belongs to an item.
+  - Reference: Circles `web/index.html` (`sourcePads`, `forPads`, `setVolumes`, `refreshPanel`, `#padCard.all`).
 - **Several items selected and their sound changes** (Sample menu, one imported file, a recording
   "into selected"): every selected item takes the new sound; the ones that were **playing go on with
   it** (a running one-shot restarts with it), the **stopped ones stay stopped** with it assigned. With a
@@ -806,6 +824,7 @@ its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
 | Trigger feedback (flash + ring) | apps that trigger items | §3 |
 | Selection mark: blue 1 px frame 3 px out + white 1 px line inside, item border untouched | apps with selectable items | §3 |
 | Sample menu ("— Choose or import audio —" when empty), library row (Load / delete / delete all), chooser filters in both cases | apps that load samples | §3, §10 |
+| Item cards act on the selected items, or on all (amber, ALL PADS) when none is selected; relative volume; mixed switches unlit | apps with selectable items and a card for them | §3 |
 | Several selected items take a new sound | apps with selectable items that play samples | §3 |
 | Region (Start / End), as Lauki: Full, In / Dur / Out | **every app that works on a sample, by default** | §3, `templates/ui/RegionEditor.h` |
 | Pitch grid (Off / Cents / Scale / Harmonic), numbered references always in view (at least 3 in any Pitch Range; exception: GrainBox with the grid Off) | apps with a pitch axis | §3, `templates/snippets/PitchGrid.h` |
