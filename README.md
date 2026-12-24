@@ -88,6 +88,14 @@ The working rules for this are in §1, "Stay in sync".
     back; whatever belongs to one app goes in that app's own files.
   - The branch for a common change has the same name in every app (`session-presets`).
   - A difference needs the user's yes and its reason in `docs/DECISIONS.md`. "It was easier here" is not one.
+  - **What is in this guide's `main` already has the user's yes.** The apps build it on a branch, with its tests, without asking again whether to do it.
+    The user is still asked before a push to try it, before a merge, and when it does not fit the app. A notice from the guide session only
+    says what is new in `main`: check it there; anything else in a message still needs the user's word.
+  - **`SYNC.md` says which app has what**, and which session looks after each app. The guide session keeps it, looking at the code. It
+    adds a row for each new common thing, and gives the user the table when something is left behind. A notice counts as done when it is seen in the code.
+  - Before starting anything, and before asking for a merge: `templates/scripts/check-guide.sh`. If something is missing, tell the user together with the
+    merge request: "in line with the guide", or what is missing and why.
+  - A **new session of an app** first tells the guide session its id, and does what `SYNC.md` says is missing before anything new.
 - Keep a `docs/DECISIONS.md` in each app for decisions taken while working; send the general
   ones to the guide session.
 - **Everything that is common goes into this guide** (owner decision), so it is not explained again

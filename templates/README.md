@@ -25,6 +25,6 @@ Rename `Lauki`/`Slicer`/`<App>` to the app's name and keep the shared behaviour 
 | `tests/host_tests.cpp` | Test host: loads the built VST3 and LV2 like a DAW (state across formats, threads); CMake lines and Slicer's notes in its header | Lauki |
 | `tests/template-check/` | Compiles all templates together and checks the session logic | Slicer |
 | `scripts/screenshot.sh` | Screenshot (and crop) of the Linux Standalone under Xvfb, optional demo HOME | Lauki |
-| `scripts/run-gui-tests.sh`, `scripts/tsan-build.sh`, `scripts/kwin-maximise-check.py` | GUI tests under Xvfb + openbox, ThreadSanitizer build, maximise check under KWin | Slicer |
+| `scripts/run-gui-tests.sh`, `scripts/tsan-build.sh`, `scripts/kwin-maximise-check.py`, **`scripts/check-guide.sh`** | GUI tests under Xvfb + openbox, ThreadSanitizer build, maximise check under KWin; **is this app in line with the guide?** (§1; run it from the clone, no need to copy it) | Slicer |
 | `scripts/full-screen-check.sh` | Full screen of the Linux Standalone under KWin or openbox, with a fake desktop panel: sizes after every step (§3) | Slicer |
 | `scripts/asan-build.sh` | ASan + UBSan build and run of the engine, plugin and host tests (example: rename the targets), with the JUCE LV2-host workaround (§10) | GrainBox |
