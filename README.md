@@ -175,10 +175,20 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - **Full Screen**: a text button after Hide Panel, tooltip "Only the field, without the top bar and the panel (V or F11). Esc comes
     back"; hidden when the bar has no room for it. See "Full screen" below.
   - Other buttons carry no icon (Rec WAV shows only its blinking dot while recording).
-- **Side panel** on the right, in cards (SAMPLES, …, SETTINGS & SESSIONS), with a scroll bar if it does not
-  fit. "Hide Panel" hides it. The last card, which holds the Session rows, is called **SETTINGS & SESSIONS**
-  in every app (Lauki v0.3.0; owner, Dec 2026: Slicer and SonicPen renamed); sample buttons live in the card
-  with the Sample menu, not in Settings.
+- **Side panel** on the right, in cards (SAMPLES, …, SAMPLING, SESSIONS, SETTINGS), with a scroll bar if it does not
+  fit. "Hide Panel" hides it. The last ones are always **SAMPLING, SESSIONS, SETTINGS**, in that order (owner, 24 Dec 2026; before, SESSIONS and
+  SETTINGS were one card, SETTINGS & SESSIONS); sample buttons live in the card with the Sample menu, not in Settings.
+- **Cards that fold** (owner, 24 Dec 2026; first in Circles): SAMPLING, SESSIONS and SETTINGS, which are used now and then, so that the panel is not so long.
+  - A click anywhere on the **title line** opens or closes the card. A small triangle (8 px) before the title: ▸ closed, ▾ open. Closed, only that line is left.
+  - Closed, the line still tells what matters: SAMPLING keeps its meter and its READY / WAITING / ● REC badge; SESSIONS a badge with the name of the
+    session (without `.json`, cut with … if long), "None selected" or "No sessions"; SETTINGS a badge with the scale or the grid, none when it is Off.
+    The badges of SESSIONS and SETTINGS hide when the card is open: its controls say the same.
+  - The first time SAMPLING and SESSIONS are closed and SETTINGS open (grid and range are used while playing). Then each stays as it was left: kept with the
+    app's own state (JUCE: plugin state), **not in the session files**.
+  - `R` samples with the card open or closed, and does not open it.
+  - An app whose centre is sampling (SHELL) may leave SAMPLING always open. A floating SAMPLING card, opened from the top bar, was tried and dropped: it
+    covered other cards, and the bar has no room in narrow windows.
+  - Code: Circles `web/index.html`, `foldCards`, classes `.folds`, `.foldhead`, `.foldbody`, `.foldtag`.
 - **Full screen** (every app with a field; asked by the owner, Dec 2026; first in Circles, `setFull` in `web/index.html`): only the
   field is left, for playing live, projecting or recording video.
   - It hides the top bar and the side panel. Mouse, menus, shortcuts, Help and toasts go on working. The guides stay: they have their
@@ -226,7 +236,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     `row`, `sep`, `two`), not with a number per widget. In a web page: one flex column per card with `gap: 5px` and
     no margins on single widgets (Circles).
   - Check: measure the spaces (component bounds, or `getBoundingClientRect` in a page), not by eye.
-    Reference: SETTINGS & SESSIONS without the app's own switches is ~202 high.
+    Reference: the old SETTINGS & SESSIONS card without the app's own switches was ~202 high.
 - **What the item cards act on: the selected items, or all of them when none is selected** (owner, Dec 2026; first in Circles). It goes for every
   card whose controls belong to an item (its volume, Mute, Lock, sample, sound source...), in the panel's own words (pads, spins, boxes):
   - The **badge** on the right of the title row says it: `PAD #1`, `3 PADS`, `ALL PADS`. When it is every item (none selected, or all of them) the
@@ -413,9 +423,9 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - Example of an adaptation (Circles prototype): the circles travel by themselves and are never dropped
     on the pitch axis, so the grid acts on the pitch of the grains instead of on positions, and Cents
     rounds the sounding pitch to the ruler's tick.
-- **SETTINGS & SESSIONS card** (the last card of the side panel, title `SETTINGS & SESSIONS` in every app).
+- **SESSIONS and SETTINGS cards** (the last two of the side panel; both fold, see "Cards that fold" above).
   Same order and layout in every app, separated by thin lines (`#eef0f3`):
-  1. The two **Session** rows (§5), always first (StockSynth moves them up).
+  1. SESSIONS: the two **Session** rows (§5), alone in their card. The rest is SETTINGS:
   2. **Pitch Range** (if the app has a pitch axis; the label is "Pitch Range" in every app, owner Dec 2026):
      label on the left, value on the right in mono (**`-12 to +12 st`**, default ±12); one slider with **two thumbs** (min, max; -36…+36, at least 1 st apart; tooltip
      "Bottom = minimum, Top = maximum. Double-click: reset to +/-12 st"); under it a mono scale
@@ -432,6 +442,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
      `reset to default`. *Guides* button: "Hide Guides (G)" / "Show Guides (G)", `active` style while
      the guides are hidden, a toast or status line when it changes; same as the `G` key.
   4. Then the app's own switches (Lauki: Loop crossfade, Pad animation), as two-segment toggles.
+  5. `reset to default` at the end, on the right: it resets the settings, not the sessions.
   Code: Slicer `InspectorPanel.cpp` (`ColourSwatch`, `BackgroundPicker` in `PluginEditor.cpp`), Lauki
   `ui/InspectorComponent.cpp`.
 - **The field is the whole window.** When porting an app whose original had a fixed, smaller stage
@@ -501,12 +512,12 @@ The whole state of the app can be saved as a session and switched live.
   reloaded (switching stays instant).
 - The **session list and the selected session are part of the plugin state** (saved with the DAW
   project and with the standalone), so they survive closing the app.
-- **Panel layout** (card "SETTINGS"):
+- **Panel layout** (card "SESSIONS"):
   - Row 1, height 22: label `Session` · 6 px · combo (rest of the width) · 6 · `×` (danger,
     width 22) · 6 · `Save` (dark, 40) · 6 · `Import` (normal, 50).
   - 4 px gap.
-  - Row 2, height 20: `new session` (ConfirmButton, normal, 84) on the left; `reset to default`
-    (ConfirmButton, danger, 104) on the right.
+  - Row 2, height 20: `new session` (ConfirmButton, normal, 84) on the left. `reset to default`
+    (ConfirmButton, danger, 104) is the last row of the SETTINGS card (owner, 24 Dec 2026).
   - Combo texts: "No sessions" (empty list), "None selected".
 - **Behaviour**:
   - Picking a session applies it; **picking the selected one again reloads it** (a plain JUCE
@@ -841,11 +852,12 @@ its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
 | Several selected items take a new sound | apps with selectable items that play samples | §3 |
 | Region (Start / End), as Lauki: Full, In / Dur / Out | **every app that works on a sample, by default** | §3, `templates/ui/RegionEditor.h` |
 | Pitch grid (Off / Cents / Scale / Harmonic), numbered references always in view (at least 3 in any Pitch Range; exception: GrainBox with the grid Off) | apps with a pitch axis | §3, `templates/snippets/PitchGrid.h` |
-| SETTINGS & SESSIONS card: sessions first, Pitch Range + Grid (exceptions: GrainBox, SonicPen), Background (no hex), Hide Guides | always (parts as they apply) | §3, §5 |
+| SESSIONS card, and SETTINGS card: Pitch Range + Grid (exceptions: GrainBox, SonicPen), Background (no hex), Hide Guides | always (parts as they apply) | §3, §5 |
 | Sessions: JSON, list in the state, Save / Import / × / new / reset | always | §5, `templates/session/` |
 | Standalone: Options menu, maximise / restore, start size, reopens with its state | always (JUCE) | §4, `templates/standalone/` |
 | JACK on Linux (one node, switch once) | always (JUCE) | §4 |
 | Motion on the audio thread, no allocations, fades, sample loading off the audio thread | apps with motion / samples | §6, `templates/source/AudioBridge.h` |
+| SAMPLING, SESSIONS and SETTINGS fold (title line, triangle, what they tell closed) | always (SHELL may keep SAMPLING open) | §3 |
 | SAMPLING card (R) and optional input bus | apps with a sample library | §6 |
 | Plugin state from host threads (TimedMessageLock) | always (JUCE) | §6, `templates/snippets/TimedMessageLock.h` |
 | Robustness (Slicer code review, Dec 2026): bypass = silence, render / meter the output bus's channels, long or damaged files refused, `bad_alloc` caught, loader stops on `shouldExit()`, Rec WAV try-lock + frame count ("Nothing was recorded"), gestures closed when a drag is cancelled, no idle repaints; tests for each, ASan + UBSan and TSan runs | always (JUCE; the sample / input / Rec WAV parts where they exist) | §6, §10, Slicer `Tests/OfflineRenderTest.cpp` ("Robustness"), `templates/scripts/asan-build.sh`, `tsan-build.sh` |
