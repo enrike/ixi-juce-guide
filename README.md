@@ -969,14 +969,14 @@ python-xlib XTEST; crops with ImageMagick.
   `chooserPatterns ("png;jpg")` helper and tests it with a case-sensitive `matchesWildcard`). Mixed case
   (`Foto.Jpg`) stays hidden: `[jJ]`-style patterns would fix it on Linux but macOS's chooser does not
   understand them. `File::hasFileExtension` (drag & drop, checks) already ignores case.
-
----
 - **A click on an empty part of the side panel must not give the keyboard to a menu** (SpinDrum, Dec 2026). When the component
   clicked does not want the focus, JUCE goes up through its parents and gives it to the first child that does: the panel's first
   menu, which then takes the arrow keys. `setMouseClickGrabsKeyboardFocus (false)` on the panel, its `Viewport` and the
   viewport's content stops it there; labels and buttons inside need nothing, and menus and number boxes still take the focus
   when clicked. Test with real clicks: an empty part, a label, a button, then the arrows; and a click on the panel while a
   number is being typed, because the box now keeps the focus.
+
+---
 
 ## 11. What we would have liked to know on day 1
 
