@@ -53,6 +53,10 @@ Noted by the owner, **not decided**: no app builds any of this yet.
 ## Notes for an app's turn
 
 - Lauki: [`notes/lauki.md`](notes/lauki.md), the owner's list and the ways of starting a pad (25 Dec).
+- StockSynth: in its own `docs/STATUS.md`, "Owner's notes to think about" (`next-version-6`, 7ccf0ea; 25 Dec). One of them is common: pan and pitch lock as in
+  Lauki, for the guide. Do it after Lauki's own change (point 7 of its notes), so that it is copied once.
+
+What is for one app goes to that app's session, which writes it in its STATUS; what is for several goes to the guide session.
 
 ## Sessions
 
