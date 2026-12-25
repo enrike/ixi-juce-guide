@@ -470,7 +470,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - Under it, three mono 9 px labels (3 px gap): `In 2.80s (35%)` (left), `Dur: 2.00s` (centre, blue
     `#1d4ed8`), `Out 4.80s (60%)` (right). Whole section: `RegionSection::kHeight` = 62 px.
   - **Nothing selected, and Region needs one item: it says so** (owner, Dec 2026; first in Circles, where a Region only greyed out looked broken):
-    `setHint ("Select a pad")`, each app with its own word ("Select a spin"), "No pads" without any; `setHint ({})` when there is one. The text goes in
+    `setHint ("Select a pad")`, each app with its own word ("Select a spin"), "No pads" without any (not in SpinDrum: with no spins its card prepares the first one, Region too); `setHint ({})` when there is one. The text goes in
     place of the waveform and the handles (12 px, slate 600, centred), the rest at 45 %, no mouse. The app's own dimming or disabling of Region goes.
     Not where Region always has something to act on: Slicer (one sample), GrainBox (the active space), SHELL (all the shapes).
   - The app owns the values: `setValues (start, end, seconds)` from its sync / timer, `editor.setPeaks (id,
