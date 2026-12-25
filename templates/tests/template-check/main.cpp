@@ -32,6 +32,21 @@ int main (int, char** argv)
     bool applied = false; back.apply = [&] (const juce::var&, const juce::File&) { applied = true; return true; };
     check (back.select (0).contains ("\"a\" loaded") && applied && back.selected == "a.json", "select applies and reports");
     check (back.remove (0).contains ("file is kept") && back.sessions.size() == 1 && back.selected.isEmpty(), "remove keeps the file, clears selection");
+    // its messages say whether they are errors (red toast), and files dropped on the window join the list
+    {
+        ixi::SessionStore m ("Slicer"); m.looksValid = store.looksValid; bool works = true;
+        m.apply = [&] (const juce::var&, const juce::File&) { return works; };
+        const auto good = out.getChildFile ("night.json"), other = out.getChildFile ("other.json");
+        good.replaceWithText (juce::JSON::toString (mk ("Slicer"))); other.replaceWithText (juce::JSON::toString (mk ("Lauki")));
+        int index = 5;
+        check (m.importFiles ({ good }, index) == "Imported 1 session." && index == 0 && ! m.messageIsError, "import: a normal message");
+        check (m.importFiles ({ other, good }, index).endsWith ("Not Slicer sessions: other.json.") && index == 0 && m.messageIsError, "import: another app's file is an error");
+        check (m.select (0).contains ("loaded") && ! m.messageIsError, "select: a normal message");
+        check (m.select (0, { "kick.wav" }).contains ("Missing: kick.wav") && m.messageIsError, "select: a missing sample is an error");
+        works = false; check (m.select (0).startsWith ("Could not") && m.messageIsError, "select: could not apply is an error");
+        check (m.remove (0).isNotEmpty() && ! m.messageIsError, "remove: a normal message");
+        good.deleteFile(); other.deleteFile();
+    }
     // presets: in the list at once and in older states, not written to the state, removed ones stay removed
     {
         const auto isMine = store.looksValid;
