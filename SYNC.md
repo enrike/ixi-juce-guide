@@ -28,7 +28,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Circles,
 | 16 | 25 Dec | Pitch Range: two round thumbs | §3 | main | **NO** | main | - | branch | main | main | aside |
 | 17 | 25 Dec | A click on the side panel gives the keyboard to no menu | §10 | main | ? | main | branch | ? | main | main | aside |
 | 18 | 25 Dec | `BackImage.h`: the thin lines of a score weigh the same | §3 | main | **NO** | main | branch | **NO** | main | main | aside |
-| 19 | 25 Dec | After Esc the shortcuts go on working | §10 | - | **NO** | **NO** | **NO** | **NO** | **NO** | - | aside |
+| 19 | 25 Dec | After Esc the shortcuts go on working | §10 | - | **NO** | **NO** | branch | **NO** | **NO** | - | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Circles: for its port to JUCE.
 17: found in SpinDrum; the apps marked "?" have to try it.
