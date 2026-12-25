@@ -27,7 +27,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Circles 
 | 15 | 25 Dec | Errors in red, 5 s | §3 | main | **NO** | main | **NO** | **NO** | **NO** | main | aside |
 | 16 | 25 Dec | Pitch Range: two round thumbs | §3 | main | **NO** | main | - | branch | branch | main | aside |
 | 17 | 25 Dec | A click on the side panel gives the keyboard to no menu | §10 | main | ? | main | ? | ? | ? | main | aside |
-| 18 | 25 Dec | `BackImage.h`: the thin lines of a score weigh the same | §3 | main | **NO** | **NO** | **NO** | **NO** | **NO** | main | aside |
+| 18 | 25 Dec | `BackImage.h`: the thin lines of a score weigh the same | §3 | main | **NO** | main | **NO** | **NO** | **NO** | main | aside |
 
 17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
@@ -53,6 +53,10 @@ Noted by the owner, **not decided**: no app builds any of this yet.
 ## Notes for an app's turn
 
 - Lauki: [`notes/lauki.md`](notes/lauki.md), the owner's list and the ways of starting a pad (25 Dec).
+- StockSynth: in its own `docs/STATUS.md`, "Owner's notes to think about" (`next-version-6`, 7ccf0ea; 25 Dec). One of them is common: pan and pitch lock as in
+  Lauki, for the guide. Do it after Lauki's own change (point 7 of its notes), so that it is copied once.
+
+What is for one app goes to that app's session, which writes it in its STATUS; what is for several goes to the guide session.
 
 ## Sessions
 
@@ -60,7 +64,7 @@ One per app. When an app moves to a new session, the new one tells the guide ses
 
 | App | Session |
 |---|---|
-| Guide | `session_01UHj6KcXnNyFk2eF1S7wsi9` |
+| Guide | `session_01UHj6KeN8Fkw14wf1H3qfT4` |
 | Slicer | `session_01UHj6Kc73b5rcsXCCmu945e` |
 | Lauki | `session_01UHj6KcG1byJV9QZpUWMA9n` |
 | SpinDrum | `session_01UHj6Kbm6J6uYhrpMWRvdDX` |
