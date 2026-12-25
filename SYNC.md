@@ -45,6 +45,9 @@ Noted by the owner, **not decided**: no app builds any of this yet.
   layers). It goes back to the values the app is born with, not to those of the current session. Options: (a) `reset settings`, only what
   the SETTINGS card shows; (b) no button, since `new session` starts from scratch; (c) back to the session as it was loaded, which picking
   the current session again already does.
+- **The sound sources of Circles in other apps** (25 Dec, through the SpinDrum session): Sample, Lines, Spectral, Breath, Pluck, Klang. In
+  SpinDrum, and in which others do they make sense? SpinDrum's first thoughts, not the owner's: Pluck and Klang fit it (one blow per hit);
+  Lauki and StockSynth next; Slicer, SHELL and GrainBox less, they work on a recorded sound. If several get them: one DSP file in `templates/`.
 
 ## Sessions
 
