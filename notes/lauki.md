@@ -45,7 +45,27 @@ What is wrong with it:
 - Layers have no limit of their own: only the 64 voices of the whole app.
 - Three switches to say one thing: what a click does.
 
-### Proposal (the guide session's, not the owner's)
+### The owner's reference: the Boss Dr. Sample (25 Dec)
+
+"I was thinking of the trigger modes of a Boss sampler of the DR family", taken here as the Dr. Sample line. From what web searches quote of the manuals
+(the manuals themselves were not read; the SP-202's was not found):
+
+- **SP-505**, one choice per pad, *Pad Play*: **TRIG** (press: starts and goes on after letting go; press again: stops), **GATE** (sounds only while held),
+  **DRUM** (press: plays once to the end point; Loop has no effect). Loop is a separate on / off.
+- **SP-303**: a GATE button per pad (lit: gate; not lit: press to start, press to stop), LOOP (or one-shot) and REVERSE as separate buttons, and HOLD, which works on gate pads only.
+
+So three modes and Loop:
+
+| Mode | With Loop | Without Loop | In Lauki today |
+|---|---|---|---|
+| **Trigger** | press: starts; press: stops | the same, and it ends by itself | the loop; new for one-shots |
+| **Gate** | while held | while held, to its end at most | Momentary |
+| **Drum** | Loop has no effect: greyed out | every press plays it whole | one-shot, Retrigger on or off |
+
+Open in Drum: does a new press cut the one before, or sound over it? The quotes do not say what the SP-505 does. Lauki's Retrigger is off by default, so its one-shots
+sound over each other today, also in saved sessions.
+
+### First proposal (the guide session's, before the Dr. Sample)
 
 Loop stays, and **one choice, "Click", takes the place of Retrigger and Momentary**. Every combination means something:
 
@@ -74,7 +94,7 @@ Old sessions and presets sound the same, except for more than 4 layers: Momentar
 
 ### To decide
 
-1. One "Click" choice, or the three switches with the useless ones greyed out?
-2. Which of the new ones are wanted: a click that stops a one-shot, a click that restarts a loop?
+1. The three modes of the Dr. Sample (the guide session's pick: fewer, and known to who has used one), or the four of the first proposal?
+2. Drum: a new press cuts the one before, or sounds over it?
 3. Layers: at most 4 per pad, another number, or none?
 4. Does a sweep stop the loops it crosses?
