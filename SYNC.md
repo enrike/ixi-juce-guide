@@ -10,29 +10,29 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Circles,
 
 | # | Date | What | Guide | Slicer | Lauki | SpinDrum | GrainBox | StockSynth | SHELL | Circles | SonicPen |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 24 Dec | SAMPLING: Gain per source | §6 | main | main | main | branch | branch | branch | main | aside |
-| 2 | 24 Dec | Full screen (V, F11) | §3 | main | main | main | branch | branch | branch | main | aside |
-| 3 | 24 Dec | Item cards act on the selected items, or on all | §3 | - | main | main | - | branch | branch | main | aside |
-| 4 | 24 Dec | SAMPLING, SESSIONS and SETTINGS fold; two cards | §3 | main | main | main | branch | branch | branch | main | aside |
-| 5 | 24 Dec | The item card shows the colour of the item | §3 | - | main | own | - | - | branch | main | aside |
-| 6 | 24 Dec | Sliders in a row 1 px apart | §3 | main | **NO** | main | branch | branch | branch | main | aside |
-| 7 | 24 Dec | Background image | §3 | main | **NO** | main | branch | branch | branch | main | aside |
-| 8 | 24 Dec | One session code: `SessionStore.h`, `SessionRow.h` | §5 | main | main | main | old copy | branch | branch | - | aside |
-| 9 | 24 Dec | Four presets | §5 | main | main | main | **NO** | **NO** | branch | main | aside |
-| 10 | 24 Dec | "The common line comes first" in `CLAUDE.md`; "Guide:" in STATUS | §1 | main | main | main | branch | branch | branch | main | aside |
-| 11 | 24 Dec | `tsan-build.sh` that finds the JUCE programs | - | - | - | main | old copy | branch | branch | - | aside |
-| 12 | 24 Dec | Sliders move pixel by pixel | §3 | main | **NO** | main | **NO** | branch | branch | main | aside |
-| 13 | 24 Dec | Seven more scales, real Pelog | §3 | main | **NO** | main | **NO** | **NO** | branch | main | aside |
-| 14 | 24 Dec | The background image is linked, not copied | §3 | main | **NO** | main | **NO** | branch | branch | own | aside |
-| 15 | 25 Dec | Errors in red, 5 s | §3 | main | **NO** | main | **NO** | **NO** | branch | main | aside |
-| 16 | 25 Dec | Pitch Range: two round thumbs | §3 | main | **NO** | main | - | branch | branch | main | aside |
-| 17 | 25 Dec | A click on the side panel gives the keyboard to no menu | §10 | main | ? | main | ? | ? | branch | main | aside |
-| 18 | 25 Dec | `BackImage.h`: the thin lines of a score weigh the same | §3 | main | **NO** | main | **NO** | **NO** | branch | main | aside |
+| 1 | 24 Dec | SAMPLING: Gain per source | §6 | main | main | main | branch | branch | main | main | aside |
+| 2 | 24 Dec | Full screen (V, F11) | §3 | main | main | main | branch | branch | main | main | aside |
+| 3 | 24 Dec | Item cards act on the selected items, or on all | §3 | - | main | main | - | branch | main | main | aside |
+| 4 | 24 Dec | SAMPLING, SESSIONS and SETTINGS fold; two cards | §3 | main | main | main | branch | branch | main | main | aside |
+| 5 | 24 Dec | The item card shows the colour of the item | §3 | - | main | own | - | - | main | main | aside |
+| 6 | 24 Dec | Sliders in a row 1 px apart | §3 | main | **NO** | main | branch | branch | main | main | aside |
+| 7 | 24 Dec | Background image | §3 | main | **NO** | main | branch | branch | main | main | aside |
+| 8 | 24 Dec | One session code: `SessionStore.h`, `SessionRow.h` | §5 | main | main | main | old copy | branch | main | - | aside |
+| 9 | 24 Dec | Four presets | §5 | main | main | main | **NO** | **NO** | main | main | aside |
+| 10 | 24 Dec | "The common line comes first" in `CLAUDE.md`; "Guide:" in STATUS | §1 | main | main | main | branch | branch | main | main | aside |
+| 11 | 24 Dec | `tsan-build.sh` that finds the JUCE programs | - | - | - | main | old copy | branch | main | - | aside |
+| 12 | 24 Dec | Sliders move pixel by pixel | §3 | main | **NO** | main | **NO** | branch | main | main | aside |
+| 13 | 24 Dec | Seven more scales, real Pelog | §3 | main | **NO** | main | **NO** | **NO** | main | main | aside |
+| 14 | 24 Dec | The background image is linked, not copied | §3 | main | **NO** | main | **NO** | branch | main | own | aside |
+| 15 | 25 Dec | Errors in red, 5 s | §3 | main | **NO** | main | **NO** | **NO** | main | main | aside |
+| 16 | 25 Dec | Pitch Range: two round thumbs | §3 | main | **NO** | main | - | branch | main | main | aside |
+| 17 | 25 Dec | A click on the side panel gives the keyboard to no menu | §10 | main | ? | main | ? | ? | main | main | aside |
+| 18 | 25 Dec | `BackImage.h`: the thin lines of a score weigh the same | §3 | main | **NO** | main | **NO** | **NO** | main | main | aside |
 
 17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
 
-**One app at a time, two at the most** (owner, 25 Dec): Slicer and SpinDrum are done; SHELL and Circles now (Circles: its port to JUCE, in a new session), then GrainBox, Lauki and StockSynth. Only the app whose turn it is gets notices.
+**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum and SHELL are done; Circles now (its port to JUCE, in a new session), then GrainBox, Lauki and StockSynth. Only the app whose turn it is gets notices.
 
 ## To think about
 
