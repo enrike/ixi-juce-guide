@@ -6,7 +6,7 @@ The rules are in `README.md` §1, "Stay in sync"; the full list of shared featur
 `main` = merged · `branch` = built, not merged · **NO** = missing · `old copy` = has it, with an outdated copy of the template · `-` = does not apply ·
 `own` = differs with the owner's yes (see the app's `docs/DECISIONS.md`) · `?` = not checked.
 
-Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Circles, SHELL and rows 7, 13 and 15: 25 Dec). Work that is only in a session, not on GitHub yet, is not here. SonicPen is **set aside for now** (owner, 25 Dec): no notices, and its column does not count as behind.
+Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Circles, SHELL, GrainBox and rows 7, 13 and 15: 25 Dec). Work that is only in a session, not on GitHub yet, is not here. SonicPen is **set aside for now** (owner, 25 Dec): no notices, and its column does not count as behind.
 
 | # | Date | What | Guide | Slicer | Lauki | SpinDrum | GrainBox | StockSynth | SHELL | Circles | SonicPen |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -17,17 +17,17 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Circles,
 | 5 | 24 Dec | The item card shows the colour of the item | §3 | - | main | own | - | - | main | main | aside |
 | 6 | 24 Dec | Sliders in a row 1 px apart | §3 | main | **NO** | main | branch | branch | main | main | aside |
 | 7 | 24 Dec | Background image | §3 | main | **NO** | main | branch | branch | main | main | aside |
-| 8 | 24 Dec | One session code: `SessionStore.h`, `SessionRow.h` | §5 | main | main | main | old copy | branch | main | - | aside |
-| 9 | 24 Dec | Four presets | §5 | main | main | main | **NO** | **NO** | main | main | aside |
+| 8 | 24 Dec | One session code: `SessionStore.h`, `SessionRow.h` | §5 | main | main | main | branch | branch | main | - | aside |
+| 9 | 24 Dec | Four presets | §5 | main | main | main | branch | **NO** | main | main | aside |
 | 10 | 24 Dec | "The common line comes first" in `CLAUDE.md`; "Guide:" in STATUS | §1 | main | main | main | branch | branch | main | main | aside |
-| 11 | 24 Dec | `tsan-build.sh` that finds the JUCE programs | - | - | - | main | old copy | branch | main | - | aside |
-| 12 | 24 Dec | Sliders move pixel by pixel | §3 | main | **NO** | main | **NO** | branch | main | main | aside |
-| 13 | 24 Dec | Seven more scales, real Pelog | §3 | main | **NO** | main | **NO** | **NO** | main | main | aside |
-| 14 | 24 Dec | The background image is linked, not copied | §3 | main | **NO** | main | **NO** | branch | main | own | aside |
-| 15 | 25 Dec | Errors in red, 5 s | §3 | main | **NO** | main | **NO** | **NO** | main | main | aside |
+| 11 | 24 Dec | `tsan-build.sh` that finds the JUCE programs | - | - | - | main | branch | branch | main | - | aside |
+| 12 | 24 Dec | Sliders move pixel by pixel | §3 | main | **NO** | main | branch | branch | main | main | aside |
+| 13 | 24 Dec | Seven more scales, real Pelog | §3 | main | **NO** | main | branch | **NO** | main | main | aside |
+| 14 | 24 Dec | The background image is linked, not copied | §3 | main | **NO** | main | branch | branch | main | own | aside |
+| 15 | 25 Dec | Errors in red, 5 s | §3 | main | **NO** | main | branch | **NO** | main | main | aside |
 | 16 | 25 Dec | Pitch Range: two round thumbs | §3 | main | **NO** | main | - | branch | main | main | aside |
-| 17 | 25 Dec | A click on the side panel gives the keyboard to no menu | §10 | main | ? | main | ? | ? | main | main | aside |
-| 18 | 25 Dec | `BackImage.h`: the thin lines of a score weigh the same | §3 | main | **NO** | main | **NO** | **NO** | main | main | aside |
+| 17 | 25 Dec | A click on the side panel gives the keyboard to no menu | §10 | main | ? | main | branch | ? | main | main | aside |
+| 18 | 25 Dec | `BackImage.h`: the thin lines of a score weigh the same | §3 | main | **NO** | main | branch | **NO** | main | main | aside |
 | 19 | 25 Dec | After Esc the shortcuts go on working | §10 | - | **NO** | **NO** | **NO** | **NO** | **NO** | - | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Circles: for its port to JUCE.
