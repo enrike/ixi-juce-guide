@@ -214,7 +214,23 @@ int main (int, char** argv)
         rs.editor.reset();
         check (juce::approximatelyEqual (s0, 0.0f) && juce::approximatelyEqual (e0, 1.0f) && gestures == 0 && resets == 1, "Full: 0..1, one closed gesture, onReset");
         rs.setValues (0.25f, 0.75f, 4.0);
-        juce::ignoreUnused (rs.createComponentSnapshot (rs.getLocalBounds()));
+        // nothing selected: a text in place of the waveform and the handles, and no mouse
+        const auto at = [&rs] (float x) { return rs.createComponentSnapshot (rs.getLocalBounds()).getPixelAt ((int) (x * 262.0f), 21 + 4); };
+        const auto handle = at (0.25f);
+        const auto wave = rs.createComponentSnapshot (rs.getLocalBounds());
+        rs.setVisible (true);   // getComponentAt finds nothing in a hidden one
+        check (rs.getComponentAt (130, 34) == &rs.editor, "Region: the mouse reaches the waveform");
+        rs.setHint ("Select a pad");
+        check (handle == ixi::ui::slate900 && at (0.25f) == ixi::ui::slate100, "Region: the hint hides the handles");
+        check (rs.getComponentAt (130, 34) == nullptr && rs.getComponentAt (242, 9) == nullptr, "Region: the hint takes no mouse, nor does Full");
+        juce::FileOutputStream hintPng (out.getChildFile ("region_hint.png")); hintPng.setPosition (0); hintPng.truncate();
+        juce::PNGImageFormat().writeImageToStream (rs.createComponentSnapshot (rs.getLocalBounds(), true, 3.0f), hintPng);
+        rs.setHint ({});
+        check (at (0.25f) == handle && rs.getComponentAt (130, 34) == &rs.editor, "Region: without the hint, as before");
+        const auto again = rs.createComponentSnapshot (rs.getLocalBounds());
+        bool same = true;
+        for (int y = 0; y < again.getHeight(); ++y) for (int x = 0; x < again.getWidth(); ++x) same = same && again.getPixelAt (x, y) == wave.getPixelAt (x, y);
+        check (same, "Region: the same picture as before the hint");
         ixi::ui::LogoLink logo (juce::Image (juce::Image::ARGB, 44, 28, true));
         check (logo.idealWidth() == 31, "LogoLink keeps the logo's proportions at 20 px");
     }

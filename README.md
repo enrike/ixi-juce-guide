@@ -324,7 +324,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     Double-click: all of them to the default. The other sliders and menus give the same value to all.
   - A **switch** lights neither side when some items are on and some off; a click sets them all. State badges (LOOPING, MUTED...) are for one item only.
   - A Sample menu with none selected and different samples shows no sample, so that any choice applies.
-  - What needs one item (Region: each item has its own waveform) stays disabled with none selected. **Clone** too:
+  - What needs one item (Region: each item has its own waveform) stays disabled with none selected, and Region says why ("Select a pad", see Region below). **Clone** too:
     copying every item makes no sense.
   - **Delete / Kill** (the button) also follows the badge. Selected items go at once; all of them, because none is selected, ask first ("Sure?", 3 s).
     Clicks less than 0.6 s apart do not count for that, so deleting items one after another never ends in all of them, nor does a double click.
@@ -469,6 +469,10 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     At least 1 % long (`kMinGap = 0.01`).
   - Under it, three mono 9 px labels (3 px gap): `In 2.80s (35%)` (left), `Dur: 2.00s` (centre, blue
     `#1d4ed8`), `Out 4.80s (60%)` (right). Whole section: `RegionSection::kHeight` = 62 px.
+  - **Nothing selected, and Region needs one item: it says so** (owner, Dec 2026; first in Circles, where a Region only greyed out looked broken):
+    `setHint ("Select a pad")`, each app with its own word ("Select a spin"), "No pads" without any; `setHint ({})` when there is one. The text goes in
+    place of the waveform and the handles (12 px, slate 600, centred), the rest at 45 %, no mouse. The app's own dimming or disabling of Region goes.
+    Not where Region always has something to act on: Slicer (one sample), GrainBox (the active space), SHELL (all the shapes).
   - The app owns the values: `setValues (start, end, seconds)` from its sync / timer, `editor.setPeaks (id,
     peaks)`, apply `editor.onChange`. Where the region is host parameters (`clipStart` / `clipEnd`, "Region
     Start" / "Region End"), `onGestureStart` / `onGestureEnd` wrap a drag, `Full` and the double-click.

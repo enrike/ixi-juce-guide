@@ -28,9 +28,11 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Circles,
 | 16 | 25 Dec | Pitch Range: two round thumbs | §3 | main | **NO** | main | - | branch | main | main | aside |
 | 17 | 25 Dec | A click on the side panel gives the keyboard to no menu | §10 | main | ? | main | branch | ? | main | main | aside |
 | 18 | 25 Dec | `BackImage.h`: the thin lines of a score weigh the same | §3 | main | **NO** | main | branch | **NO** | main | main | aside |
-| 19 | 25 Dec | After Esc the shortcuts go on working | §10 | - | **NO** | **NO** | **NO** | **NO** | **NO** | - | aside |
+| 19 | 25 Dec | After Esc the shortcuts go on working | §10 | - | **NO** | **NO** | branch | **NO** | **NO** | - | aside |
+| 20 | 25 Dec | Region says "Select a pad" when none is selected (`RegionEditor.h`) | §3 | - | **NO** | **NO** | - | ? | - | main | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Circles: for its port to JUCE.
+20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has its own; to be looked at.
 17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
 
@@ -65,6 +67,7 @@ Noted by the owner, **not decided**: no app builds any of this yet.
 - Lauki: [`notes/lauki.md`](notes/lauki.md), the owner's list and the ways of starting a pad (25 Dec).
 - StockSynth: in its own `docs/STATUS.md`, "Owner's notes to think about" (`next-version-6`, 7ccf0ea; 25 Dec). One of them is common: pan and pitch lock as in
   Lauki, for the guide. Do it after Lauki's own change (point 7 of its notes), so that it is copied once.
+- Lauki, row 20: it has its own RegionEditor; it moves to the template.
 
 What is for one app goes to that app's session, which writes it in its STATUS; what is for several goes to the guide session.
 
