@@ -236,6 +236,9 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - An app whose centre is sampling (SHELL) may leave SAMPLING always open. A floating SAMPLING card, opened from the top bar, was tried and dropped: it
     covered other cards, and the bar has no room in narrow windows.
   - Code: Circles `web/index.html`, `foldCards`, classes `.folds`, `.foldhead`, `.foldbody`, `.foldtag`.
+    JUCE: `FoldHead` in `templates/look/IxiUiKit.h` (the title line: triangle, title, click; `alsoOn` for the meter and the badges over it);
+    SpinDrum `ui/InspectorComponent.cpp` (`fold` in `resized`, `syncFolds`, `syncFoldBadges`). It does not take the keyboard focus: a click on a
+    plain component of the panel would give it to the first menu, which then eats the arrow keys.
 - **Full screen** (every app with a field; asked by the owner, Dec 2026; first in Circles, `setFull` in `web/index.html`): only the
   field is left, for playing live, projecting or recording video.
   - It hides the top bar and the side panel. Mouse, menus, shortcuts, Help and toasts go on working. The guides stay: they have their
@@ -315,10 +318,17 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - Without items the cards are disabled.
   - The values also stay for the next item created, where the app already did that.
   - State on 24 Dec 2026: Lauki disables the card with none selected and says "(+2 sel.)"; StockSynth disables Mute and gives a sample to the boxes that
-    have none; in SpinDrum, none selected means NEW SPINS, the values of the next spins only.
-    Owner's decision for SpinDrum: ALL SPINS, as everywhere; the spins created next take those same values.
+    have none. SpinDrum does it all: ALL SPINS, and the spins created next take those same values.
+    Its exceptions (owner's OK): with no spins the card stays on (NEW SPINS) and prepares the first one; a sound loaded or recorded
+    with none selected, and the number keys, only set the next spins.
     GrainBox (its cards belong to a space) and Slicer (all the layers share one sample) only where a control belongs to an item.
   - Reference: Circles `web/index.html` (`sourcePads`, `forPads`, `setVolumes`, `refreshPanel`, `#padSource`).
+  - JUCE (first in SpinDrum: `Model::cardSpins`, `setGainDb`; `InspectorContent::syncFromModel`), with `templates/look/IxiUiKit.h`:
+    - Badge: `Badge::Tone::all`. Its width changes with the text: set the bounds again after `set`.
+    - Switch: `SegmentedToggle::setMixed()` when the items differ, `setState` when they agree.
+    - Delete: a `ConfirmButton` with `asks` (true when none is selected) and `minGapMs = 600`. Call `disarm()` when an item gets selected,
+      so that "Sure?" never stays over a different target.
+    - Volume: do not use JUCE's double-click value, it would go through the relative move; override `mouseDoubleClick`.
 - **Several items selected and their sound changes** (Sample menu, one imported file, a recording
   "into selected"): every selected item takes the new sound; the ones that were **playing go on with
   it** (a running one-shot restarts with it), the **stopped ones stay stopped** with it assigned. With a
@@ -528,7 +538,12 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
        and photos) are not a background: they stay inside the session.
      - `reset to default` and `new session` remove it, like the background colour.
      - **Help**: say it in SETTINGS, with what it is for: "a score, a graphic score, a map or a photo to play over".
-     Code: Circles `web/index.html` (`backLayer`, `loadImage`, `setImage`, `keepImages`).
+     - *Phones' photos*: JUCE ignores the orientation in the EXIF data, and they would lie on their side: turn them (`BackImage` does).
+       Read the size in the header first and refuse the huge ones, before they take the memory.
+     - *Folders* dropped on the window: ignore the pictures inside (sample folders often bring a cover).
+     - *Ink*: guides and texts go white or black by the colour and the image together, not only by the colour.
+     Code: Circles `web/index.html` (`backLayer`, `loadImage`, `setImage`, `keepImages`). JUCE: `templates/look/BackImage.h` (`load` a file, `unpack` the
+     copy of an older session, `draw`); SpinDrum `Model.cpp` (`loadFieldImage`, `imageFromJson`).
   5. Then the app's own switches (Lauki: Loop crossfade, Pad animation), as two-segment toggles.
   6. `reset to default` at the end, on the right: it resets the settings, not the sessions.
   Code: Slicer `InspectorPanel.cpp` (`ColourSwatch`, `BackgroundPicker` in `PluginEditor.cpp`), Lauki
@@ -662,8 +677,10 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
 - **The user's background image stays too**, with its Amount and Fit: a session without `samples` and without `image` does not touch it. A normal session
   without an image removes it, as before. (First in Circles.)
 - **No samples: the user's sound stays.** A session without the `samples` key keeps the library, and each item keeps the sound it has;
-  an item without one takes the active sample. With nothing loaded, the items that need a sample are silent and the toast says so
-  ("Preset "1 Calm" loaded. Load a sample to hear it."). Items with a synthetic source (Circles, SonicPen...) sound at once.
+  an item without one takes the active sample. An app that makes its items again goes by number: the new item 1 takes the sound of the
+  item 1 there was. With nothing loaded, the items that need a sample are silent and the toast says so
+  ("Preset "1 Calm" loaded. Load a sample to hear it."). It must be true: the first sound loaded or recorded after that goes to **all** the
+  items of the preset without a sound, also where a sound loaded with none selected is only for the next items (SpinDrum). Items with a synthetic source (Circles, SonicPen...) sound at once.
   **Check this in `applySessionJson`**: in GrainBox, StockSynth and SHELL a session without samples emptied the items. GrainBox,
   StockSynth and SpinDrum always write `samples`, even when empty, so their own sessions behave as before; check it in the other apps. SHELL has no
   `samples` key, only a `buffer` per shape: it is written even when empty, so there a shape without the `buffer` key keeps its sound.
@@ -675,7 +692,7 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   `juce_add_binary_data(<App>Assets SOURCES ... "presets/1 Calm.json" ...)` (the symbol is `BinaryData::_1_Calm_json`).
   Slicer and Lauki move to the common session code first (see "One session code" above).
   Web prototypes: the same four files, inside the page.
-- **Tests**: the four load; none has `samples` or a path; applying one keeps the loaded samples and the sound of the items, and does not touch Play;
+- **Tests**: the four load; with nothing loaded, the first sound loaded afterwards is heard in every item of the preset; none has `samples` or a path; applying one keeps the loaded samples and the sound of the items, and does not touch Play;
   a state saved before the presets shows them; a removed one stays removed after save / restore; the output of each stays under 0 dBFS.
 - **The user listens to the four** before the merge. The help mentions them in the sessions part.
 
@@ -980,7 +997,7 @@ its `docs/DECISIONS.md`. The guide session adds a row whenever something new bec
 | Side panel measures: 6 between cards, 8 / 10 card padding, 5 between widgets (1 between sliders in a row), buttons 24 (exception: Slicer 22) | always | §3 |
 | The field is the whole window, normalised positions, units of the field height | apps with a field | §3 |
 | Toasts for everything the user should know | always | §3, `templates/ui/Toast.h` |
-| ConfirmButton "Sure?" for destructive actions | always | §3, `IxiUiKit.h` |
+| ConfirmButton "Sure?" for destructive actions (`asks`: only when it would act on all) | always | §3, `IxiUiKit.h` |
 | Help overlay (sections, about, H / ? / Esc), updated with every change | always | §3 |
 | Keyboard: Space, G, V, Esc, R, Del, Shift+click, box selection, right-click | where the action exists | §3 |
 | Item context menu (right-click at mouse up): header, the sound (mute, reverse sound, import sound…, sound ▸, copy sound to ▸), the app's own, clone, delete, the whole field | apps with items that have a sound (not Slicer: its layers share one sample) | §3 |
@@ -989,19 +1006,19 @@ its `docs/DECISIONS.md`. The guide session adds a row whenever something new bec
 | Trigger feedback (flash + ring) | apps that trigger items | §3 |
 | Selection mark: blue 1 px frame 3 px out + white 1 px line inside, item border untouched | apps with selectable items | §3 |
 | Sample menu ("— Choose or import audio —" when empty), library row (Load / delete / delete all), chooser filters in both cases | apps that load samples | §3, §10 |
-| Item cards act on the selected items, or on all (badge ALL PADS in amber) when none is selected; relative volume; mixed switches unlit | apps with selectable items and a card for them | §3 |
+| Item cards act on the selected items, or on all (badge ALL PADS in amber) when none is selected; relative volume; mixed switches unlit | apps with selectable items and a card for them | §3, `IxiUiKit.h` |
 | The item card shows the colour of the selected item (two or three: one square each; more: none) | apps whose items have their own colour | §3 |
 | Several selected items take a new sound | apps with selectable items that play samples | §3 |
 | Region (Start / End), as Lauki: Full, In / Dur / Out | **every app that works on a sample, by default** | §3, `templates/ui/RegionEditor.h` |
 | Pitch grid (Off / Cents / Scale / Harmonic), numbered references always in view (at least 3 in any Pitch Range; exception: GrainBox with the grid Off) | apps with a pitch axis | §3, `templates/snippets/PitchGrid.h` |
 | SESSIONS card, and SETTINGS card: Pitch Range + Grid (exceptions: GrainBox, SonicPen), Background (no hex), Hide Guides | always (parts as they apply) | §3, §5 |
-| Background image (a score, a map, a photo...): Image, Amount, Fit in SETTINGS; dropped on the window; linked in the session, like the samples (Circles: a copy); in the help | **every app with a field** | §3 |
+| Background image (a score, a map, a photo...): Image, Amount, Fit in SETTINGS; dropped on the window; linked in the session, like the samples (Circles: a copy); in the help | **every app with a field** | §3, `templates/look/BackImage.h` |
 | Sessions: JSON, list in the state, Save / Import / × / new / reset | always | §5, `templates/session/` |
 | Four presets: 1 Calm, 2 Rhythm, 3 Melody, 4 Extreme; without samples, they keep the user's | always | §5 Presets, `templates/session/SessionStore.h` (`addPreset`) |
 | Standalone: Options menu, maximise / restore, start size, reopens with its state | always (JUCE) | §4, `templates/standalone/` |
 | JACK on Linux (one node, switch once) | always (JUCE) | §4 |
 | Motion on the audio thread, no allocations, fades, sample loading off the audio thread | apps with motion / samples | §6, `templates/source/AudioBridge.h` |
-| SAMPLING, SESSIONS and SETTINGS fold (title line, triangle, what they tell closed) | always (SHELL may keep SAMPLING open) | §3 |
+| SAMPLING, SESSIONS and SETTINGS fold (title line, triangle, what they tell closed) | always (SHELL may keep SAMPLING open) | §3, `IxiUiKit.h` (`FoldHead`) |
 | SAMPLING card (R) and optional input bus | apps with a sample library | §6 |
 | Plugin state from host threads (TimedMessageLock) | always (JUCE) | §6, `templates/snippets/TimedMessageLock.h` |
 | Robustness (Slicer code review, Dec 2026): bypass = silence, render / meter the output bus's channels, long or damaged files refused, `bad_alloc` caught, loader stops on `shouldExit()`, Rec WAV try-lock + frame count ("Nothing was recorded"), gestures closed when a drag is cancelled, no idle repaints; tests for each, ASan + UBSan and TSan runs | always (JUCE; the sample / input / Rec WAV parts where they exist) | §6, §10, Slicer `Tests/OfflineRenderTest.cpp` ("Robustness"), `templates/scripts/asan-build.sh`, `tsan-build.sh` |

@@ -215,7 +215,9 @@ private:
 
 //==============================================================================
 /** A button for actions that lose something: the first click turns it into "Sure?"
-    for 3 seconds, a second click in that time runs onConfirm. */
+    for 3 seconds, a second click in that time runs onConfirm.
+    For a delete button that follows its card's badge (guide §3), set `asks` (false: the click runs onConfirm at once)
+    and `minGapMs` (600: clicks closer than that to the previous one neither ask nor confirm). */
 class ConfirmButton : public StyledButton, private juce::Timer
 {
 public:
@@ -224,6 +226,12 @@ public:
     {
         StyledButton::onClick = [this]
         {
+            const auto now = juce::Time::getMillisecondCounter();
+            const bool tooSoon = clicked && now - lastClick < (juce::uint32) minGapMs;
+            clicked = true;
+            lastClick = now;
+            if (asks && ! asks()) { disarm(); if (onConfirm) onConfirm(); return; }
+            if (tooSoon) return;
             if (! armed) { armed = true; setButtonText ("Sure?"); setStyle (StyledButton::armed()); startTimer (3000); return; }
             disarm();
             if (onConfirm) onConfirm();
@@ -231,6 +239,9 @@ public:
     }
 
     std::function<void()> onConfirm;
+    std::function<bool()> asks;
+    int minGapMs = 0;
+    bool isArmed() const { return armed; }
 
     void disarm()
     {
@@ -245,7 +256,8 @@ private:
 
     juce::String idleText;
     Style idleStyle;
-    bool armed = false;
+    bool armed = false, clicked = false;
+    juce::uint32 lastClick = 0;
 };
 
 //==============================================================================
@@ -253,7 +265,7 @@ private:
 class Badge : public juce::Component, public juce::SettableTooltipClient
 {
 public:
-    enum class Tone { neutral, info, ok, warn, bad };
+    enum class Tone { neutral, info, ok, warn, bad, all };   // all: solid amber, the card acts on every item (guide §3)
 
     void set (const juce::String& t, Tone tone, bool monoFont = true)
     {
@@ -275,6 +287,7 @@ public:
             case Tone::ok: fgc = juce::Colour (0xff065f46); bgc = juce::Colour (0xffd1fae5); bc = juce::Colour (0xff6ee7b7); break;
             case Tone::warn: fgc = juce::Colour (0xff92400e); bgc = juce::Colour (0xfffef3c7); bc = juce::Colour (0xfffcd34d); break;
             case Tone::bad:   fgc = juce::Colour (0xff9f1239); bgc = juce::Colour (0xffffe4e6); bc = juce::Colour (0xfffda4af); break;
+            case Tone::all:   fgc = juce::Colours::white; bgc = bc = juce::Colour (0xffd97706); break;
             case Tone::neutral: break;
         }
         auto r = getLocalBounds().toFloat().reduced (0.5f);
@@ -291,7 +304,7 @@ public:
     }
 
 private:
-    juce::Font font() const { return useMono ? mono (9.0f) : sans (9.0f); }
+    juce::Font font() const { const float px = currentTone == Tone::all ? 11.0f : 9.0f; return useMono ? mono (px) : sans (px); }
     juce::String text;
     Tone currentTone = Tone::neutral;
     bool useMono = true;
@@ -308,7 +321,10 @@ public:
         setMouseCursor (juce::MouseCursor::PointingHandCursor);
     }
 
-    void setState (bool s)                     { if (s != state) { state = s; repaint(); } }
+    void setState (bool s)                     { if (s != state || mixed) { state = s; mixed = false; repaint(); } }
+    /** Several items, some on and some off: neither side is lit, a click on either sets them all. */
+    void setMixed()                            { if (! mixed) { mixed = true; repaint(); } }
+    bool isMixed() const                       { return mixed; }
     bool getState() const                      { return state; }
     std::function<void (bool)> onChange;
 
@@ -327,7 +343,7 @@ public:
         for (int i = 0; i < 2; ++i)
         {
             auto seg = segmentBounds (i).toFloat();
-            const bool selected = (i == 1) == state;
+            const bool selected = ! mixed && (i == 1) == state;
             juce::Colour txt = muted;
             if (selected)
             {
@@ -348,8 +364,9 @@ public:
     void mouseDown (const juce::MouseEvent& e) override
     {
         const bool newState = segmentBounds (1).contains (e.getPosition());
-        if (newState != state)
+        if (newState != state || mixed)
         {
+            mixed = false;
             state = newState;
             repaint();
             if (onChange) onChange (state);
@@ -368,7 +385,7 @@ private:
 
     juce::String labels[2];
     juce::Colour onCol;
-    bool state = false;
+    bool state = false, mixed = false;
 };
 
 //==============================================================================
@@ -513,6 +530,54 @@ public:
 private:
     static juce::Font font() { return sans (10.0f).withExtraKerningFactor (0.06f); }
     juce::String text;
+};
+
+/** The title line of a card that folds (guide §3): a triangle (closed / open) and the title. A click anywhere on it, or on
+    what is put over it (`alsoOn`: a meter, a badge), runs onToggle. Add it before those, over the whole line:
+    from the top of the card, `kHeight` high. A closed card is `kClosed` high. */
+class FoldHead : public juce::Component, public juce::SettableTooltipClient
+{
+public:
+    static constexpr int kPad = 8, kLine = 14, kHeight = kPad + kLine + 6, kClosed = kPad + kLine + kPad, kText = 10 + 8 + 5;
+
+    explicit FoldHead (juce::String t) : text (t.toUpperCase())
+    {
+        setMouseCursor (juce::MouseCursor::PointingHandCursor);
+        setTooltip ("Click to open or close this card");
+        setMouseClickGrabsKeyboardFocus (false);   // or JUCE gives the focus to the panel's first menu, and it takes the arrows
+    }
+    std::function<void()> onToggle;
+    void setOpen (bool o)                 { if (o != open) { open = o; repaint(); } }
+    bool isOpen() const                   { return open; }
+    void alsoOn (juce::Component& c)
+    {
+        c.addMouseListener (this, false);
+        c.setMouseCursor (juce::MouseCursor::PointingHandCursor);
+        c.setMouseClickGrabsKeyboardFocus (false);
+    }
+    /** From the card's left edge to the end of the title. */
+    int getTextEnd() const                { return kText + (int) textWidth (font(), text) + 4; }
+
+    void paint (juce::Graphics& g) override
+    {
+        const auto t = juce::Rectangle<float> (10.0f, (float) kPad + ((float) kLine - 8.0f) * 0.5f, 8.0f, 8.0f);
+        juce::Path p;
+        if (open) p.addTriangle (t.getX(), t.getY() + 1.5f, t.getRight(), t.getY() + 1.5f, t.getCentreX(), t.getBottom() - 1.0f);
+        else      p.addTriangle (t.getX() + 1.5f, t.getY(), t.getRight() - 1.0f, t.getCentreY(), t.getX() + 1.5f, t.getBottom());
+        g.setColour (muted);
+        g.fillPath (p);
+        g.setFont (font());
+        g.drawText (text, getLocalBounds().withTrimmedLeft (kText).withY (kPad).withHeight (kLine), juce::Justification::centredLeft, false);
+    }
+    void mouseUp (const juce::MouseEvent& e) override
+    {
+        if (e.mouseWasClicked() && e.mods.isLeftButtonDown() && onToggle) onToggle();
+    }
+
+private:
+    static juce::Font font() { return sans (10.0f).withExtraKerningFactor (0.06f); }
+    juce::String text;
+    bool open = true;
 };
 
 /** Side-panel cards: white, radius 4, 1 px `line` border; thin `lineSoft` separators inside.

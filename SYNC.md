@@ -6,26 +6,26 @@ The rules are in `README.md` §1, "Stay in sync"; the full list of shared featur
 `main` = merged · `branch` = built, not merged · **NO** = missing · `old copy` = has it, with an outdated copy of the template · `-` = does not apply ·
 `own` = differs with the owner's yes (see the app's `docs/DECISIONS.md`) · `?` = not checked.
 
-Last look: 24 Dec 2026, 20:30 UTC, guide 028d0e3 (12 and 14 are newer: nobody has them yet). SonicPen's repo is private: its session has to fill in its column.
+Last look: 24 Dec 2026, 20:30 UTC (rows 7 and 13: 25 Dec). Work that is only in a session, not on GitHub yet, is not here. SonicPen is **set aside for now** (owner, 25 Dec): no notices, and its column does not count as behind.
 
 | # | Date | What | Guide | Slicer | Lauki | SpinDrum | GrainBox | StockSynth | SHELL | Circles | SonicPen |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 24 Dec | SAMPLING: Gain per source | §6 | main | main | main | branch | **NO** | branch | main | ? |
-| 2 | 24 Dec | Full screen (V, F11) | §3 | main | main | main | branch | branch | branch | main | ? |
-| 3 | 24 Dec | Item cards act on the selected items, or on all | §3 | - | main | main | - | branch | branch | main | ? |
-| 4 | 24 Dec | SAMPLING, SESSIONS and SETTINGS fold; two cards | §3 | main | main | main | branch | branch | branch | main | ? |
-| 5 | 24 Dec | The item card shows the colour of the item | §3 | - | main | own | - | ? | branch | ? | ? |
-| 6 | 24 Dec | Sliders in a row 1 px apart | §3 | **NO** | **NO** | branch | branch | ? | **NO** | main | ? |
-| 7 | 24 Dec | Background image | §3 | branch | **NO** | branch | branch | branch | branch | main | ? |
-| 8 | 24 Dec | One session code: `SessionStore.h`, `SessionRow.h` | §5 | **NO** | branch | branch | old copy | old copy | old copy | - | **NO** |
-| 9 | 24 Dec | Four presets | §5 | **NO** | branch | **NO** | **NO** | **NO** | **NO** | main | branch |
-| 10 | 24 Dec | "The common line comes first" in `CLAUDE.md`; "Guide:" in STATUS | §1 | **NO** | branch | branch | branch | **NO** | **NO** | main | ? |
-| 11 | 24 Dec | `tsan-build.sh` that finds the JUCE programs | - | - | - | old copy | old copy | old copy | old copy | - | ? |
-| 12 | 24 Dec | Sliders move pixel by pixel | §3 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | ? | ? |
-| 13 | 24 Dec | Seven more scales, real Pelog | §3 | waits | waits | branch | waits | waits | waits | waits | waits |
-| 14 | 24 Dec | The background image is linked, not copied | §3 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | own | ? |
+| 1 | 24 Dec | SAMPLING: Gain per source | §6 | main | main | main | branch | **NO** | branch | main | aside |
+| 2 | 24 Dec | Full screen (V, F11) | §3 | main | main | main | branch | branch | branch | main | aside |
+| 3 | 24 Dec | Item cards act on the selected items, or on all | §3 | - | main | main | - | branch | branch | main | aside |
+| 4 | 24 Dec | SAMPLING, SESSIONS and SETTINGS fold; two cards | §3 | main | main | main | branch | branch | branch | main | aside |
+| 5 | 24 Dec | The item card shows the colour of the item | §3 | - | main | own | - | ? | branch | ? | aside |
+| 6 | 24 Dec | Sliders in a row 1 px apart | §3 | **NO** | **NO** | branch | branch | ? | **NO** | main | aside |
+| 7 | 24 Dec | Background image | §3 | main | **NO** | branch | branch | branch | branch | main | aside |
+| 8 | 24 Dec | One session code: `SessionStore.h`, `SessionRow.h` | §5 | **NO** | branch | branch | old copy | old copy | old copy | - | aside |
+| 9 | 24 Dec | Four presets | §5 | **NO** | branch | **NO** | **NO** | **NO** | **NO** | main | aside |
+| 10 | 24 Dec | "The common line comes first" in `CLAUDE.md`; "Guide:" in STATUS | §1 | **NO** | branch | branch | branch | **NO** | **NO** | main | aside |
+| 11 | 24 Dec | `tsan-build.sh` that finds the JUCE programs | - | - | - | old copy | old copy | old copy | old copy | - | aside |
+| 12 | 24 Dec | Sliders move pixel by pixel | §3 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | ? | aside |
+| 13 | 24 Dec | Seven more scales, real Pelog | §3 | **NO** | **NO** | main | **NO** | **NO** | **NO** | **NO** | aside |
+| 14 | 24 Dec | The background image is linked, not copied | §3 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | own | aside |
 
-13 waits until the owner has listened to it in SpinDrum.
+13: "ok in principle" (owner, 25 Dec), after SpinDrum.
 
 ## Sessions
 
@@ -41,4 +41,4 @@ One per app. When an app moves to a new session, the new one tells the guide ses
 | StockSynth | `session_01UHj6KdWtajrJsCfzCHjCEq` |
 | SHELL | `session_01UHj6KeeuZMT4dMCauLroFY` |
 | Circles | `session_01UHj6KbRhEnRXzT79976fWJ` |
-| SonicPen | `session_01UHj6KbbBEvUVq4LNgA2HLJ` |
+| SonicPen | none, set aside. When the owner takes it up again, its session starts with this table and fills in its column (the repo is private) |
