@@ -12,7 +12,7 @@ Rename `Lauki`/`Slicer`/`<App>` to the app's name and keep the shared behaviour 
 | `ci/macos-sign.sh`, `ci/macos-signing.md` | macOS signing/notarization when the secrets exist, ad-hoc otherwise → `packaging/`, `docs/` | Lauki |
 | `Resources/ixi_logo.png` | The ixi logo for the top bar (44×28 PNG, white and orange, transparent) → `Resources/`, embedded with `juce_add_binary_data` (§2, §3) | Slicer, Lauki |
 | `look/IxiUiKit.h` | Palette, fonts in CSS px, `StyledButton` styles, **`ConfirmButton`** ("Sure?" 3 s), `Badge`, `SegmentedToggle`, `Heading` (not bold), cards, `IxiLookAndFeel`, top-bar icons `playIcon` / `stopIcon` / `panelIcon`, **`LogoLink`** (the ixi logo is the site link) | Slicer, GrainBox |
-| `ui/Toast.h` | Toast (2400 ms + 180 ms fade, bottom right), IxiUiKit colours | Lauki |
+| `ui/Toast.h` | Toast (2400 ms + 180 ms fade, bottom right; errors red, 5 s), IxiUiKit colours | Lauki |
 | `ui/RegionEditor.h` | **Region (Start / End)** as Lauki: `RegionEditor` (waveform, handles, band) + `RegionSection` (title, Full, In / Dur / Out); gesture callbacks for host parameters (§3) | Lauki, GrainBox |
 | `ui/ReselectComboBox.h` | ComboBox that reports re-picking the selected item (reload the current session) | Lauki |
 | `session/SessionStore.h`, `session/SessionRow.h` | Session list and logic (other apps refused, suggested name, save/import dialogs, sample lookup, list in the plugin state, the four presets inside the app: `addPreset`) and the two Session rows | Slicer |
