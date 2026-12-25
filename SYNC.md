@@ -61,6 +61,9 @@ Noted by the owner, **not decided**: no app builds any of this yet.
   the next one (not the nearest note, which changes half way between two lines); and there a ring opens in the item's colour, 420 ms, clearer the louder it
   sounds. It could fit SHELL (recorded movements), but may change how its saved sessions sound; not Lauki, its pads do not travel; SpinDrum and GrainBox: to
   be looked at (the guide session's thoughts, not the owner's). Code: Circles `main` d37eb6a, `web/index.html` (`travelPitch`, `showNote`).
+- **Night mode** (owner, 25 Dec): an option that makes the whole app dark: top bar, panel, menus, Help and field, in every app. Today only the field can
+  be dark, with its background colour. The colours are in `templates/look/IxiUiKit.h`, so it would start there. To decide: where the option goes, whether
+  it follows the system, whether it is kept in the session or in the app, and what happens to a background colour that the user chose.
 
 ## Notes for an app's turn
 
