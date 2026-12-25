@@ -274,12 +274,61 @@ int main (int, char** argv)
         check (p.ok() && p.image.getWidth() == 80 && p.image.getHeight() == 160 && isRed (p.image.getPixelAt (40, 20)), "BackImage: a phone's photo stands upright");
         const auto q = ixi::BackImage::unpack ("data:image/jpeg;base64," + juce::Base64::toBase64 (photo.getData(), photo.getSize()));
         check (q.ok() && q.image.getHeight() == 160, "BackImage: the copy inside an older session still opens");
-        juce::Image wide (juce::Image::RGB, 4000, 200, true, juce::SoftwareImageType());
+        juce::Image wide (juce::Image::RGB, 6000, 300, true, juce::SoftwareImageType());
         const auto big = out.getChildFile ("wide.png"); big.deleteFile();
         { juce::FileOutputStream os (big); juce::PNGImageFormat().writeImageToStream (wide, os); }
         const auto w = ixi::BackImage::load (big);
-        check (w.ok() && w.image.getWidth() == 2560 && w.image.getHeight() == 128 && w.brightness < 0.01f && w.cover > 0.99f, "BackImage: no larger than a screen needs");
+        check (w.ok() && w.image.getWidth() == 3840 && w.image.getHeight() == 192 && w.brightness < 0.01f && w.cover > 0.99f, "BackImage: no larger than a screen needs");
         const auto bad = out.getChildFile ("bad.png"); bad.replaceWithText ("not a picture");
+        // a score: thin lines weigh the same wherever they fall
+        {
+            juce::Image score (juce::Image::RGB, 3300, 2550, false, juce::SoftwareImageType());
+            { juce::Graphics g (score); g.fillAll (juce::Colours::white); g.setColour (juce::Colours::black); for (int y = 20; y + 25 < 2550; y += 25) g.fillRect (0, y, 3300, 2); }
+            const auto sf = out.getChildFile ("score.png"); sf.deleteFile();
+            { juce::FileOutputStream os (sf); juce::PNGImageFormat().writeImageToStream (score, os); }
+            auto t0 = juce::Time::getMillisecondCounterHiRes();
+            const auto pic = ixi::BackImage::load (sf);
+            std::cout << "  score: load " << juce::Time::getMillisecondCounterHiRes() - t0 << " ms" << std::endl;
+            for (bool crop : { false, true })
+                for (int fh : { 740, 1400 })
+                {
+                    juce::Image field (juce::Image::RGB, fh * 3300 / 2550, fh, false, juce::SoftwareImageType());
+                    ixi::BackImage::Scaled kept;
+                    t0 = juce::Time::getMillisecondCounterHiRes();
+                    { juce::Graphics g (field); g.fillAll (juce::Colours::white); ixi::BackImage::draw (g, field.getBounds().toFloat(), pic.image, 1.0f, crop, kept); }
+                    const auto ms = juce::Time::getMillisecondCounterHiRes() - t0;
+                    const auto first = kept.fitted;
+                    t0 = juce::Time::getMillisecondCounterHiRes();
+                    { juce::Graphics g (field); g.fillAll (juce::Colours::white); ixi::BackImage::draw (g, field.getBounds().toFloat(), pic.image, 1.0f, crop, kept); }
+                    const auto again = juce::Time::getMillisecondCounterHiRes() - t0;
+                    check (first.isValid() && kept.fitted == first, "BackImage: drawn again without scaling it again");
+                    double lo = 1e9, hi = 0;
+                    for (int y = 20; y + 25 < 2550; y += 25)
+                    {
+                        const double k = fh / 2550.0; double ink = 0;
+                        for (int r = juce::roundToInt ((y - 11.5) * k); r < juce::roundToInt ((y + 13.5) * k); ++r) ink += 1.0 - field.getPixelAt (field.getWidth() / 2, r).getBrightness();
+                        lo = juce::jmin (lo, ink); hi = juce::jmax (hi, ink);
+                    }
+                    std::cout << "  score at " << fh << (crop ? " crop" : "") << ": ink " << lo << " to " << hi << ", " << ms << " ms, again " << again << " ms" << std::endl;
+                    check (lo > 0 && hi / lo < 1.15, "BackImage: the lines of a score weigh the same");
+                }
+            sf.deleteFile();
+        }
+        // crop keeps the middle, stretch keeps the corners; on a 2x screen too; transparent parts let the background through
+        {
+            juce::Image strip (juce::Image::ARGB, 300, 100, true, juce::SoftwareImageType());
+            { juce::Graphics g (strip); g.setColour (juce::Colours::red); g.fillRect (0, 0, 100, 100); g.setColour (juce::Colours::blue); g.fillRect (100, 0, 100, 100); }
+            for (float k : { 1.0f, 2.0f })
+            {
+                ixi::BackImage::Scaled kept;   // the same one for both: it must notice the change of fit
+                juce::Image a (juce::Image::RGB, (int) (60 * k), (int) (60 * k), false, juce::SoftwareImageType()), b = a.createCopy();
+                { juce::Graphics g (a); g.fillAll (juce::Colours::white); g.addTransform (juce::AffineTransform::scale (k)); ixi::BackImage::draw (g, { 0, 0, 60, 60 }, strip, 1.0f, true, kept); }
+                { juce::Graphics g (b); g.fillAll (juce::Colours::white); g.addTransform (juce::AffineTransform::scale (k)); ixi::BackImage::draw (g, { 0, 0, 60, 60 }, strip, 1.0f, false, kept); }
+                auto at = [k] (const juce::Image& shown, int x) { return shown.getPixelAt ((int) ((float) x * k), (int) (30 * k)); };
+                check (at (a, 4) == juce::Colours::blue && at (a, 55) == juce::Colours::blue, "BackImage: crop shows the middle");
+                check (at (b, 4) == juce::Colours::red && at (b, 30) == juce::Colours::blue && at (b, 55) == juce::Colours::white, "BackImage: stretch shows it all");
+            }
+        }
         check (! ixi::BackImage::load (bad).ok() && ! ixi::BackImage::unpack ("x").ok(), "BackImage: damaged files are refused");
     }
     juce::LookAndFeel::setDefaultLookAndFeel (nullptr);
