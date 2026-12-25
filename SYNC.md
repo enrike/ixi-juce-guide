@@ -15,24 +15,24 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Circles 
 | 3 | 24 Dec | Item cards act on the selected items, or on all | §3 | - | main | main | - | branch | branch | main | aside |
 | 4 | 24 Dec | SAMPLING, SESSIONS and SETTINGS fold; two cards | §3 | main | main | main | branch | branch | branch | main | aside |
 | 5 | 24 Dec | The item card shows the colour of the item | §3 | - | main | own | - | - | branch | main | aside |
-| 6 | 24 Dec | Sliders in a row 1 px apart | §3 | main | **NO** | main | branch | branch | **NO** | main | aside |
+| 6 | 24 Dec | Sliders in a row 1 px apart | §3 | main | **NO** | main | branch | branch | branch | main | aside |
 | 7 | 24 Dec | Background image | §3 | main | **NO** | main | branch | branch | branch | main | aside |
 | 8 | 24 Dec | One session code: `SessionStore.h`, `SessionRow.h` | §5 | main | main | main | old copy | branch | old copy | - | aside |
-| 9 | 24 Dec | Four presets | §5 | main | main | main | **NO** | **NO** | **NO** | main | aside |
+| 9 | 24 Dec | Four presets | §5 | main | main | main | **NO** | **NO** | branch | main | aside |
 | 10 | 24 Dec | "The common line comes first" in `CLAUDE.md`; "Guide:" in STATUS | §1 | main | main | main | branch | branch | **NO** | main | aside |
 | 11 | 24 Dec | `tsan-build.sh` that finds the JUCE programs | - | - | - | main | old copy | branch | old copy | - | aside |
 | 12 | 24 Dec | Sliders move pixel by pixel | §3 | main | **NO** | main | **NO** | branch | **NO** | main | aside |
 | 13 | 24 Dec | Seven more scales, real Pelog | §3 | main | **NO** | main | **NO** | **NO** | **NO** | main | aside |
 | 14 | 24 Dec | The background image is linked, not copied | §3 | main | **NO** | main | **NO** | branch | **NO** | own | aside |
-| 15 | 25 Dec | Errors in red, 5 s | §3 | main | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | aside |
+| 15 | 25 Dec | Errors in red, 5 s | §3 | main | **NO** | main | **NO** | **NO** | **NO** | **NO** | aside |
 | 16 | 25 Dec | Pitch Range: two round thumbs | §3 | main | **NO** | main | - | branch | branch | main | aside |
-| 17 | 25 Dec | A click on the side panel gives the keyboard to no menu | §10 | main | ? | **NO** | ? | ? | ? | ? | aside |
+| 17 | 25 Dec | A click on the side panel gives the keyboard to no menu | §10 | main | ? | main | ? | ? | ? | ? | aside |
 | 18 | 25 Dec | `BackImage.h`: the thin lines of a score weigh the same | §3 | own | **NO** | **NO** | **NO** | **NO** | **NO** | ? | aside |
 
-17: SpinDrum has it done, not on GitHub yet; the others have to try it.
+17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
 
-**One app at a time, two at the most** (owner, 25 Dec): Slicer now, then SpinDrum, SHELL, GrainBox, Lauki, Circles and StockSynth. Only the app whose turn it is gets notices.
+**One app at a time, two at the most** (owner, 25 Dec): Slicer and SpinDrum are done; SHELL now, then GrainBox, Lauki, Circles and StockSynth. Only the app whose turn it is gets notices.
 
 ## To think about
 
