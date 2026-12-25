@@ -33,6 +33,19 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Circles 
 
 **One app at a time, two at the most** (owner, 25 Dec): Slicer now, then SpinDrum, SHELL, GrainBox, Lauki, Circles and StockSynth. Only the app whose turn it is gets notices.
 
+## To think about
+
+Noted by the owner, **not decided**: no app builds any of this yet.
+
+- **Global detune** (25 Dec) in every app where more than one object sounds. No app has it. What exists is per pad, and random: Lauki up to
+  ±12 st, Circles up to ±100 cents, after the Grid (first tried up to ±12 st and before the Grid: "not what the owner meant"). To decide: does
+  each object get its own small deviation, or do all move together (a transposition)? Its range, and its place in the panel.
+- **`reset to default`** (25 Dec): what does it refer to, and is there a better way? Today it is the last row of SETTINGS but does more than
+  that card: it puts every parameter of the app back, also those of other cards and the master volume, and in Lauki, Circles and Slicer the objects too (pad layout,
+  layers). It goes back to the values the app is born with, not to those of the current session. Options: (a) `reset settings`, only what
+  the SETTINGS card shows; (b) no button, since `new session` starts from scratch; (c) back to the session as it was loaded, which picking
+  the current session again already does.
+
 ## Sessions
 
 One per app. When an app moves to a new session, the new one tells the guide session its id **first thing**: the notices go to the id written here.
