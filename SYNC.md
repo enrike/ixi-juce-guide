@@ -24,15 +24,15 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Circles 
 | 12 | 24 Dec | Sliders move pixel by pixel | §3 | main | **NO** | main | **NO** | branch | **NO** | main | aside |
 | 13 | 24 Dec | Seven more scales, real Pelog | §3 | main | **NO** | main | **NO** | **NO** | **NO** | main | aside |
 | 14 | 24 Dec | The background image is linked, not copied | §3 | main | **NO** | main | **NO** | branch | **NO** | own | aside |
-| 15 | 25 Dec | Errors in red, 5 s | §3 | main | **NO** | main | **NO** | **NO** | **NO** | **NO** | aside |
+| 15 | 25 Dec | Errors in red, 5 s | §3 | main | **NO** | main | **NO** | **NO** | **NO** | main | aside |
 | 16 | 25 Dec | Pitch Range: two round thumbs | §3 | main | **NO** | main | - | branch | branch | main | aside |
-| 17 | 25 Dec | A click on the side panel gives the keyboard to no menu | §10 | main | ? | main | ? | ? | ? | ? | aside |
-| 18 | 25 Dec | `BackImage.h`: the thin lines of a score weigh the same | §3 | own | **NO** | **NO** | **NO** | **NO** | **NO** | ? | aside |
+| 17 | 25 Dec | A click on the side panel gives the keyboard to no menu | §10 | main | ? | main | ? | ? | ? | main | aside |
+| 18 | 25 Dec | `BackImage.h`: the thin lines of a score weigh the same | §3 | main | **NO** | **NO** | **NO** | **NO** | **NO** | main | aside |
 
 17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
 
-**One app at a time, two at the most** (owner, 25 Dec): Slicer and SpinDrum are done; SHELL now, then GrainBox, Lauki, Circles and StockSynth. Only the app whose turn it is gets notices.
+**One app at a time, two at the most** (owner, 25 Dec): Slicer and SpinDrum are done; SHELL and Circles now (Circles: its port to JUCE, in a new session), then GrainBox, Lauki and StockSynth. Only the app whose turn it is gets notices.
 
 ## To think about
 
@@ -50,6 +50,10 @@ Noted by the owner, **not decided**: no app builds any of this yet.
   SpinDrum, and in which others do they make sense? SpinDrum's first thoughts, not the owner's: Pluck and Klang fit it (one blow per hit);
   Lauki and StockSynth next; Slicer, SHELL and GrainBox less, they work on a recorded sound. If several get them: one DSP file in `templates/`.
 
+## Notes for an app's turn
+
+- Lauki: [`notes/lauki.md`](notes/lauki.md), the owner's list and the ways of starting a pad (25 Dec).
+
 ## Sessions
 
 One per app. When an app moves to a new session, the new one tells the guide session its id **first thing**: the notices go to the id written here.
@@ -62,6 +66,6 @@ One per app. When an app moves to a new session, the new one tells the guide ses
 | SpinDrum | `session_01UHj6Kbm6J6uYhrpMWRvdDX` |
 | GrainBox | `session_01UHj6Kf3w9yVJWpuo4TosLB` |
 | StockSynth | `session_01UHj6KdWtajrJsCfzCHjCEq` |
-| SHELL | `session_01UHj6KeeuZMT4dMCauLroFY` |
+| SHELL | `session_01UHj6KbuRc4y8ugakLYxr4A` |
 | Circles | `session_01UHj6KbRhEnRXzT79976fWJ` |
 | SonicPen | none, set aside. When the owner takes it up again, its session starts with this table and fills in its column (the repo is private) |
