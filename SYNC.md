@@ -71,5 +71,5 @@ One per app. When an app moves to a new session, the new one tells the guide ses
 | GrainBox | `session_01UHj6Kf3w9yVJWpuo4TosLB` |
 | StockSynth | `session_01UHj6KdWtajrJsCfzCHjCEq` |
 | SHELL | `session_01UHj6KbuRc4y8ugakLYxr4A` |
-| Circles | `session_01UHj6KbRhEnRXzT79976fWJ` |
+| Circles | `session_01UHj6KdhJea9coRpBLbc3fC` |
 | SonicPen | none, set aside. When the owner takes it up again, its session starts with this table and fills in its column (the repo is private) |
