@@ -121,7 +121,21 @@ The working rules for this are in §1, "Stay in sync".
 - Porting a Director app: before decompiling the original's Lingo bytecode (ProjectorRays), look for
   the source text in the script cast members' info (a small RIFX chunk reader is enough); an unprotected
   `.dir` usually keeps it, comments included. ProjectorRays only for movies saved without it
-  (protected / `.dxr`). (StockSynth v0.1.0.)
+  (protected / `.dxr`). (StockSynth v0.1.0.) **But an unprotected movie can also come without the text**, and
+  without a file extension: Shell's movies (`app`, `ge_m`, `pr_m`, header `XFIR` … `MV93`) had empty script info,
+  so ProjectorRays was needed (`projectorrays decompile <file>.dir --dump-scripts`; build from source with Boost,
+  mpg123 and zlib; copy the file to `<name>.dir` first). Its output reads well (handler, property and global names
+  kept; comments lost). A projector `.exe` may also hold a small stub movie that only opens the real one.
+  (Shell v0.1.0.)
+- Porting a **Pure Data** engine (Shell, 2003: a Director interface sending messages to a Pd patch): a `.pd` file
+  is text (`#X obj x y …;`, `#X connect a o b i;`), but follow the graph with a small script that numbers the
+  objects per canvas (sub-patches `#N canvas … #X restore` have their own numbering) and prints every connection
+  with both objects' text. Comments (`#X text`) count in the numbering too: skip them and the connections come out wrong.
+  **Inlets and outlets of an abstraction or sub-patch are numbered by their x position on
+  the canvas, not by the order they were created**: sort them by x before mapping a connection. Check each
+  abstraction's creation arguments (`[trans 500]` was a curve, `x / (500 − x)`), Pd's dB scale in `dbtorms` (100 =
+  unity), outlets that are not connected (dead effects) and GUI objects' init flags (a toggle's or radio's saved
+  value is sent at load only when its *init* argument is 1). (Shell v0.1.0.)
 - Porting a **SuperCollider** app: the program is plain source (`.sc` / `.rtf` text) inside the app bundle —
   no decompiling. A `.sit` (StuffIt) archive opens with `unar` / `lsar` (Ubuntu package `unar`). A compiled
   `.scsyndef` (SynthDef file, version 1) is easy to parse: it gives the constants of one real run (e.g. the
