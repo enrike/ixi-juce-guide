@@ -354,7 +354,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   know: session loaded ("N pads · loading K samples · missing: a, b"), saved files, errors, resets.
   - **Errors are red and stay longer** (owner, 25 Dec 2026; first asked for in Slicer): the windows are full of information, and an error in the
     same grey as "Session saved" goes unnoticed. Background `rose` (`#be123c`), border `#9f1239`, white text, 5 s instead of 2.4 s; same place, size and font.
-    `notifyToast (text, true)` -> `toast.show (text, true)`. An error is something that **could not be done or found**: "Missing: ..." (also after
+    `notifyToast (text, true)` -> `toast.show (text, true)`; for the sessions, `SessionStore::messageIsError` (do not look for words in the text). An error is something that **could not be done or found**: "Missing: ..." (also after
     "Session "x" loaded."), "Could not read / write ...", "Recording failed ...", a file that is not a session of the app. Everything else stays
     grey, warnings and "Nothing imported." after a cancel too: red for everything is red for nothing.
   - A normal message does not cover an error at once: it waits until the error has been there 2.4 s. Another error does.
