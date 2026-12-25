@@ -32,7 +32,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Circles,
 17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
 
-**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum and SHELL are done; Circles now (its port to JUCE, in a new session), then GrainBox, Lauki and StockSynth. Only the app whose turn it is gets notices.
+**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum and SHELL are done; Circles (its port to JUCE, in a new session) and GrainBox now, then Lauki and StockSynth. Only the app whose turn it is gets notices.
 
 ## To think about
 
@@ -71,7 +71,7 @@ One per app. When an app moves to a new session, the new one tells the guide ses
 | Slicer | `session_01UHj6Kc73b5rcsXCCmu945e` |
 | Lauki | `session_01UHj6KcG1byJV9QZpUWMA9n` |
 | SpinDrum | `session_01UHj6Kbm6J6uYhrpMWRvdDX` |
-| GrainBox | `session_01UHj6Kf3w9yVJWpuo4TosLB` |
+| GrainBox | `session_01UHj6KejqEJoYWaCCBxqMcb` |
 | StockSynth | `session_01UHj6KdWtajrJsCfzCHjCEq` |
 | SHELL | `session_01UHj6KbuRc4y8ugakLYxr4A` |
 | Circles | `session_01UHj6KdhJea9coRpBLbc3fC` |
