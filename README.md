@@ -508,7 +508,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   Same order and layout in every app, separated by thin lines (`#eef0f3`):
   1. SESSIONS: the two **Session** rows (§5), alone in their card. The rest is SETTINGS:
   2. **Pitch Range** (if the app has a pitch axis; the label is "Pitch Range" in every app, owner Dec 2026):
-     label on the left, value on the right in mono (**`-12 to +12 st`**, default ±12); one slider with **two thumbs** (min, max; -36…+36, at least 1 st apart; tooltip
+     label on the left, value on the right in mono (**`-12 to +12 st`**, default ±12); one slider with **two thumbs** (round, the same as in every other slider: 13 px, `fg`, white 1 px border, `slate700` on hover; `IxiLookAndFeel` draws them; owner, 25 Dec 2026) (min, max; -36…+36, at least 1 st apart; tooltip
      "Bottom = minimum, Top = maximum. Double-click: reset to +/-12 st"); under it a mono scale
      `-36` · `0 st` · `+36`. Then the **Grid** row: label, grid menu (92 px), scale menu (rest).
      Pitch Range and Grid live **here in every app**, not in a card of their own (owner, Dec 2026). Exceptions

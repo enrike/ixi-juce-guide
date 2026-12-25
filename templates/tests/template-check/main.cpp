@@ -238,6 +238,20 @@ int main (int, char** argv)
         del.onClick(); check (runs == 1, "a double click does not confirm");
         juce::Thread::sleep (650); del.onClick(); check (runs == 2 && ! del.isArmed(), "a slower second click confirms");
     }
+    // Pitch Range: two round thumbs, like the one of every other slider
+    {
+        ixi::ui::IxiLookAndFeel lf; juce::Slider range (juce::Slider::TwoValueHorizontal, juce::Slider::NoTextBox);
+        range.setLookAndFeel (&lf); range.setRange (-36, 36, 1); range.setMinAndMaxValues (-12, 12); range.setSize (200, 20);
+        const auto shot = range.createComponentSnapshot (range.getLocalBounds(), true, 1.0f);
+        const auto f = out.getChildFile ("pitch_range.png"); f.deleteFile();
+        { juce::FileOutputStream os (f); juce::PNGImageFormat().writeImageToStream (range.createComponentSnapshot (range.getLocalBounds(), true, 3.0f), os); }
+        auto dark = [&] (int x, int y) { const auto c = shot.getPixelAt (x, y); return c.getAlpha() > 200 && c.getBrightness() < 0.35f; };
+        const int lo = juce::roundToInt (range.getPositionOfValue (-12)), hi = juce::roundToInt (range.getPositionOfValue (12));
+        bool ok = true;
+        for (int x : { lo, hi }) ok = ok && dark (x, 6) && dark (x, 14) && ! dark (x - 5, 5) && ! dark (x + 5, 15);
+        check (ok && dark ((lo + hi) / 2, 10) && ! dark (lo - 12, 10), "two thumbs: round, with the track dark between them");
+        range.setLookAndFeel (nullptr);
+    }
     // cards that fold (guide §3)
     {
         ixi::ui::FoldHead head ("Sampling"); int toggles = 0; head.onToggle = [&] { ++toggles; };
