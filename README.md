@@ -362,6 +362,12 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
 - Messages to the user are **toasts**: a temporary message over the main area (as in Lauki: the
   model calls `notifyToast (text)`, the editor shows it). Used for everything the user should
   know: session loaded ("N pads · loading K samples · missing: a, b"), saved files, errors, resets.
+  - **Errors are red and stay longer** (owner, 25 Dec 2026; first asked for in Slicer): the windows are full of information, and an error in the
+    same grey as "Session saved" goes unnoticed. Background `rose` (`#be123c`), border `#9f1239`, white text, 5 s instead of 2.4 s; same place, size and font.
+    `notifyToast (text, true)` -> `toast.show (text, true)`. An error is something that **could not be done or found**: "Missing: ..." (also after
+    "Session "x" loaded."), "Could not read / write ...", "Recording failed ...", a file that is not a session of the app. Everything else stays
+    grey, warnings and "Nothing imported." after a cancel too: red for everything is red for nothing.
+  - A normal message does not cover an error at once: it waits until the error has been there 2.4 s. Another error does.
 - **Help** (button + `H`/`?`, `Esc` closes): sections "The idea", "Get started", per-feature
   sections, "Settings & top bar", "Shortcuts", and an "about" footer (GPL, ixi audio,
   dedication). Updated **in the same commit** as every behaviour change. (Slicer draws it as a
@@ -996,7 +1002,7 @@ its `docs/DECISIONS.md`. The guide session adds a row whenever something new bec
 | Sliders move pixel by pixel, except where the value has a natural step (semitones, counts) | always | §3 |
 | Side panel measures: 6 between cards, 8 / 10 card padding, 5 between widgets (1 between sliders in a row), buttons 24 (exception: Slicer 22) | always | §3 |
 | The field is the whole window, normalised positions, units of the field height | apps with a field | §3 |
-| Toasts for everything the user should know | always | §3, `templates/ui/Toast.h` |
+| Toasts for everything the user should know; errors in red, 5 s | always | §3, `templates/ui/Toast.h` |
 | ConfirmButton "Sure?" for destructive actions (`asks`: only when it would act on all) | always | §3, `IxiUiKit.h` |
 | Help overlay (sections, about, H / ? / Esc), updated with every change | always | §3 |
 | Keyboard: Space, G, V, Esc, R, Del, Shift+click, box selection, right-click | where the action exists | §3 |

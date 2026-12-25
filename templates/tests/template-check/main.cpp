@@ -9,6 +9,7 @@
 #include "standalone/MaximiseButton.h"
 #include "standalone/FullScreen.h"
 #include "ui/RegionEditor.h"
+#include "ui/Toast.h"
 #include <iostream>
 static int fails = 0;
 static void check (bool ok, const char* what) { std::cout << (ok ? "  [ok]   " : "  [FAIL] ") << what << std::endl; if (! ok) ++fails; }
@@ -132,6 +133,24 @@ int main (int, char** argv)
     }
     check (files.size() == 1 && files[0] == wav && active == 0, "sample found by name next to the session");
     check (missing.size() == 1 && missing[0] == "gone.wav", "missing sample reported");
+    // messages: errors in red, longer, and not covered at once by the next message
+    {
+        double now = 1000; juce::Component field; field.setSize (460, 120);
+        ixi::Toast toast; field.addChildComponent (toast); toast.clock = [&now] { return now; };
+        toast.relayout = [&] { toast.placeIn (field.getLocalBounds()); };
+        auto colour = [&] { return toast.createComponentSnapshot (toast.getLocalBounds(), true, 1.0f).getPixelAt (6, toast.getHeight() / 2); };
+        toast.show ("Session saved."); check (! toast.isError() && colour() == ixi::ui::slate800, "Toast: a normal message");
+        now += 2600; toast.update(); check (! toast.isVisible(), "Toast: gone after 2.4 s");
+        toast.show ("Missing: kick.wav", true); check (toast.isError() && colour() == ixi::ui::rose, "Toast: an error is red");
+        toast.show ("Sample loaded."); now += 2300; toast.update(); check (toast.text.startsWith ("Missing"), "Toast: a normal message waits");
+        now += 200; toast.update(); check (toast.text == "Sample loaded." && ! toast.isError(), "Toast: and is shown after 2.4 s");
+        toast.show ("Missing: a.wav", true); now += 4900; toast.update(); check (toast.isVisible() && toast.isError(), "Toast: an error stays 5 s");
+        toast.show ("Could not read b.wav.", true); check (toast.text.startsWith ("Could"), "Toast: another error replaces it at once");
+        now += 5200; toast.update(); check (! toast.isVisible(), "Toast: the error goes too");
+        toast.show ("Session \"night\" loaded. Missing: kick.wav", true); field.setVisible (true);
+        const auto shot = field.createComponentSnapshot (field.getLocalBounds(), true, 2.0f);
+        const auto f = out.getChildFile ("toast_error.png"); f.deleteFile(); juce::FileOutputStream os (f); juce::PNGImageFormat().writeImageToStream (shot, os);
+    }
     // UI snapshot
     ixi::ui::IxiLookAndFeel lnf; juce::LookAndFeel::setDefaultLookAndFeel (&lnf);
     ixi::SessionRow row ("Slicer");

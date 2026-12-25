@@ -6,26 +6,29 @@ The rules are in `README.md` §1, "Stay in sync"; the full list of shared featur
 `main` = merged · `branch` = built, not merged · **NO** = missing · `old copy` = has it, with an outdated copy of the template · `-` = does not apply ·
 `own` = differs with the owner's yes (see the app's `docs/DECISIONS.md`) · `?` = not checked.
 
-Last look: 24 Dec 2026, 20:30 UTC (rows 7 and 13: 25 Dec). Work that is only in a session, not on GitHub yet, is not here. SonicPen is **set aside for now** (owner, 25 Dec): no notices, and its column does not count as behind.
+Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, StockSynth and rows 7, 13 and 15: 25 Dec). Work that is only in a session, not on GitHub yet, is not here. SonicPen is **set aside for now** (owner, 25 Dec): no notices, and its column does not count as behind.
 
 | # | Date | What | Guide | Slicer | Lauki | SpinDrum | GrainBox | StockSynth | SHELL | Circles | SonicPen |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 24 Dec | SAMPLING: Gain per source | §6 | main | main | main | branch | **NO** | branch | main | aside |
+| 1 | 24 Dec | SAMPLING: Gain per source | §6 | main | main | main | branch | branch | branch | main | aside |
 | 2 | 24 Dec | Full screen (V, F11) | §3 | main | main | main | branch | branch | branch | main | aside |
 | 3 | 24 Dec | Item cards act on the selected items, or on all | §3 | - | main | main | - | branch | branch | main | aside |
 | 4 | 24 Dec | SAMPLING, SESSIONS and SETTINGS fold; two cards | §3 | main | main | main | branch | branch | branch | main | aside |
-| 5 | 24 Dec | The item card shows the colour of the item | §3 | - | main | own | - | ? | branch | ? | aside |
-| 6 | 24 Dec | Sliders in a row 1 px apart | §3 | **NO** | **NO** | branch | branch | ? | **NO** | main | aside |
+| 5 | 24 Dec | The item card shows the colour of the item | §3 | - | main | own | - | - | branch | ? | aside |
+| 6 | 24 Dec | Sliders in a row 1 px apart | §3 | main | **NO** | branch | branch | branch | **NO** | main | aside |
 | 7 | 24 Dec | Background image | §3 | main | **NO** | branch | branch | branch | branch | main | aside |
-| 8 | 24 Dec | One session code: `SessionStore.h`, `SessionRow.h` | §5 | **NO** | branch | branch | old copy | old copy | old copy | - | aside |
-| 9 | 24 Dec | Four presets | §5 | **NO** | branch | **NO** | **NO** | **NO** | **NO** | main | aside |
-| 10 | 24 Dec | "The common line comes first" in `CLAUDE.md`; "Guide:" in STATUS | §1 | **NO** | branch | branch | branch | **NO** | **NO** | main | aside |
-| 11 | 24 Dec | `tsan-build.sh` that finds the JUCE programs | - | - | - | old copy | old copy | old copy | old copy | - | aside |
-| 12 | 24 Dec | Sliders move pixel by pixel | §3 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | ? | aside |
+| 8 | 24 Dec | One session code: `SessionStore.h`, `SessionRow.h` | §5 | **NO** | main | branch | old copy | branch | old copy | - | aside |
+| 9 | 24 Dec | Four presets | §5 | **NO** | main | **NO** | **NO** | **NO** | **NO** | main | aside |
+| 10 | 24 Dec | "The common line comes first" in `CLAUDE.md`; "Guide:" in STATUS | §1 | **NO** | main | branch | branch | branch | **NO** | main | aside |
+| 11 | 24 Dec | `tsan-build.sh` that finds the JUCE programs | - | - | - | old copy | old copy | branch | old copy | - | aside |
+| 12 | 24 Dec | Sliders move pixel by pixel | §3 | **NO** | **NO** | **NO** | **NO** | branch | **NO** | ? | aside |
 | 13 | 24 Dec | Seven more scales, real Pelog | §3 | **NO** | **NO** | main | **NO** | **NO** | **NO** | **NO** | aside |
-| 14 | 24 Dec | The background image is linked, not copied | §3 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | own | aside |
+| 14 | 24 Dec | The background image is linked, not copied | §3 | main | **NO** | **NO** | **NO** | branch | **NO** | own | aside |
+| 15 | 25 Dec | Errors in red, 5 s | §3 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | aside |
 
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
+
+**One app at a time, two at the most** (owner, 25 Dec): Slicer now, then SpinDrum, SHELL, GrainBox, Lauki, Circles and StockSynth. Only the app whose turn it is gets notices.
 
 ## Sessions
 
