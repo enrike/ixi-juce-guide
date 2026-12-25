@@ -991,6 +991,10 @@ python-xlib XTEST; crops with ImageMagick.
   viewport's content stops it there; labels and buttons inside need nothing, and menus and number boxes still take the focus
   when clicked. Test with real clicks: an empty part, a label, a button, then the arrows; and a click on the panel while a
   number is being typed, because the box now keeps the focus.
+- **After `Esc` the shortcuts must go on working** (GrainBox, Dec 2026). `unfocusAllComponents()` in the editor's `keyPressed` leaves no component
+  with the focus, and JUCE then sends the keys to the window, not to the editor: arrows, Space and letters do nothing until the next click.
+  Use `grabKeyboardFocus()` on the editor instead; it takes the focus out of a text box too. Tried with real keys in a small JUCE 9.0.6 window
+  (Linux; not in a DAW). Test with real keys: click an item, `Esc`, an arrow; then the same from a text box.
 
 ---
 
