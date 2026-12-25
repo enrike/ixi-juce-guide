@@ -7,10 +7,33 @@ all of them look, behave, build and ship the same way. Written from **Slicer**
 **For Claude sessions:** read this whole file before starting a new app, and copy the
 "Working rules" into the new repo's `CLAUDE.md`. **Reuse the files in [`templates/`](templates/)**
 (CLAUDE.md, CI, look and feel, Session section, standalone, state lock, test host, scripts…) instead of
-writing them again: it saves time and keeps the apps identical. When a new decision is taken in any app, add it
-here too (and tell the other sessions).
+writing them again: it saves time and keeps the apps identical. When a new decision is taken in any app, send it
+to the guide session, the only one that edits this repo (§1).
 
 > Status: written from Slicer and Lauki, reviewed by both sessions; open questions decided by the user.
+
+## The common line comes first
+
+**All the apps follow one common line, as far as each one allows** (owner, 24 Dec 2026). They are one family: whoever knows
+one must feel at home in the others, and a fix made in one must serve all. It is very important, and it is easy to break
+without noticing, because each app is developed in its own session and none sees what the others do. So take care with **every**
+change, however small:
+
+1. **Before**: does this guide describe it? Does another app already do it? Look here and in the other apps' code, not from memory.
+   If so, do it the same way: same names, texts, sizes, colours, shortcuts, behaviour, session format and code.
+2. **While doing it**: if you are about to write your own version of something common, or to touch a file copied from
+   `templates/`, stop: the change goes to the template or to this guide first, through the guide session (§1).
+3. **After**: could another app want this? Then tell the user and propose it to the guide session, so that it does not stay in one app only.
+4. **When in doubt, ask the user** before going a different way.
+
+*As far as possible* means that an app can differ where its instrument really needs it (GrainBox's pitch, for example). That is a
+decision of the user, with its reason in the app's `docs/DECISIONS.md`; never an accident, nor "it was easier here".
+
+What happens otherwise: in December 2026 `reset to default` moved to another card and the shared `SessionRow.h` was not changed with
+it. SpinDrum, GrainBox and StockSynth each solved it in a different way in their own copy, while Lauki and Slicer had session code of
+their own; the template had to be corrected afterwards and every app brought back to it.
+
+The working rules for this are in §1, "Stay in sync".
 
 ---
 
@@ -49,11 +72,35 @@ here too (and tell the other sessions).
   and more likely to forget agreed details. Then Claude tells the user, without waiting to be asked, brings
   `docs/STATUS.md` (and `docs/DECISIONS.md`) up to date and commits it, and offers a short prompt to start a
   fresh session that continues from there. It does not stop or start a session by itself.
-- Keep a `docs/DECISIONS.md` in each app for decisions taken while working; move the general
-  ones into this guide.
+- **Only the guide session edits this guide** (owner, 24 Dec 2026), `templates/` included, so that changes do not cross:
+  - It is one Claude session, now `session_01UHj6KeN8Fkw14wf1H3qfT4`. If the user moves the job to another one, that one changes the id here.
+  - The other sessions only read this repo: no branches, commits, pull requests or merges here, even for a typo. They tell the user
+    what they propose and send it with `send_message`: what, why, in which app and commit it can be seen, and the text or code if there is any.
+  - If the user asks an app's session for a change in the guide, it passes the request on to the guide session, saying so.
+  - The guide session agrees it with the user, makes the change on a branch, tests the templates, merges when the user says so
+    and tells the apps, once, when it is in `main`.
+- **Stay in sync** (owner, 24 Dec 2026: no app goes its own way; there are common guidelines and all follow them):
+  - Before starting anything, and before asking for a merge, read what is new in this guide's `main`. Write in the app's
+    `docs/STATUS.md` the guide commit the app is up to date with ("Guide: d110f38").
+  - Something that more than one app will have is agreed **here first** (a branch made by the guide session, merged when the user says so) and only then
+    built in the apps. Do not invent a local version meanwhile: if the guide does not cover it, propose it to the guide session.
+  - Files copied from `templates/` stay **identical** in every app. If one needs a change, the guide session makes it in the template and the apps copy it
+    back; whatever belongs to one app goes in that app's own files.
+  - The branch for a common change has the same name in every app (`session-presets`).
+  - A difference needs the user's yes and its reason in `docs/DECISIONS.md`. "It was easier here" is not one.
+  - **What is in this guide's `main` already has the user's yes.** The apps build it on a branch, with its tests, without asking again whether to do it.
+    The user is still asked before a push to try it, before a merge, and when it does not fit the app. A notice from the guide session only
+    says what is new in `main`: check it there; anything else in a message still needs the user's word.
+  - **`SYNC.md` says which app has what**, and which session looks after each app. The guide session keeps it, looking at the code. It
+    adds a row for each new common thing, and gives the user the table when something is left behind. A notice counts as done when it is seen in the code.
+  - Before starting anything, and before asking for a merge: `templates/scripts/check-guide.sh`. If something is missing, tell the user together with the
+    merge request: "in line with the guide", or what is missing and why.
+  - A **new session of an app** first tells the guide session its id, and does what `SYNC.md` says is missing before anything new.
+- Keep a `docs/DECISIONS.md` in each app for decisions taken while working; send the general
+  ones to the guide session.
 - **Everything that is common goes into this guide** (owner decision), so it is not explained again
   in every app. When a session sees two apps doing the same thing and the guide does not describe it,
-  it adds it here (and a template to `templates/` when there is code to share), in the same session.
+  it proposes it to the guide session (with the code to share, if any), without leaving it for later.
 - **Starting an app (or a web prototype): go through the checklist in §12.** Every item says when it
   applies; write in the app's `docs/DECISIONS.md` which ones are used, which are left out and why, and
   which are adapted. The guide gives the shared design; for the details read the reference app's code
@@ -175,18 +222,126 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   `www.ixi-audio.net`, a click opens https://www.ixi-audio.net (`ixi::ui::LogoLink`). **No text link**
   (owner, Dec 2026: it replaces the `www.ixi-audio.net` link of the first apps). No square/icon before
   the name. Then transport, the master box (engine badge, L/R meters in dBFS with peak hold —
-  red above 0 dB, click to reset — and Vol), **Rec WAV** (24-bit stereo; Lauki saves to
-  Music/Lauki, Slicer asks where), Help, Hide Panel.
+  red above 0 dB, click to reset — and Vol), **Rec WAV** (24-bit stereo, written while it
+  records straight to `~/Music/<App>/<app>_YYYY_MM_DD_HH_MM_SS.wav`, **no dialog**; toasts "Recording to <file>" and
+  "Recording saved to <full path>"; every app, Slicer too since Dec 2026), Help, Hide Panel.
   - **Play / Stop** (apps with a global transport): one `StyledButton`, `play` style (blue) "Play" with the
     triangle icon, `stop` style (green) "Stop" with the square icon while playing (`playIcon` / `stopIcon`,
-    `setIcon`), 78 px; tooltip "Play / Stop (Space)". The same in every app (SonicPen too).
+    `setIcon`), 78 px; tooltip "Play / Stop (Space)". The same in every app (SonicPen too). The editor's
+    timer sets text, style and icon **only when the play state changes** (`setIcon` always repaints; Slicer
+    was repainting it several times a second while idle).
   - **Hide Panel**: the panel icon (`panelIcon`: a frame with its right part split off) **and** the text,
     "Hide Panel" / "Show Panel", 104 px (as Slicer; owner, Dec 2026: the icon alone does not say enough).
+  - **Full Screen**: a text button after Hide Panel, tooltip "Only the field, without the top bar and the panel (V or F11). Esc comes
+    back"; hidden when the bar has no room for it. See "Full screen" below.
   - Other buttons carry no icon (Rec WAV shows only its blinking dot while recording).
-- **Side panel** on the right, in cards (SAMPLES, …, SETTINGS & SESSIONS), with a scroll bar if it does not
-  fit. "Hide Panel" hides it. The last card, which holds the Session rows, is called **SETTINGS & SESSIONS**
-  in every app (Lauki v0.3.0; owner, Dec 2026: Slicer and SonicPen renamed); sample buttons live in the card
-  with the Sample menu, not in Settings.
+- **Side panel** on the right, in cards (SAMPLES, …, SAMPLING, SESSIONS, SETTINGS), with a scroll bar if it does not
+  fit. "Hide Panel" hides it. The last ones are always **SAMPLING, SESSIONS, SETTINGS**, in that order (owner, 24 Dec 2026; before, SESSIONS and
+  SETTINGS were one card, SETTINGS & SESSIONS); sample buttons live in the card with the Sample menu, not in Settings.
+- **Cards that fold** (owner, 24 Dec 2026; first in Circles): SAMPLING, SESSIONS and SETTINGS, which are used now and then, so that the panel is not so long.
+  - A click anywhere on the **title line** opens or closes the card. A small triangle (8 px) before the title: ▸ closed, ▾ open. Closed, only that line is left.
+  - Closed, the line still tells what matters: SAMPLING keeps its meter and its READY / WAITING / ● REC badge; SESSIONS a badge with the name of the
+    session (without `.json`, cut with … if long), "None selected" or "No sessions"; SETTINGS a badge with the scale or the grid, none when it is Off.
+    The badges of SESSIONS and SETTINGS hide when the card is open: its controls say the same.
+  - The first time SAMPLING and SESSIONS are closed and SETTINGS open (grid and range are used while playing). Then each stays as it was left: kept with the
+    app's own state (JUCE: plugin state), **not in the session files**.
+  - `R` samples with the card open or closed, and does not open it.
+  - An app whose centre is sampling (SHELL) may leave SAMPLING always open. A floating SAMPLING card, opened from the top bar, was tried and dropped: it
+    covered other cards, and the bar has no room in narrow windows.
+  - Code: Circles `web/index.html`, `foldCards`, classes `.folds`, `.foldhead`, `.foldbody`, `.foldtag`.
+    JUCE: `FoldHead` in `templates/look/IxiUiKit.h` (the title line: triangle, title, click; `alsoOn` for the meter and the badges over it);
+    SpinDrum `ui/InspectorComponent.cpp` (`fold` in `resized`, `syncFolds`, `syncFoldBadges`). It does not take the keyboard focus: a click on a
+    plain component of the panel would give it to the first menu, which then eats the arrow keys.
+- **Full screen** (every app with a field; asked by the owner, Dec 2026; first in Circles, `setFull` in `web/index.html`): only the
+  field is left, for playing live, projecting or recording video.
+  - It hides the top bar and the side panel. Mouse, menus, shortcuts, Help and toasts go on working. The guides stay: they have their
+    own key (`G`).
+  - Keys **`V`** (used by none of Lauki, Slicer, SpinDrum, GrainBox, StockSynth, Circles; SonicPen and Shell to be checked) and `F11` (macOS
+    keeps it for itself), both in and out.
+  - **`Esc` must not cut the sound when it only leaves**: it cancels a drag or closes a menu or Help first, then leaves full screen, and only the
+    next one does what it does in the app (stop all).
+  - A way out always in sight: a toast on entering ("Full screen · Esc or V: back"), and a button "Exit Full Screen" at the top right
+    that shows only while the pointer is within 60 px of the top and nothing is being dragged.
+  - Not saved, neither in the session nor in the plugin state: an app always opens with its controls.
+  - **Standalone and web**: the real full screen. **Plugin**: the window belongs to the host, so the field only fills the plugin's
+    window. In a web page, if the browser refuses, the same.
+  - Web: the browser leaves its full screen with Esc by itself, and may or may not send the key as well: follow `fullscreenchange`, and
+    ignore an Esc that arrives less than 400 ms after leaving.
+  - JUCE (first in Slicer, `setFull` in `PluginEditor.cpp`; code in `templates/standalone/FullScreen.h` + `.cpp`):
+    - `Desktop::setKioskModeComponent` on the standalone's window. **On Linux it only gives the window the size of the display**, and a desktop
+      panel may stay on top: ask the window manager for `_NET_WM_STATE_FULLSCREEN` first (before JUCE changes the size, so that it
+      remembers the normal one).
+    - Meanwhile do not store the bounds tracked for the maximise button (§4), and hide the editor's resize corner.
+    - **Leave it before the window is destroyed**: JUCE saves the position there and would save 0,0 (`leaveFullScreen` in the window's destructor).
+    - V held repeats: ignore the key until it is released (`KeyPress::isCurrentlyDown`), or it goes in and out.
+    - Check the real Standalone with `templates/scripts/full-screen-check.sh` (KWin and openbox): normal and maximised window, closing in full
+      screen. Checked that way in Slicer; macOS, Windows and several displays not tried yet.
+  - The field changes its proportions, as with Hide Panel: where distances matter (Circles: the volume of a pad), the sound may change
+    a little.
+- **Side panel measures** (owner, Dec 2026; taken from Lauki's and SpinDrum's `InspectorComponent::resized`, where
+  they were until now only in the code). The spaces between widgets are equal; px:
+  - **Panel**: 24 % of the window's width, 290 to 350 (SpinDrum and Circles: 25 %, 300 to 350); 8 at the sides of the
+    cards (Slicer 6), **6 above the first card and between cards**.
+  - **Card**: `paintCard` (white, 1 px `line` border, radius 4); padding **8 above and below, 10 at the sides**
+    (Slicer 8). Title (`Heading`) 14 high, then 6. A badge in the title row: 16 high, on the right.
+  - **Between the widgets of a card: 5**, vertically; **6** between widgets on the same row. Separator
+    (`paintSeparator`): a 1 px line with 5 on each side (11 in all; Lauki and SpinDrum add `6 + 5`).
+  - **Sliders in a row are closer together: 1, not 5** (owner, Dec 2026; first in Circles), so 21 from one slider to the next. Only between two
+    slider rows (label, slider, value) that are next to each other; from a slider to a switch, a menu, a button or a separator it is still 5. A
+    hidden row does not count. In a web page: `.row:has(> input[type=range]) + .row:has(> input[type=range]) { margin-top:-4px }`.
+  - **Sliders move pixel by pixel** (owner, 24 Dec 2026): each pixel of the track gives its own value, with no jumps, for the thumb and for what is heard.
+    So the step is no larger than the range divided by the length of the track in pixels, at the widest the panel can be; when in doubt, continuous
+    (`setRange (min, max, 0.0)`, in the web `step="any"`). The host parameter must not round more coarsely than the slider (the interval of its `NormalisableRange`).
+    The value shown may be rounded (0.1 dB, 1 %); the one applied is not.
+    - Exception: values for which such fine steps make no sense, and then the step is the natural one: whole semitones in Pitch Range, a number of
+      items or beats, a value that snaps to the Grid.
+  - **Heights**: buttons 24, the big button of a card (Sample) 26, small buttons 20 (`Full` 18), menus 22 (the Sample
+    menu may be 24), sliders 20, two-segment switches 76 x 20 (in JUCE, rows of 24 with the switch 2 px down).
+    Exception: Slicer has more cards, so its buttons are 22 (big 24), and in short windows it has a compact layout.
+  - **Mute and Lock share one line** (owner, Dec 2026; first in Circles) in the card of the selected item, where the app has both: two halves
+    with 18 between them, Mute on the left and Lock on the right, each with its label on the left and its 76 x 20 switch on the
+    right. No state pill next to them (there is no room: about 114 px per half in a 290 px panel); MUTED / LOCKED go with the
+    card's other badges. Any other switch keeps its own line. An app without Lock (SpinDrum) keeps Mute alone on its line.
+  - Blocks with their own inner spacing, the same in every app: Session rows (22 + 4 + 20, `SessionRow.h`), Region
+    (62, `RegionSection`), Pitch Range (label 16, slider 21, scale 12).
+  - Put these numbers in constants (`cardGap`, `cardPad`, `btnGap`, `btnH`...) and lay out with small helpers (`head`,
+    `row`, `sep`, `two`), not with a number per widget. In a web page: one flex column per card with `gap: 5px` and
+    no margins on single widgets, but for the sliders in a row (Circles).
+  - Check: measure the spaces (component bounds, or `getBoundingClientRect` in a page), not by eye.
+    Reference: the old SETTINGS & SESSIONS card without the app's own switches was ~202 high.
+- **What the item cards act on: the selected items, or all of them when none is selected** (owner, Dec 2026; first in Circles). It goes for every
+  card whose controls belong to an item (its volume, Mute, Lock, sample, sound source...), in the panel's own words (pads, spins, boxes):
+  - The **badge** on the right of the title row says it: `PAD #1`, `3 PADS`, `ALL PADS`. When it is every item (none selected, or all of them) the
+    badge lights up: solid amber (`#d97706`) with white text, a little bigger (11 px). Only the badge: the card stays white (the whole card in amber was
+    tried in Circles; owner: not needed). With a single item the title may keep the number and the badge the name of its sound.
+  - **The colour of the item** (owner, Dec 2026; first in Circles): where items have their own colour on the stage, the item's card (PAD, SPIN...) shows it
+    before its title, as a solid 14 x 14 square, corners 3. With two or three selected, one square per colour, 9 wide, 2 apart (a colour that repeats, once).
+    With more than three, or ALL PADS, none: it says nothing then. Only in that card, not in the others that have the badge. Do not colour the
+    badge: an amber item would read as ALL PADS. Reference: Circles, `padCols`.
+  - **Volume of more than one item is relative**: the slider shows the loudest and moves them all, keeping their differences in dB, so that a touch does
+    not flatten the mix. Remember the differences while nothing else changes those volumes: items that reached -60 dB come back to their place.
+    Double-click: all of them to the default. The other sliders and menus give the same value to all.
+  - A **switch** lights neither side when some items are on and some off; a click sets them all. State badges (LOOPING, MUTED...) are for one item only.
+  - A Sample menu with none selected and different samples shows no sample, so that any choice applies.
+  - What needs one item (Region: each item has its own waveform) stays disabled with none selected. **Clone** too:
+    copying every item makes no sense.
+  - **Delete / Kill** (the button) also follows the badge. Selected items go at once; all of them, because none is selected, ask first ("Sure?", 3 s).
+    Clicks less than 0.6 s apart do not count for that, so deleting items one after another never ends in all of them, nor does a double click.
+    The **Del key only deletes selected items**. The card with these buttons has the badge too (Circles, PAD CONTROL).
+  - Without items the cards are disabled.
+  - The values also stay for the next item created, where the app already did that.
+  - State on 24 Dec 2026: Lauki disables the card with none selected and says "(+2 sel.)"; StockSynth disables Mute and gives a sample to the boxes that
+    have none. SpinDrum does it all: ALL SPINS, and the spins created next take those same values.
+    Its exceptions (owner's OK): with no spins the card stays on (NEW SPINS) and prepares the first one; a sound loaded or recorded
+    with none selected, and the number keys, only set the next spins.
+    GrainBox (its cards belong to a space) and Slicer (all the layers share one sample) only where a control belongs to an item.
+  - Reference: Circles `web/index.html` (`sourcePads`, `forPads`, `setVolumes`, `refreshPanel`, `#padSource`).
+  - JUCE (first in SpinDrum: `Model::cardSpins`, `setGainDb`; `InspectorContent::syncFromModel`), with `templates/look/IxiUiKit.h`:
+    - Badge: `Badge::Tone::all`. Its width changes with the text: set the bounds again after `set`.
+    - Switch: `SegmentedToggle::setMixed()` when the items differ, `setState` when they agree.
+    - Delete: a `ConfirmButton` with `asks` (true when none is selected) and `minGapMs = 600`. Call `disarm()` when an item gets selected,
+      so that "Sure?" never stays over a different target.
+    - Volume: do not use JUCE's double-click value, it would go through the relative move; override `mouseDoubleClick`.
 - **Several items selected and their sound changes** (Sample menu, one imported file, a recording
   "into selected"): every selected item takes the new sound; the ones that were **playing go on with
   it** (a running one-shot restarts with it), the **stopped ones stay stopped** with it assigned. With a
@@ -220,15 +375,68 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
 - Messages to the user are **toasts**: a temporary message over the main area (as in Lauki: the
   model calls `notifyToast (text)`, the editor shows it). Used for everything the user should
   know: session loaded ("N pads · loading K samples · missing: a, b"), saved files, errors, resets.
+  - **Errors are red and stay longer** (owner, 25 Dec 2026; first asked for in Slicer): the windows are full of information, and an error in the
+    same grey as "Session saved" goes unnoticed. Background `rose` (`#be123c`), border `#9f1239`, white text, 5 s instead of 2.4 s; same place, size and font.
+    `notifyToast (text, true)` -> `toast.show (text, true)`; for the sessions, `SessionStore::messageIsError` (do not look for words in the text). An error is something that **could not be done or found**: "Missing: ..." (also after
+    "Session "x" loaded."), "Could not read / write ...", "Recording failed ...", a file that is not a session of the app. Everything else stays
+    grey, warnings and "Nothing imported." after a cancel too: red for everything is red for nothing.
+  - A normal message does not cover an error at once: it waits until the error has been there 2.4 s. Another error does.
 - **Help** (button + `H`/`?`, `Esc` closes): sections "The idea", "Get started", per-feature
   sections, "Settings & top bar", "Shortcuts", and an "about" footer (GPL, ixi audio,
   dedication). Updated **in the same commit** as every behaviour change. (Slicer draws it as a
   formatted overlay; Lauki as plain text with upper-case section titles.)
 - **Keyboard / mouse** (keep the same meaning in every app where it applies): Space = play/stop
-  (Slicer) or move mode (Lauki: tap toggles, hold = move while held); `G` guides; `Esc` closes
+  (Slicer) or move mode (Lauki: tap toggles, hold = move while held); `G` guides; `V` full screen; `Esc` closes
   Help / stops all; `R` = Sampling on / off (SAMPLING card: "● Sample (R)" / "■ Stop (R)"; same key in
   every app with sampling — Slicer moved its Scramble Layers from R to L); Del/Backspace deletes the selection; Shift (also Ctrl/Cmd in Lauki) + click
-  adds to the selection; drag on empty space = box selection; right-click = mute or context menu.
+  adds to the selection; drag on empty space = box selection; right button on an item = its context
+  menu (click) or copy its sound (drag), below.
+- **Item context menu (right-click)** (every app with items on the field that have a sound; owner decision,
+  Dec 2026, from Shell's). A right-click on an item opens it **at mouse up** (so a drag can start
+  instead); on empty space, nothing (or the app's own field menu). It acts on the **selection when the item is
+  part of it**; otherwise it first selects that item alone. Look: `IxiLookAndFeel`'s PopupMenu colours (white,
+  slate800 text, `#dbeafe` highlight, sans 12) — never a custom menu. Words in **lower case**; ticks for on/off
+  states; `…` when a dialog follows; disabled (not hidden) when an item does not apply. Order:
+  1. header (`addSectionHeader`): the item's name ("Spin 4 (3 squares)", "Shape 2 (red)") or "N spins" when
+     several are selected;
+  2. **the sound**, the same words in every app: `mute` / `unmute`, `reverse sound` (tick), `import sound…`,
+     `sound ▸` (the library, the current one ticked), `copy sound to ▸` (only when the items can be told
+     apart by name or number, below); then the app's own sound items (Shell: `lock sound`, `effect ▸`);
+  3. separator, **the app's own items** for that item (restart, squares ▸, stop movement, reset...), then
+     `clone <item>` (a copy next to it, as Lauki's Clone pad: same sound and pitch, the copies selected) and
+     `delete <item>` last (Lauki: `Kill pad`, rose);
+  4. separator, **the whole field**: `stop all sounds`, `pause all` / `resume all` (as the app has them).
+  Each item in the menu also exists elsewhere (panel, key); the panel's tooltips say "Also in the right-click
+  menu". (SpinDrum and Shell follow it; Lauki's menu keeps its words for now.)
+- **Copy a sound from one item to another: drag with the right button** (owner decision, Dec 2026; every
+  app where items are tied to sounds). The menu alone does not work when the items cannot be told apart
+  (800 identical boxes), so the gesture is the same in every app: press the right button on an item
+  (Ctrl + click on a Mac, which JUCE reports as `isPopupMenu()` too) and drag it onto another item; less
+  than 4 px of movement is a click and opens the menu. While dragging: `MouseCursor::CopyingCursor`, a
+  **dotted blue line** (`#2563eb`, 1.5 px, dashes 2 / 3) from the item's edge to the pointer, and every item
+  that will get the sound **ringed in blue** (2 px, light blue fill). On release over an item it gets the
+  source's **sound** (sample, region, reverse: what `sound ▸` and the Region set, not its place, volume or
+  pitch) and a toast says it: "Sound of spin 4 (kick) copied to spin 7." **Selection rule**: dropped on a
+  **selected** item, every selected item but the source gets it ("... copied to 5 items."); dropped on an
+  item that is not selected, that item alone. The press selects nothing (the selection may be the target).
+  Dropped on empty space or on the source, `Esc`, or a lost mouse-up (no button down for a few timer
+  ticks): nothing. Where the items have names or numbers, the menu adds `copy sound to ▸` with them (to
+  that one item). First in SpinDrum (`FieldComponent`: `Drag::Sound`, `Model::soundTargets` / `copySound`).
+  Do not use Alt or a letter key for this. **No app uses Alt + drag** for anything: Linux window managers take
+  it to move the window (Shell records paths with `M` + drag).
+- **Audio files dropped on an item** (owner decision, Dec 2026; **every app where items are tied to sounds**,
+  by default). Dropping audio files from the file manager **on an item** gives that item the first file (all
+  of them go to the library); dropped on a **selected** item, the whole selection gets it (the same rule as
+  the right-button drag). The selection does not change; the panel's sound changes only when the item it
+  shows got the new one. While the files are dragged over an item (`fileDragMove`, the item under the point),
+  the items that will get the sound are **ringed in blue** as in the right-button drag, and a dark label at the
+  top of the field says it ("Drop here: spin 4 (3 squares) gets this sound", "Drop here: the 3 selected pads
+  get this sound") instead of the full-window "Drop audio files or .json sessions" overlay, so the field stays
+  visible. Dropped anywhere else: as before (the selected items and the panel get the first file; `.json`
+  files are sessions). The load is asynchronous: pass the target ids to the loader and apply the sound to
+  them when it ends, so a selection change meanwhile does not move it. The toast says where it went ("Loaded
+  "kick" (0.20 s) · on spin 4."). First in SpinDrum (`SpinDrumEditor::fileDragMove` / `filesDropped`,
+  `Model::dropTargets`, `importAudioFiles (files, toSpins)`).
 - **Selection mark** (every app with selectable items on the field; owner decision, Dec 2026): a
   frame **separate from the item**, never a change of the item's own border, which stays free for its
   state (green = sounding, grey = muted, dashed = empty...). Frame: blue `#2563eb`, **1 px**, **3 px
@@ -275,7 +483,12 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     field is short), `Scale` (the notes of the chosen scale; root = the sample's own pitch, 0 st),
     `Harmonic` (the harmonic series h1, h2, h3… of the lowest pitch of the range). Next to it the
     **scale** menu, enabled only with Scale: Chromatic, Major, Minor, Dorian, Lydian, Pentatonic,
-    Minor pentatonic (default), Hirajoshi, Whole tone. Quantised pitches stay inside the pitch range.
+    Minor pentatonic (default), Hirajoshi, Whole tone, Phrygian, Spanish, Harmonic minor, Pelog, Iwato, Bhairav, Diminished
+    (the last seven chosen from ixiQuarks, owner, 24 Dec 2026). **Pelog has its real tuning**, not the nearest semitones: 0, 120, 270, 670, 785 cents, the
+    average of 39 Javanese gamelans (Kunst, 1949; every gamelan has its own). So a scale's notes may lie between semitones: draw its lines
+    with `forEachScaleNote`, not by asking each semitone (`inScale` is gone on purpose), and show such pitches with their decimals. A short list on purpose: no families or submenus. Quantised pitches stay inside
+    the pitch range. **New scales only at the end**, in all the apps at once: the index is the value of the host parameter, and the ids are in the
+    sessions. A longer list moves the automation of `Scale` recorded in a DAW (the host keeps it as 0..1): say it in the Release notes.
   - In Lauki the grid is where a *dragged* pad lands (pitch only, never pan); with Scale and Harmonic
     every pad also *sounds* on the grid wherever it is. Off and Cents leave the pitch as positioned.
   - **Pitch Range**: min and max in semitones (-36 to +36, default ±12; double-click resets), shown as
@@ -284,6 +497,18 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     on the left (cents, half semitones, semitones) with semitone labels, solid lines for the Scale /
     Harmonic grid (root and octaves stronger; `h1`, `h2`… labels on the right), and the axis labels
     `+ PITCH (+12 st (+1200 ct))` / `- PITCH (…)` in white pills. Lauki caches it in an image.
+  - **Numbered references always in view** (owner decision, Dec 2026; every app with a pitch axis). Whatever the
+    Pitch Range, **at least 3 numbered semitone references** are on the field, so the user can always tell the
+    pitch of a position: numbering only the octaves (-12, 0, +12) leaves a narrow range with none. Step: the widest
+    of 12, 6, 3, 1, 0.5 or 0.1 st that leaves 3 inside (`pitchLabelStepCents` in `PitchGrid.h`; its margin = the
+    ~16 px at the top and bottom where a label does not fit). ±12 shows -6, 0, +6; +1 to +8 every semitone; +4 to +5
+    every 10 cents (`+4.5 st`). In every grid mode: with Off / Cents on a line across the field, with Scale /
+    Harmonic (full lines = the grid's own notes) on a short tick at the left. First in SpinDrum
+    (`FieldComponent::paintGuides`). Exception (owner, Dec 2026): GrainBox with the grid Off draws nothing (its Red
+    box has a fixed rate axis, -36 to +12 st, with no Pitch Range); its Cents and Scale grids follow the rule
+    (GrainBox decision 27). `pitchLabelStepCents` assumes a linear axis: **if the app's pitch axis is not linear**,
+    count the numbers that fit in pixels through the app's own semitone -> y mapping, with the same steps, margin and
+    minimum (Slicer: two halves around 0 st, each with its own scale; `slicer::pitchLabelStepCents`).
   - A toast when the grid or the scale changes ("Every pad plays in the scale (root = each sample's
     own pitch).", "Scale: Minor pentatonic.", …). Sessions store grid and scale by id (`"scale"`,
     `"minpenta"`).
@@ -292,11 +517,11 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - Example of an adaptation (Circles prototype): the circles travel by themselves and are never dropped
     on the pitch axis, so the grid acts on the pitch of the grains instead of on positions, and Cents
     rounds the sounding pitch to the ruler's tick.
-- **SETTINGS & SESSIONS card** (the last card of the side panel, title `SETTINGS & SESSIONS` in every app).
+- **SESSIONS and SETTINGS cards** (the last two of the side panel; both fold, see "Cards that fold" above).
   Same order and layout in every app, separated by thin lines (`#eef0f3`):
-  1. The two **Session** rows (§5), always first (StockSynth moves them up).
+  1. SESSIONS: the two **Session** rows (§5), alone in their card. The rest is SETTINGS:
   2. **Pitch Range** (if the app has a pitch axis; the label is "Pitch Range" in every app, owner Dec 2026):
-     label on the left, value on the right in mono (**`-12 to +12 st`**, default ±12); one slider with **two thumbs** (min, max; -36…+36, at least 1 st apart; tooltip
+     label on the left, value on the right in mono (**`-12 to +12 st`**, default ±12); one slider with **two thumbs** (round, the same as in every other slider: 13 px, `fg`, white 1 px border, `slate700` on hover; `IxiLookAndFeel` draws them; owner, 25 Dec 2026) (min, max; -36…+36, at least 1 st apart; tooltip
      "Bottom = minimum, Top = maximum. Double-click: reset to +/-12 st"); under it a mono scale
      `-36` · `0 st` · `+36`. Then the **Grid** row: label, grid menu (92 px), scale menu (rest).
      Pitch Range and Grid live **here in every app**, not in a card of their own (owner, Dec 2026). Exceptions
@@ -310,7 +535,38 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
      (`backgroundColor` in Lauki, `bgColor` in Slicer: **new apps use `backgroundColor`**) and reset by
      `reset to default`. *Guides* button: "Hide Guides (G)" / "Show Guides (G)", `active` style while
      the guides are hidden, a toast or status line when it changes; same as the `G` key.
-  4. Then the app's own switches (Lauki: Loop crossfade, Pad animation), as two-segment toggles.
+  4. **Background image** (owner, Dec 2026; **every app with a field**; first in Circles). The user puts a picture of theirs behind the field: a
+     score, a graphic score, a map, a photo, a drawing to play over. It is only seen: it never controls the sound.
+     - *Row Image*, under Background: label + a button, `Load Image` (with an image: its file name, cut with "…"; a click chooses another) + `×` (danger,
+       22 px) that removes it. With an image, two more rows: **Amount** (0 to 100 %, starts at 35 %, double-click = 35 %) mixes it with the background
+       colour, so that items and guides read well; **Fit**: `Stretch` (default) | `Crop`. Without an image these rows and the `×` are hidden.
+     - *Stretch* by default because positions are relative to the field: each item stays on the same point of the image when the window
+       changes size. *Crop* fills the field and keeps the proportions, but the items move over the image when the shape of the window changes.
+     - PNG and JPG (JUCE reads no WebP; a web page also takes it). An image **dropped on the window** is the background too, also over an item;
+       audio and `.json` files as before. A file that cannot be read: a toast, and the image there was stays.
+     - Under everything: colour, image, guides, items. `G` hides the guides, not the image. Seen in full screen too.
+     - Draw it **once** into a cached layer (key: field size, display scale, colour, image, Amount, Fit), never scaled on every frame.
+     - *Sessions* **link** it, like the samples (owner, 24 Dec 2026; before, they carried a copy): `image: { path, name, amount, fit }`, next to the
+       background colour (`settings.image`, or wherever the app keeps the colour), in the file and in the plugin state. No image data in either.
+       Found like a sample (§5; `SessionStore::resolveFile`). Not found: the plain colour, a toast with its name, and the link stays in the
+       session, so that saving again does not lose it; the row shows the name and `×`. Load and scale it off the message and audio threads;
+       in memory, no larger than the screen needs.
+     - Sessions already saved with the copy inside (`data`, no `path`) still open and show it, and keep it when saved again. No new ones are made.
+     - **Circles is the exception** (owner): a web page cannot see paths, so its sessions keep a reduced copy, `image: { name, id, amount, fit, data }`:
+       a data URL of up to 1600 px and about 600 000 characters, each image once in the state. Pictures that *are* the sound (SonicPen's drawings
+       and photos) are not a background: they stay inside the session.
+     - `reset to default` and `new session` remove it, like the background colour.
+     - **Help**: say it in SETTINGS, with what it is for: "a score, a graphic score, a map or a photo to play over".
+     - *Phones' photos*: JUCE ignores the orientation in the EXIF data, and they would lie on their side: turn them (`BackImage` does).
+       Read the size in the header first and refuse the huge ones, before they take the memory.
+     - *Thin lines* (the staves of a score) must weigh the same all over: reduce the image by averaging all that each pixel covers
+       (`BackImage::resample`, from Slicer). JUCE's high quality filter looks only at the nearest pixels: some lines nearly vanish, others come out black.
+     - *Folders* dropped on the window: ignore the pictures inside (sample folders often bring a cover).
+     - *Ink*: guides and texts go white or black by the colour and the image together, not only by the colour.
+     Code: Circles `web/index.html` (`backLayer`, `loadImage`, `setImage`, `keepImages`). JUCE: `templates/look/BackImage.h` (`load` a file, `unpack` the
+     copy of an older session, `draw`); SpinDrum `Model.cpp` (`loadFieldImage`, `imageFromJson`).
+  5. Then the app's own switches (Lauki: Loop crossfade, Pad animation), as two-segment toggles.
+  6. `reset to default` at the end, on the right: it resets the settings, not the sessions.
   Code: Slicer `InspectorPanel.cpp` (`ColourSwatch`, `BackgroundPicker` in `PluginEditor.cpp`), Lauki
   `ui/InspectorComponent.cpp`.
 - **The field is the whole window.** When porting an app whose original had a fixed, smaller stage
@@ -336,12 +592,14 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   maximised; the maximise button's `onClick` toggles itself — the second click calls
   `setFullScreen (false)` and restores the bounds. On Linux with the non-native title bar the
   second click did not restore (the peer re-reads `_NET_WM_STATE`).
+  The click leaves the keyboard focus on the title bar and the shortcuts stop working: give it back to the editor
+  (`grabKeyboardFocus` in the same `onClick`).
 - Opens at a size where the whole side panel fits without scrolling (Lauki 1280×950, Slicer
   1280×780), clamped to the screen's user area; never at the minimum (Lauki 760×480, Slicer
   960×600).
 - The app reopens with the state it was closed with (the standalone saves the plugin state in its
   settings file: `~/.config/<App>.settings`, `~/Library/Application Support/<App>.settings`,
-  `%APPDATA%\<App>.settings`). Nothing (samples, sessions) is embedded in the binary.
+  `%APPDATA%\<App>.settings`). No samples are embedded in the binary; the only sessions in it are the four presets (§5).
 - **JACK on Linux** (every app, from Lauki v0.3.0): `JUCE_JACK=1` on Linux only
   (`if(UNIX AND NOT APPLE) target_compile_definitions(<App> PUBLIC JUCE_JACK=1)`). JUCE loads libjack at
   run time, so there is no new run-time dependency; the headers come from `libjack-jackd2-dev` (CI apt list).
@@ -378,12 +636,12 @@ The whole state of the app can be saved as a session and switched live.
   reloaded (switching stays instant).
 - The **session list and the selected session are part of the plugin state** (saved with the DAW
   project and with the standalone), so they survive closing the app.
-- **Panel layout** (card "SETTINGS"):
+- **Panel layout** (card "SESSIONS"):
   - Row 1, height 22: label `Session` · 6 px · combo (rest of the width) · 6 · `×` (danger,
     width 22) · 6 · `Save` (dark, 40) · 6 · `Import` (normal, 50).
   - 4 px gap.
-  - Row 2, height 20: `new session` (ConfirmButton, normal, 84) on the left; `reset to default`
-    (ConfirmButton, danger, 104) on the right.
+  - Row 2, height 20: `new session` (ConfirmButton, normal, 84) on the left. `reset to default`
+    (ConfirmButton, danger, 104) is the last row of the SETTINGS card (owner, 24 Dec 2026).
   - Combo texts: "No sessions" (empty list), "None selected".
 - **Behaviour**:
   - Picking a session applies it; **picking the selected one again reloads it** (a plain JUCE
@@ -405,6 +663,60 @@ The whole state of the app can be saved as a session and switched live.
   "Import <App> JSON session(s): select one or several files"; new session "Start from scratch:
   …"; reset "Back to the default settings (keeps the samples and the session list)".
 
+### One session code
+
+Every JUCE app uses `templates/session/SessionStore.h` and `SessionRow.h`, **copied without changes** (owner, 24 Dec 2026). Slicer and Lauki,
+which had their own, move to them **before** adding the presets, as a step of its own (its own commit, tests passing).
+
+- `SessionRow` has no `reset to default`: it is the last row of the SETTINGS card, drawn by the app. The local versions that
+  hid it (`setResetShown`, `showReset`) go away.
+- `setNewSessionTooltip`: each app says what its `new session` does with the samples and the items (Slicer removes the samples, Lauki keeps them).
+- **Nobody loses sessions**: states saved by earlier versions must still open, with the same list and the same one selected. Test it with a state
+  written by the last release.
+  - Slicer: its state has the same format (`sessions`, `selectedSession`): `fromState` reads it as it is.
+  - Lauki: its state has a `SESSIONS` child (`active` index; per `SESSION`: `name`, `file`, `json`). Lauki's own code turns it into the
+    properties `sessions` (a JSON array of `{key, file, data}`) and `selectedSession` (a key) and then calls `fromState`; the store does not
+    know about it. The key is the file name with `.json` (Lauki's `name` has no extension) and is unique: two sessions with the same name need different ones. Only when the state has no `sessions` property.
+    New states are written with `toState`. `SessionStore` sorts by name; Lauki's list was in the order of loading.
+- If an app needs something the store does not do, it is added to the template first.
+
+### Presets
+
+Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Session menu from the first start.
+
+- **The same four roles in the same order**, so that the apps feel like one family:
+  1. **Calm**: slow, few elements, room to listen.
+  2. **Rhythm**: clear pulses or loops.
+  3. **Melody**: pitches in a scale or the harmonic series (where there is no pitch axis: contrast between registers or timbres).
+  4. **Extreme**: the far end of what the app does, still at a safe level.
+- **Files**: `presets/1 Calm.json`, `2 Rhythm.json`, `3 Melody.json`, `4 Extreme.json` in the repo. The names are the same in
+  every app, are the text in the menu (the number keeps them first) and are the id in saved states: never rename them once
+  released. Improving what is inside is fine.
+- **Format**: a normal session of the app, saved by the app itself, with `"app"` and the schema version. Then take out
+  `samples`, `activeSample`, every sample index, name and path (also per item: SHELL's `buffer`) and the background image.
+  No paths or names from anybody's computer.
+- **The user's background image stays too**, with its Amount and Fit: a session without `samples` and without `image` does not touch it. A normal session
+  without an image removes it, as before. (First in Circles.)
+- **No samples: the user's sound stays.** A session without the `samples` key keeps the library, and each item keeps the sound it has;
+  an item without one takes the active sample. An app that makes its items again goes by number: the new item 1 takes the sound of the
+  item 1 there was. With nothing loaded, the items that need a sample are silent and the toast says so
+  ("Preset "1 Calm" loaded. Load a sample to hear it."). It must be true: the first sound loaded or recorded after that goes to **all** the
+  items of the preset without a sound, also where a sound loaded with none selected is only for the next items (SpinDrum). Items with a synthetic source (Circles, SonicPen...) sound at once.
+  **Check this in `applySessionJson`**: in GrainBox, StockSynth and SHELL a session without samples emptied the items. GrainBox,
+  StockSynth and SpinDrum always write `samples`, even when empty, so their own sessions behave as before; check it in the other apps. SHELL has no
+  `samples` key, only a `buffer` per shape: it is written even when empty, so there a shape without the `buffer` key keeps its sound.
+- **Behaviour**: they work like any session (pick, pick again to reload, ×), and do not start or stop playback. The app does not pick
+  one by itself: it opens as before, with "None selected" the first time. They also appear for people who already use the app.
+  × takes one off the list for good (kept in the plugin state); it comes back by importing its file from `presets/`.
+  Save after changing one writes a new file, as always: a preset is never overwritten.
+- **Code**: `SessionStore::addPreset`, in the constructor after `looksValid`, and
+  `juce_add_binary_data(<App>Assets SOURCES ... "presets/1 Calm.json" ...)` (the symbol is `BinaryData::_1_Calm_json`).
+  Slicer and Lauki move to the common session code first (see "One session code" above).
+  Web prototypes: the same four files, inside the page.
+- **Tests**: the four load; with nothing loaded, the first sound loaded afterwards is heard in every item of the preset; none has `samples` or a path; applying one keeps the loaded samples and the sound of the items, and does not touch Play;
+  a state saved before the presets shows them; a removed one stays removed after save / restore; the output of each stays under 0 dBFS.
+- **The user listens to the four** before the merge. The help mentions them in the sessions part.
+
 ---
 
 ## 6. Audio engine conventions
@@ -419,26 +731,50 @@ The whole state of the app can be saved as a session and switched live.
   + 5 ms fade in; Lauki: checks every 32-sample sub-block, 2 ms fade). Region edits relocate at
   once on mouse-up.
 - Stop with a short fade-out (30 ms), never a hard cut.
+- Master gain (smoothed, tau 15 ms): the per-sample loop only while the gain moves; once settled
+  (|target − current| < 1e-6, then current = target) one `FloatVectorOperations::multiply` per output
+  channel, and the meter peaks from `buffer.getMagnitude`. Take the channel pointers once per block, not
+  per sample. (Slicer code review, Dec 2026.)
 - Sample loading on a background thread pool; the audio thread swaps samples through a spin-lock
-  and keeps the old one alive (graveyard) until released.
-- Rec WAV: records the master output (24-bit stereo).
-- **SAMPLING card** (apps with a sample library; Lauki v0.3.0, Slicer next): records an input, the
+  and keeps the old one alive (graveyard) until released. A whole file decoded to float can take
+  gigabytes, and a damaged FLAC / Ogg header can claim hours (JUCE 9 does refuse a WAV whose data chunk
+  is longer than the file): refuse files over a length limit (Slicer: 30 minutes) and catch
+  `std::bad_alloc` around the allocation, since an exception on the loader thread terminates the app
+  (or the host). The job checks `ThreadPoolJob::getCurrentThreadPoolJob()->shouldExit()` between files
+  and between chunks of the read, so destroying the processor does not wait for a long load.
+- Rec WAV: records the master output (24-bit stereo; a mono output is written to both channels). The
+  audio thread only **try-locks** the writer (`SpinLock::ScopedTryLockType`; skip the block if it is
+  taken), never a `CriticalSection`; count the frames written, so stopping with none (engine suspended)
+  deletes the empty file and says "Nothing was recorded" (JUCE's WAV header is ~100 bytes, so a
+  "file larger than 44 bytes" check does not work).
+- **SAMPLING card** (apps with a sample library; Lauki v0.3.0, Slicer): records an input, the
   app's own output or both into a **new library sample**. Sources: Input 1, Input 2 (mono files),
   Input 1+2, `<App> output` (after the master), Input + `<App> output` (stereo); fixed while recording.
   Mini meter in the title row (−60…+6 dBFS, amber mark = Start at) and a badge READY / WAITING /
   ● REC m:ss.s. **Start at** threshold (all the way left = off, record at once; otherwise wait for the
-  level and keep ~10 ms of pre-roll). **Into selected** switch (off: armed for the next item clicked;
+  level and keep ~10 ms of pre-roll). **Gain** slider under Source: -24..+24 dB, step 0.1, double-click = default, **one value per
+  source**, applied before the meter and Start at (what they show is what is recorded). An item plays its sample below
+  its own level (item volume, headroom, pan law, master), so each time the app's output was sampled and played again it came back
+  quieter. So the default of the two sources with the app's output **is that loss, in dB** (measure it: one item at its
+  default volume, pan centre, default master; Circles 12.4), and 0 dB for the inputs. Check: sample
+  the output into the item that plays it four times in a row; the level must stay within 1 dB. **Into selected** switch (off: armed for the next item clicked;
   on: to the selected items, see §3). Button "Sample" / "■ Stop (R)", shortcut `R`. Every recording is
   written while it records (`ThreadedWriter`, **32-bit float WAV**, so output above 0 dBFS never clips)
   to `~/Music/<App>/recordings/rec-NNN.wav` (next free number) and then loaded like an imported file:
   no memory-only samples, sessions and the plugin state find it by path. **1-minute limit.** The card's
   settings are plugin state, not session data. Audio side: preallocated buffers only; `captureInput`
-  before the output is written into the buffer, `process` after the master. Code:
+  before the output is written into the buffer, `process` after the master; `process` returns at once if
+  `prepare()` has not run yet (its scratch buffers are still empty). Code:
   Lauki `plugin/Source/SampleRecorder.{h,cpp}` (no Lauki dependencies).
 - **Optional audio input** for sampling: a stereo input bus (mono accepted), enabled by default only
   in the Standalone; disabled by default in VST3/LV2 (the host may enable it; not every host feeds an
   instrument); an instrument AU (`aumu`) gets none. The input is **never sent to the output**, so the
   Standalone keeps it unmuted (§4). Input-only sources refuse to start without input channels (toast).
+  **Also when the host bypasses the plugin**: override `processBlockBypassed` to clear the buffer
+  (and the MIDI); JUCE's default leaves the input channels as they are, so a bypass passes the input
+  through. The buffer has max(in, out) channels: render and meter `getTotalNumOutputChannels()`
+  channels (a mono output with a stereo input gets two; the host hears the first, which must carry
+  the mono downmix). (Slicer code review, Dec 2026.)
 - **Threads in plugins**: assume any host call can come from another thread. The LV2 wrapper on
   Linux has its own message thread, so `get/setStateInformation` and the destructor arrive on the
   host's thread, while the plugin's message thread keeps running timers, UI and callbacks on the
@@ -505,7 +841,8 @@ The whole state of the app can be saved as a session and switched live.
     `zip -qry` on Linux (keeps symlinks and the executable bit).
 - **Release job** (on `v*` tags, `permissions: contents: write`): downloads the zips and, if the
   release already exists (created on the web), `gh release upload --clobber`; otherwise
-  `gh release create --title "<App> vX.Y.Z" --generate-notes`.
+  `gh release create --title "<App> vX.Y.Z" --generate-notes`. Then, while macOS is unsigned, it appends the
+  macOS opening notes to the Release (§8), so they are never pasted by hand.
 - macOS: universal binary checked with `lipo`; optional signing with repository secrets (ad-hoc
   signature if there are none — Lauki `packaging/macos-sign.sh`, `docs/macos-signing.md`).
 - macOS runners are sometimes cancelled for lack of capacity: "Re-run failed jobs".
@@ -533,8 +870,27 @@ The whole state of the app can be saved as a session and switched live.
   `main` → Publish) or `git fetch origin && git tag vX.Y.Z origin/main && git push origin vX.Y.Z`.
   CI builds the three platforms and attaches the zips.
 - Old test releases are marked **pre-release** (by the user, on the web).
-- macOS builds are **unsigned** (no certificate yet): first launch with right-click → Open, or
-  `xattr -dr com.apple.quarantine <App>.app`. Say so in the README.
+- macOS builds are **unsigned** (no certificate yet). Say so in the README **and in every Release's notes**.
+  Right-click → Open is no longer enough on macOS 15 (Sequoia) and later, and plugins need their own
+  command. **The release job adds this text by itself** (`templates/ci/build.yml`, step "macOS notes in the
+  Release"): after the notes written on the web or generated, once (it checks for "not signed or notarized"),
+  with the app's name, and not when the `MACOS_CERTIFICATE` secret exists. Nobody pastes it by hand (owner,
+  Dec 2026; StockSynth v0.2.0). Change the app name in that step's `sed` when copying the workflow. The text
+  (from Slicer v0.4.1; v0.4.0's notes, copied from GrainBox by hand, still said `GrainBox.app`):
+
+  ```
+  **macOS:** the packages are not signed or notarized yet, so macOS blocks them the first time:
+
+  - **App:** right-click `<App>.app` → Open → Open. On macOS 15 (Sequoia) and later, try to open it once,
+    then go to System Settings → Privacy & Security and click "Open Anyway".
+  - **Plugins (VST3 / AU):** after copying them, remove the quarantine flag in Terminal, or the DAW may not
+    load them:
+
+        xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/<App>.vst3
+        xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/<App>.component
+
+    The same command works for the app: `xattr -dr com.apple.quarantine /path/to/<App>.app`.
+  ```
 
 ---
 
@@ -597,10 +953,19 @@ python-xlib XTEST; crops with ImageMagick.
   (KDE trackpad, focus change) leaves the key "down" forever → ask the X server with
   `XQueryKeymap` (dlopen `libX11.so.6` with RTLD_NOLOAD) on key events and in a timer.
   Reproduce with xdotool: keydown, switch focus, keyup.
+- A drag cancelled from outside (Slicer: H opens Help in the middle of a node drag and resets the
+  drag) must still call `endChangeGesture` for every gesture the drag began, or the host keeps the
+  parameter "touched" and touch / latch automation goes on writing.
 - Drags stuck after a lost mouseUp: in `mouseDrag` check
   `ModifierKeys::getCurrentModifiersRealtime().isAnyMouseButtonDown()`; in `mouseDown` end any
   previous drag.
 - Partial repaint: when a component moves, also invalidate its old rectangle, or traces remain.
+- **Idle CPU from the editor's timers.** Editors refresh their widgets from timers several times a second,
+  so a setter that always repaints keeps the GUI busy while nothing changes (Slicer repainted ~35 buttons a
+  second while idle). Setters compare before repainting (`IxiUiKit.h`: `StyledButton::setStyle / setFontPx
+  / setRadius`); `setIcon` and similar setters that cannot compare are called only on a real change. Work
+  done every frame (Slicer's field "signatures" that decide whether to redraw) reuses member scratch
+  vectors (`clear()` keeps the capacity) instead of allocating new ones. (Slicer code review, Dec 2026.)
 - JUCE's LV2 host on Windows/macOS does not detect an instrument without the LV2 spec installed;
   in tests read the bundle's `dsp.ttl`.
 - `JucePlugin_VersionString` is missing in targets that compile the sources separately (tests):
@@ -619,6 +984,12 @@ python-xlib XTEST; crops with ImageMagick.
   `chooserPatterns ("png;jpg")` helper and tests it with a case-sensitive `matchesWildcard`). Mixed case
   (`Foto.Jpg`) stays hidden: `[jJ]`-style patterns would fix it on Linux but macOS's chooser does not
   understand them. `File::hasFileExtension` (drag & drop, checks) already ignores case.
+- **A click on an empty part of the side panel must not give the keyboard to a menu** (SpinDrum, Dec 2026). When the component
+  clicked does not want the focus, JUCE goes up through its parents and gives it to the first child that does: the panel's first
+  menu, which then takes the arrow keys. `setMouseClickGrabsKeyboardFocus (false)` on the panel, its `Viewport` and the
+  viewport's content stops it there; labels and buttons inside need nothing, and menus and number boxes still take the focus
+  when clicked. Test with real clicks: an empty part, a label, a button, then the arrows; and a click on the panel while a
+  number is being typed, because the box now keeps the focus.
 
 ---
 
@@ -639,7 +1010,7 @@ python-xlib XTEST; crops with ImageMagick.
 Go through it when an app (or a web prototype) starts, and again before its first release. "Applies"
 says when an item is expected: when it applies, **implement it without asking** (marked "by default"
 where the owner said so explicitly). An app may leave one out or adapt it only with a reason, written in
-its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
+its `docs/DECISIONS.md`. The guide session adds a row whenever something new becomes common.
 
 | Feature | Applies | Where |
 |---|---|---|
@@ -648,24 +1019,36 @@ its `docs/DECISIONS.md`. Add a row whenever something new becomes common.
 | One look: palette, fonts, buttons, cards, no bold in the panel (Lauki and SonicPen too) | always | §3, `templates/look/IxiUiKit.h` |
 | Top bar: name + version + ixi logo as the site link (no text link), Play / Stop with icons, master box (meters, Vol), Rec WAV, Help, Hide Panel with icon + text | always | §3, `templates/Resources/ixi_logo.png`, `IxiUiKit.h` (`LogoLink`, `playIcon`, `stopIcon`, `panelIcon`) |
 | Side panel in cards, scroll, Hide Panel | always | §3 |
+| Full screen (V, F11): only the field; Esc leaves without stopping the sound; in a plugin the field fills its window | apps with a field | §3, `templates/standalone/FullScreen.h` |
+| Sliders move pixel by pixel, except where the value has a natural step (semitones, counts) | always | §3 |
+| Side panel measures: 6 between cards, 8 / 10 card padding, 5 between widgets (1 between sliders in a row), buttons 24 (exception: Slicer 22) | always | §3 |
 | The field is the whole window, normalised positions, units of the field height | apps with a field | §3 |
-| Toasts for everything the user should know | always | §3, `templates/ui/Toast.h` |
-| ConfirmButton "Sure?" for destructive actions | always | §3, `IxiUiKit.h` |
+| Toasts for everything the user should know; errors in red, 5 s | always | §3, `templates/ui/Toast.h` |
+| ConfirmButton "Sure?" for destructive actions (`asks`: only when it would act on all) | always | §3, `IxiUiKit.h` |
 | Help overlay (sections, about, H / ? / Esc), updated with every change | always | §3 |
-| Keyboard: Space, G, Esc, R, Del, Shift+click, box selection, right-click | where the action exists | §3 |
+| Keyboard: Space, G, V, Esc, R, Del, Shift+click, box selection, right-click | where the action exists | §3 |
+| Item context menu (right-click at mouse up): header, the sound (mute, reverse sound, import sound…, sound ▸, copy sound to ▸), the app's own, clone, delete, the whole field | apps with items that have a sound (not Slicer: its layers share one sample) | §3 |
+| Copy a sound by dragging with the right button (copy cursor, dotted line, targets ringed, selection rule, toast) | apps with items tied to sounds (not Slicer: its layers share one sample) | §3 |
+| Audio files dropped on an item: that item (or its selection) gets the first one; targets ringed while dragging | **apps with items tied to sounds, by default** (not Slicer: its layers share one sample) | §3 |
 | Trigger feedback (flash + ring) | apps that trigger items | §3 |
 | Selection mark: blue 1 px frame 3 px out + white 1 px line inside, item border untouched | apps with selectable items | §3 |
 | Sample menu ("— Choose or import audio —" when empty), library row (Load / delete / delete all), chooser filters in both cases | apps that load samples | §3, §10 |
+| Item cards act on the selected items, or on all (badge ALL PADS in amber) when none is selected; relative volume; mixed switches unlit | apps with selectable items and a card for them | §3, `IxiUiKit.h` |
+| The item card shows the colour of the selected item (two or three: one square each; more: none) | apps whose items have their own colour | §3 |
 | Several selected items take a new sound | apps with selectable items that play samples | §3 |
 | Region (Start / End), as Lauki: Full, In / Dur / Out | **every app that works on a sample, by default** | §3, `templates/ui/RegionEditor.h` |
-| Pitch grid (Off / Cents / Scale / Harmonic) | apps with a pitch axis | §3, `templates/snippets/PitchGrid.h` |
-| SETTINGS & SESSIONS card: sessions first, Pitch Range + Grid (exceptions: GrainBox, SonicPen), Background (no hex), Hide Guides | always (parts as they apply) | §3, §5 |
+| Pitch grid (Off / Cents / Scale / Harmonic), numbered references always in view (at least 3 in any Pitch Range; exception: GrainBox with the grid Off) | apps with a pitch axis | §3, `templates/snippets/PitchGrid.h` |
+| SESSIONS card, and SETTINGS card: Pitch Range + Grid (exceptions: GrainBox, SonicPen), Background (no hex), Hide Guides | always (parts as they apply) | §3, §5 |
+| Background image (a score, a map, a photo...): Image, Amount, Fit in SETTINGS; dropped on the window; linked in the session, like the samples (Circles: a copy); in the help | **every app with a field** | §3, `templates/look/BackImage.h` |
 | Sessions: JSON, list in the state, Save / Import / × / new / reset | always | §5, `templates/session/` |
+| Four presets: 1 Calm, 2 Rhythm, 3 Melody, 4 Extreme; without samples, they keep the user's | always | §5 Presets, `templates/session/SessionStore.h` (`addPreset`) |
 | Standalone: Options menu, maximise / restore, start size, reopens with its state | always (JUCE) | §4, `templates/standalone/` |
 | JACK on Linux (one node, switch once) | always (JUCE) | §4 |
 | Motion on the audio thread, no allocations, fades, sample loading off the audio thread | apps with motion / samples | §6, `templates/source/AudioBridge.h` |
+| SAMPLING, SESSIONS and SETTINGS fold (title line, triangle, what they tell closed) | always (SHELL may keep SAMPLING open) | §3, `IxiUiKit.h` (`FoldHead`) |
 | SAMPLING card (R) and optional input bus | apps with a sample library | §6 |
 | Plugin state from host threads (TimedMessageLock) | always (JUCE) | §6, `templates/snippets/TimedMessageLock.h` |
+| Robustness (Slicer code review, Dec 2026): bypass = silence, render / meter the output bus's channels, long or damaged files refused, `bad_alloc` caught, loader stops on `shouldExit()`, Rec WAV try-lock + frame count ("Nothing was recorded"), gestures closed when a drag is cancelled, no idle repaints; tests for each, ASan + UBSan and TSan runs | always (JUCE; the sample / input / Rec WAV parts where they exist) | §6, §10, Slicer `Tests/OfflineRenderTest.cpp` ("Robustness"), `templates/scripts/asan-build.sh`, `tsan-build.sh` |
 | MIDI: note 36 = first item, CC 120 / 123 stop | instrument apps | §3 |
 | Tests: engine, plugin, host (VST3 + LV2), pluginval, example session | always (JUCE) | §2, `templates/tests/` |
 | Packaging, releases, README layout, screenshot | always (JUCE) | §7, §8, §9 |
@@ -685,7 +1068,7 @@ behaviour as the apps, so the port only translates code:
   and reads snapshots (~60 per second). Code shared by the engine and the UI (e.g. the pitch grid) goes
   in its own script block that the page also prepends to the worklet.
 - Load the worklet from a `data:` URL, not a `blob:` one: Chrome refuses a `blob:` worklet on `file://`.
-- Same UI as the apps (palette, top bar, cards, SETTINGS card, toasts, Sure?, Help, shortcuts, sessions
+- Same UI as the apps (palette, top bar, cards, the side panel's measures and drawn controls, SETTINGS card, toasts, Sure?, Help, shortcuts, sessions
   as JSON, meters, Rec WAV): go through the checklist (§12).
 - Browser limits are written down in `docs/DECISIONS.md` (e.g. sessions keep only sample names; loaded
   samples are not kept between visits).

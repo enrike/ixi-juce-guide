@@ -1,10 +1,15 @@
 #include <JuceHeader.h>
+#include <BinaryData.h>
 #include "look/IxiUiKit.h"
+#include "look/BackImage.h"
 #include "session/SessionStore.h"
 #include "session/SessionRow.h"
+#include "snippets/PitchGrid.h"
 #include "snippets/TimedMessageLock.h"
 #include "standalone/MaximiseButton.h"
+#include "standalone/FullScreen.h"
 #include "ui/RegionEditor.h"
+#include "ui/Toast.h"
 #include <iostream>
 static int fails = 0;
 static void check (bool ok, const char* what) { std::cout << (ok ? "  [ok]   " : "  [FAIL] ") << what << std::endl; if (! ok) ++fails; }
@@ -27,6 +32,100 @@ int main (int, char** argv)
     bool applied = false; back.apply = [&] (const juce::var&, const juce::File&) { applied = true; return true; };
     check (back.select (0).contains ("\"a\" loaded") && applied && back.selected == "a.json", "select applies and reports");
     check (back.remove (0).contains ("file is kept") && back.sessions.size() == 1 && back.selected.isEmpty(), "remove keeps the file, clears selection");
+    // its messages say whether they are errors (red toast), and files dropped on the window join the list
+    {
+        ixi::SessionStore m ("Slicer"); m.looksValid = store.looksValid; bool works = true;
+        m.apply = [&] (const juce::var&, const juce::File&) { return works; };
+        const auto good = out.getChildFile ("night.json"), other = out.getChildFile ("other.json");
+        good.replaceWithText (juce::JSON::toString (mk ("Slicer"))); other.replaceWithText (juce::JSON::toString (mk ("Lauki")));
+        int index = 5;
+        check (m.importFiles ({ good }, index) == "Imported 1 session." && index == 0 && ! m.messageIsError, "import: a normal message");
+        check (m.importFiles ({ other, good }, index).endsWith ("Not Slicer sessions: other.json.") && index == 0 && m.messageIsError, "import: another app's file is an error");
+        check (m.select (0).contains ("loaded") && ! m.messageIsError, "select: a normal message");
+        check (m.select (0, { "kick.wav" }).contains ("Missing: kick.wav") && m.messageIsError, "select: a missing sample is an error");
+        works = false; check (m.select (0).startsWith ("Could not") && m.messageIsError, "select: could not apply is an error");
+        check (m.remove (0).isNotEmpty() && ! m.messageIsError, "remove: a normal message");
+        good.deleteFile(); other.deleteFile();
+    }
+    // presets: in the list at once and in older states, not written to the state, removed ones stay removed
+    {
+        const auto isMine = store.looksValid;
+        auto addTwo = [&] (ixi::SessionStore& s)
+        {
+            s.looksValid = isMine;
+            const juce::String one (R"({"app":"Slicer","boxes":[],"v":1})"), two (R"({"app":"Slicer","boxes":[],"v":2})");
+            return s.addPreset ("1 Calm.json", one.toRawUTF8(), (int) one.getNumBytesAsUTF8())
+                && s.addPreset ("2 Rhythm.json", two.toRawUTF8(), (int) two.getNumBytesAsUTF8());
+        };
+        ixi::SessionStore p ("Slicer");
+        check (addTwo (p) && p.displayNames() == juce::StringArray ({ "1 Calm", "2 Rhythm" }) && p.selected.isEmpty(), "presets in the list, none selected");
+        p.fromState (st);
+        check (p.sessions.size() == 4 && p.selected == "b.json" && p.keyAt (0) == "1 Calm.json", "a state from before the presets gets them, first in the list");
+        int v = 0; juce::File from ("/x"); p.apply = [&] (const juce::var& d, const juce::File& f) { v = (int) d["v"]; from = f; return true; };
+        check (p.select (1).contains ("\"2 Rhythm\" loaded") && v == 2 && from == juce::File(), "a preset applies, without a file");
+        juce::ValueTree s1 ("State"); p.toState (s1);
+        check (! s1["sessions"].toString().contains ("Rhythm"), "presets are not written to the state");
+        ixi::SessionStore q ("Slicer"); addTwo (q); q.fromState (s1);
+        check (q.sessions.size() == 4 && q.selected == "2 Rhythm.json", "a selected preset is still selected after reopening");
+        check (! q.remove (q.selectedIndex()).contains ("file") && q.selected.isEmpty(), "a preset can be removed");
+        juce::ValueTree s2 ("State"); q.toState (s2);
+        ixi::SessionStore r ("Slicer"); addTwo (r); r.fromState (s2);
+        check (r.sessions.size() == 3 && r.sessions.count ("2 Rhythm.json") == 0, "a removed preset stays removed after reopening");
+        r.sessions["1 Calm.json"] = { out.getChildFile ("1 Calm.json"), mk ("Slicer") };
+        juce::ValueTree s3 ("State"); r.toState (s3);
+        ixi::SessionStore u ("Slicer"); addTwo (u); u.fromState (s3);
+        check (! u.sessions["1 Calm.json"].preset && u.sessions["1 Calm.json"].file.getFileName() == "1 Calm.json", "the user's file with a preset's name wins");
+       #if ! JUCE_DEBUG   // addPreset asserts on these
+        const juce::String other (R"({"app":"Lauki","boxes":[]})"), withSamples (R"({"app":"Slicer","boxes":[],"samples":[]})");
+        check (! r.addPreset ("x.json", other.toRawUTF8(), (int) other.getNumBytesAsUTF8())
+                   && ! r.addPreset ("y.json", withSamples.toRawUTF8(), (int) withSamples.getNumBytesAsUTF8()), "refused: another app's preset, a preset with samples");
+       #endif
+        const char* original = BinaryData::getNamedResourceOriginalFilename ("_1_Calm_json");
+        check (original != nullptr && juce::String (original) == "1 Calm.json" && BinaryData::_1_Calm_jsonSize > 0, "name of an embedded preset");
+    }
+    // scales: well formed, the first nine where they were (host parameter, sessions), snapping
+    {
+        bool wellFormed = true; juce::StringArray ids;
+        for (const auto& s : ixi::kScales)
+        {
+            wellFormed = wellFormed && s.count > 0 && s.count <= 12 && juce::approximatelyEqual (s.steps[0], 0.0) && s.steps[s.count - 1] < 12;
+            for (int k = 1; k < s.count; ++k) wellFormed = wellFormed && s.steps[k] > s.steps[k - 1];
+            ids.add (s.id);
+        }
+        const int all = ids.size(); ids.removeDuplicates (false);
+        check (wellFormed && all == 16 && ids.size() == all, "16 scales, ascending from the root, each with its id");
+        check (ids.indexOf ("chromatic") == 0 && ids.indexOf ("minpenta") == ixi::kDefaultScale && ids.indexOf ("whole") == 8, "the older scales keep their index");
+        // as before for the scales in whole semitones (reference: the former search, semitone by semitone)
+        auto former = [] (double semis, const ixi::ScaleDef& sc, int lo, int hi)
+        {
+            auto in = [&] (int n) { for (int k = 0; k < sc.count; ++k) if (juce::roundToInt (sc.steps[k]) == ((n % 12) + 12) % 12) return true; return false; };
+            const int r = std::clamp ((int) std::lround (semis), lo, hi);
+            for (int k = 0; k <= hi - lo; ++k)
+            {
+                int best = 0; bool found = false;
+                for (int c : { r + k, r - k })
+                    if (c >= lo && c <= hi && in (c) && (! found || std::abs (c - semis) < std::abs (best - semis))) { best = c; found = true; }
+                if (found) return (double) best;
+            }
+            return (double) r;
+        };
+        const int pelog = ids.indexOf ("pelog");
+        int compared = 0, different = 0;
+        for (int sc = 0; sc < ixi::kNumScales; ++sc)
+            for (auto range : { juce::Range<int> (-12, 12), { -36, 36 }, { 1, 8 }, { -5, 3 }, { 1, 2 } })
+                for (int i = -4007; sc != pelog && i <= 4007; i += 7)   // never on a tie
+                {
+                    const double semis = i / 100.0 + 0.001;
+                    ++compared;
+                    if (std::abs (former (semis, ixi::kScales[sc], range.getStart(), range.getEnd()) - ixi::snapToScale (semis, sc, range.getStart(), range.getEnd())) > 1e-9) ++different;
+                }
+        check (compared > 50000 && different == 0, "the scales in semitones snap as before");
+        juce::Array<double> notes; int roots = 0;
+        ixi::forEachScaleNote (pelog, -12, 12, [&] (double semis, bool root) { notes.add (semis); roots += root ? 1 : 0; });
+        check (notes.size() == 11 && roots == 3 && std::abs (notes[1] + 10.8) < 1e-9 && std::abs (notes[9] - 7.85) < 1e-9, "the notes of Pelog, two octaves");
+        check (std::abs (ixi::snapToScale (7.0, pelog, -12, 12) - 6.7) < 1e-9 && std::abs (ixi::snapToScale (-4.9, pelog, -12, 12) + 5.3) < 1e-9
+                   && ixi::snapToScale (12.9, pelog, -12, 12) <= 12.0, "Pelog snaps to its own cents");
+    }
     // samples: absolute path, by name next to the session, missing
     auto wav = out.getChildFile ("s1.wav"); wav.replaceWithText ("x");
     auto* sess = new juce::DynamicObject(); juce::Array<juce::var> smp;
@@ -35,12 +134,47 @@ int main (int, char** argv)
     sess->setProperty ("samples", smp); sess->setProperty ("activeSample", 0);
     juce::StringArray missing; int active = -1;
     auto files = ixi::SessionStore::resolveSamples (juce::var (sess), out.getChildFile ("a.json"), missing, active);
+    {
+        // the background image is linked in the same way
+        const auto picture = out.getChildFile ("back.png");
+        picture.replaceWithText ("x");
+        juce::String name;
+        const bool byPath = ixi::SessionStore::resolveFile (ixi::SessionStore::sampleEntry (picture), {}, name) == picture;
+        const auto elsewhere = juce::JSON::parse (R"({ "path": "C:\\Pictures\\back.png" })");
+        const bool bySide = ixi::SessionStore::resolveFile (elsewhere, out.getChildFile ("a.json"), name) == picture && name == "back.png";
+        picture.deleteFile();
+        const bool gone = ixi::SessionStore::resolveFile (elsewhere, out.getChildFile ("a.json"), name) == juce::File() && name == "back.png";
+        check (byPath && bySide && gone, "a linked file: by path, next to the session, missing (its name is kept)");
+    }
     check (files.size() == 1 && files[0] == wav && active == 0, "sample found by name next to the session");
     check (missing.size() == 1 && missing[0] == "gone.wav", "missing sample reported");
+    // messages: errors in red, longer, and not covered at once by the next message
+    {
+        double now = 1000; juce::Component field; field.setSize (460, 120);
+        ixi::Toast toast; field.addChildComponent (toast); toast.clock = [&now] { return now; };
+        toast.relayout = [&] { toast.placeIn (field.getLocalBounds()); };
+        auto colour = [&] { return toast.createComponentSnapshot (toast.getLocalBounds(), true, 1.0f).getPixelAt (6, toast.getHeight() / 2); };
+        toast.show ("Session saved."); check (! toast.isError() && colour() == ixi::ui::slate800, "Toast: a normal message");
+        now += 2600; toast.update(); check (! toast.isVisible(), "Toast: gone after 2.4 s");
+        toast.show ("Missing: kick.wav", true); check (toast.isError() && colour() == ixi::ui::rose, "Toast: an error is red");
+        toast.show ("Sample loaded."); now += 2300; toast.update(); check (toast.text.startsWith ("Missing"), "Toast: a normal message waits");
+        now += 200; toast.update(); check (toast.text == "Sample loaded." && ! toast.isError(), "Toast: and is shown after 2.4 s");
+        toast.show ("Missing: a.wav", true); now += 4900; toast.update(); check (toast.isVisible() && toast.isError(), "Toast: an error stays 5 s");
+        toast.show ("Could not read b.wav.", true); check (toast.text.startsWith ("Could"), "Toast: another error replaces it at once");
+        now += 5200; toast.update(); check (! toast.isVisible(), "Toast: the error goes too");
+        toast.show ("Session \"night\" loaded. Missing: kick.wav", true); field.setVisible (true);
+        const auto shot = field.createComponentSnapshot (field.getLocalBounds(), true, 2.0f);
+        const auto f = out.getChildFile ("toast_error.png"); f.deleteFile(); juce::FileOutputStream os (f); juce::PNGImageFormat().writeImageToStream (shot, os);
+    }
     // UI snapshot
     ixi::ui::IxiLookAndFeel lnf; juce::LookAndFeel::setDefaultLookAndFeel (&lnf);
     ixi::SessionRow row ("Slicer");
     row.setSessions ({ "slicer-drums-2026", "b" }, 0);
+    check (row.getNumChildComponents() == 6, "no reset to default in the Session rows");
+    row.setNewSessionTooltip ("Start from scratch: removes the samples");
+    bool tipFound = false;
+    for (auto* c : row.getChildren()) if (auto* t = dynamic_cast<juce::TooltipClient*> (c)) tipFound = tipFound || t->getTooltip() == "Start from scratch: removes the samples";
+    check (tipFound, "the app's own tooltip for new session");
     juce::Component card; card.setSize (290, ixi::SessionRow::idealHeight + 40);
     struct Card : juce::Component { void paint (juce::Graphics& g) override { g.fillAll (ixi::ui::panel); ixi::ui::paintCard (g, getLocalBounds().reduced (4)); } } bg;
     bg.setBounds (card.getLocalBounds()); card.addAndMakeVisible (bg);
@@ -57,6 +191,15 @@ int main (int, char** argv)
     t.join();   // the message thread is busy here (joining), so the lock cannot be had
     check (gaveUp, "TimedMessageLock gives up when the message thread is blocked");
     ixi::MaximiseButton mb; juce::ignoreUnused (mb);
+    // full screen: the window fills the display and gets its bounds back
+    {
+        juce::DocumentWindow w ("Full", juce::Colours::black, juce::DocumentWindow::allButtons);
+        w.setBounds (100, 80, 500, 400); w.setVisible (true);
+        const auto normal = w.getBounds(), display = juce::Desktop::getInstance().getDisplays().getPrimaryDisplay()->logicalBounds.getSmallestIntegerContainer();
+        ixi::setWindowFullScreen (w, true);  check (w.isKioskMode() && w.getBounds() == display, "full screen fills the display");
+        ixi::setWindowFullScreen (w, false); check (! w.isKioskMode() && w.getBounds() == normal, "leaving it restores the bounds");
+        ixi::setWindowFullScreen (w, true); ixi::leaveFullScreen (w); check (w.getBounds() == normal, "closing in full screen restores them too");
+    }
     // Region (Start / End) as Lauki: values, Full / double-click with gestures, labels
     {
         ixi::ui::RegionSection rs; rs.setBounds (0, 0, 262, ixi::ui::RegionSection::kHeight);
@@ -74,6 +217,119 @@ int main (int, char** argv)
         juce::ignoreUnused (rs.createComponentSnapshot (rs.getLocalBounds()));
         ixi::ui::LogoLink logo (juce::Image (juce::Image::ARGB, 44, 28, true));
         check (logo.idealWidth() == 31, "LogoLink keeps the logo's proportions at 20 px");
+    }
+    // item cards (guide §3): the switch with mixed values, the delete button that only asks for all, the ALL badge
+    {
+        ixi::ui::SegmentedToggle seg ("OFF", "ON", ixi::ui::amber);
+        seg.setState (true); seg.setMixed(); check (seg.isMixed(), "SegmentedToggle: mixed");
+        seg.setState (true); check (! seg.isMixed() && seg.getState(), "SegmentedToggle: the same state again ends mixed");
+        ixi::ui::Badge badge; badge.set ("ALL PADS", ixi::ui::Badge::Tone::neutral); const int small = badge.getIdealWidth();
+        badge.set ("ALL PADS", ixi::ui::Badge::Tone::all); check (badge.getIdealWidth() > small, "Badge: ALL is a little bigger");
+        ixi::ui::ConfirmButton plain ("delete all", ixi::ui::StyledButton::danger(), 10.0f), del ("Delete", ixi::ui::StyledButton::danger(), 11.0f);
+        int plainRuns = 0, runs = 0; bool all = false;
+        plain.onConfirm = [&] { ++plainRuns; }; del.onConfirm = [&] { ++runs; };
+        plain.onClick(); check (plain.isArmed() && plainRuns == 0, "ConfirmButton: asks");
+        plain.onClick(); check (! plain.isArmed() && plainRuns == 1, "ConfirmButton: the second click confirms");
+        del.asks = [&] { return all; }; del.minGapMs = 600;
+        del.onClick(); check (runs == 1 && ! del.isArmed(), "asks false: at once");
+        all = true;
+        del.onClick(); check (runs == 1 && ! del.isArmed(), "asks true, too soon: nothing");
+        juce::Thread::sleep (650); del.onClick(); check (runs == 1 && del.isArmed(), "asks true: Sure?");
+        del.onClick(); check (runs == 1, "a double click does not confirm");
+        juce::Thread::sleep (650); del.onClick(); check (runs == 2 && ! del.isArmed(), "a slower second click confirms");
+    }
+    // Pitch Range: two round thumbs, like the one of every other slider
+    {
+        ixi::ui::IxiLookAndFeel lf; juce::Slider range (juce::Slider::TwoValueHorizontal, juce::Slider::NoTextBox);
+        range.setLookAndFeel (&lf); range.setRange (-36, 36, 1); range.setMinAndMaxValues (-12, 12); range.setSize (200, 20);
+        const auto shot = range.createComponentSnapshot (range.getLocalBounds(), true, 1.0f);
+        const auto f = out.getChildFile ("pitch_range.png"); f.deleteFile();
+        { juce::FileOutputStream os (f); juce::PNGImageFormat().writeImageToStream (range.createComponentSnapshot (range.getLocalBounds(), true, 3.0f), os); }
+        auto dark = [&] (int x, int y) { const auto c = shot.getPixelAt (x, y); return c.getAlpha() > 200 && c.getBrightness() < 0.35f; };
+        const int lo = juce::roundToInt (range.getPositionOfValue (-12)), hi = juce::roundToInt (range.getPositionOfValue (12));
+        bool ok = true;
+        for (int x : { lo, hi }) ok = ok && dark (x, 6) && dark (x, 14) && ! dark (x - 5, 5) && ! dark (x + 5, 15);
+        check (ok && dark ((lo + hi) / 2, 10) && ! dark (lo - 12, 10), "two thumbs: round, with the track dark between them");
+        range.setLookAndFeel (nullptr);
+    }
+    // cards that fold (guide §3)
+    {
+        ixi::ui::FoldHead head ("Sampling"); int toggles = 0; head.onToggle = [&] { ++toggles; };
+        head.setOpen (false); check (! head.isOpen() && head.getTextEnd() > ixi::ui::FoldHead::kText, "FoldHead: closed");
+        juce::Component meter; head.alsoOn (meter);
+        check (! head.getMouseClickGrabsKeyboardFocus() && ! meter.getMouseClickGrabsKeyboardFocus(), "FoldHead: the clicks leave the keyboard focus alone");
+        juce::ignoreUnused (toggles);
+    }
+    // the user's image behind the field (guide §3)
+    {
+        auto isRed = [] (juce::Colour c) { return c.getRed() > 200 && c.getBlue() < 80; };
+        juce::Image im (juce::Image::RGB, 160, 80, true, juce::SoftwareImageType());
+        { juce::Graphics g (im); g.fillAll (juce::Colours::blue); g.setColour (juce::Colours::red); g.fillRect (0, 0, 80, 80); }
+        juce::MemoryOutputStream jpg; juce::JPEGImageFormat().writeImageToStream (im, jpg);
+        const juce::uint8 app1[] = { 0xff, 0xe1, 0, 34, 'E', 'x', 'i', 'f', 0, 0, 'M', 'M', 0, 42, 0, 0, 0, 8, 0, 1, 1, 0x12, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0, 0, 0, 0 };
+        juce::MemoryBlock photo (jpg.getData(), 2); photo.append (app1, sizeof (app1));
+        photo.append (juce::addBytesToPointer (jpg.getData(), 2), jpg.getDataSize() - 2);
+        const auto f = out.getChildFile ("phone.jpg"); f.replaceWithData (photo.getData(), photo.getSize());
+        const auto p = ixi::BackImage::load (f);
+        check (p.ok() && p.image.getWidth() == 80 && p.image.getHeight() == 160 && isRed (p.image.getPixelAt (40, 20)), "BackImage: a phone's photo stands upright");
+        const auto q = ixi::BackImage::unpack ("data:image/jpeg;base64," + juce::Base64::toBase64 (photo.getData(), photo.getSize()));
+        check (q.ok() && q.image.getHeight() == 160, "BackImage: the copy inside an older session still opens");
+        juce::Image wide (juce::Image::RGB, 6000, 300, true, juce::SoftwareImageType());
+        const auto big = out.getChildFile ("wide.png"); big.deleteFile();
+        { juce::FileOutputStream os (big); juce::PNGImageFormat().writeImageToStream (wide, os); }
+        const auto w = ixi::BackImage::load (big);
+        check (w.ok() && w.image.getWidth() == 3840 && w.image.getHeight() == 192 && w.brightness < 0.01f && w.cover > 0.99f, "BackImage: no larger than a screen needs");
+        const auto bad = out.getChildFile ("bad.png"); bad.replaceWithText ("not a picture");
+        // a score: thin lines weigh the same wherever they fall
+        {
+            juce::Image score (juce::Image::RGB, 3300, 2550, false, juce::SoftwareImageType());
+            { juce::Graphics g (score); g.fillAll (juce::Colours::white); g.setColour (juce::Colours::black); for (int y = 20; y + 25 < 2550; y += 25) g.fillRect (0, y, 3300, 2); }
+            const auto sf = out.getChildFile ("score.png"); sf.deleteFile();
+            { juce::FileOutputStream os (sf); juce::PNGImageFormat().writeImageToStream (score, os); }
+            auto t0 = juce::Time::getMillisecondCounterHiRes();
+            const auto pic = ixi::BackImage::load (sf);
+            std::cout << "  score: load " << juce::Time::getMillisecondCounterHiRes() - t0 << " ms" << std::endl;
+            for (bool crop : { false, true })
+                for (int fh : { 740, 1400 })
+                {
+                    juce::Image field (juce::Image::RGB, fh * 3300 / 2550, fh, false, juce::SoftwareImageType());
+                    ixi::BackImage::Scaled kept;
+                    t0 = juce::Time::getMillisecondCounterHiRes();
+                    { juce::Graphics g (field); g.fillAll (juce::Colours::white); ixi::BackImage::draw (g, field.getBounds().toFloat(), pic.image, 1.0f, crop, kept); }
+                    const auto ms = juce::Time::getMillisecondCounterHiRes() - t0;
+                    const auto first = kept.fitted;
+                    t0 = juce::Time::getMillisecondCounterHiRes();
+                    { juce::Graphics g (field); g.fillAll (juce::Colours::white); ixi::BackImage::draw (g, field.getBounds().toFloat(), pic.image, 1.0f, crop, kept); }
+                    const auto again = juce::Time::getMillisecondCounterHiRes() - t0;
+                    check (first.isValid() && kept.fitted == first, "BackImage: drawn again without scaling it again");
+                    double lo = 1e9, hi = 0;
+                    for (int y = 20; y + 25 < 2550; y += 25)
+                    {
+                        const double k = fh / 2550.0; double ink = 0;
+                        for (int r = juce::roundToInt ((y - 11.5) * k); r < juce::roundToInt ((y + 13.5) * k); ++r) ink += 1.0 - field.getPixelAt (field.getWidth() / 2, r).getBrightness();
+                        lo = juce::jmin (lo, ink); hi = juce::jmax (hi, ink);
+                    }
+                    std::cout << "  score at " << fh << (crop ? " crop" : "") << ": ink " << lo << " to " << hi << ", " << ms << " ms, again " << again << " ms" << std::endl;
+                    check (lo > 0 && hi / lo < 1.15, "BackImage: the lines of a score weigh the same");
+                }
+            sf.deleteFile();
+        }
+        // crop keeps the middle, stretch keeps the corners; on a 2x screen too; transparent parts let the background through
+        {
+            juce::Image strip (juce::Image::ARGB, 300, 100, true, juce::SoftwareImageType());
+            { juce::Graphics g (strip); g.setColour (juce::Colours::red); g.fillRect (0, 0, 100, 100); g.setColour (juce::Colours::blue); g.fillRect (100, 0, 100, 100); }
+            for (float k : { 1.0f, 2.0f })
+            {
+                ixi::BackImage::Scaled kept;   // the same one for both: it must notice the change of fit
+                juce::Image a (juce::Image::RGB, (int) (60 * k), (int) (60 * k), false, juce::SoftwareImageType()), b = a.createCopy();
+                { juce::Graphics g (a); g.fillAll (juce::Colours::white); g.addTransform (juce::AffineTransform::scale (k)); ixi::BackImage::draw (g, { 0, 0, 60, 60 }, strip, 1.0f, true, kept); }
+                { juce::Graphics g (b); g.fillAll (juce::Colours::white); g.addTransform (juce::AffineTransform::scale (k)); ixi::BackImage::draw (g, { 0, 0, 60, 60 }, strip, 1.0f, false, kept); }
+                auto at = [k] (const juce::Image& shown, int x) { return shown.getPixelAt ((int) ((float) x * k), (int) (30 * k)); };
+                check (at (a, 4) == juce::Colours::blue && at (a, 55) == juce::Colours::blue, "BackImage: crop shows the middle");
+                check (at (b, 4) == juce::Colours::red && at (b, 30) == juce::Colours::blue && at (b, 55) == juce::Colours::white, "BackImage: stretch shows it all");
+            }
+        }
+        check (! ixi::BackImage::load (bad).ok() && ! ixi::BackImage::unpack ("x").ok(), "BackImage: damaged files are refused");
     }
     juce::LookAndFeel::setDefaultLookAndFeel (nullptr);
     std::cout << (fails == 0 ? "ALL TEMPLATE CHECKS PASSED" : "FAILED") << std::endl;
