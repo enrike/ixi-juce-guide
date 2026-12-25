@@ -23,5 +23,5 @@ else
     new="$(git -C "$guide" log --no-merges --format='  %h %ad %s' --date=short "$commit..HEAD")"
     if [ -n "$new" ]; then echo "new in the guide since $commit:"; echo "$new"; behind=1; fi
 fi
-[ "$behind" = 0 ] && echo "In line with the guide."
+[ "$behind" = 0 ] && echo "Common files and guide commit in line. The rest this script cannot see: go through the app's column in SYNC.md, against the code."
 exit "$behind"
