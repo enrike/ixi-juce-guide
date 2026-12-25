@@ -52,6 +52,11 @@ Noted by the owner, **not decided**: no app builds any of this yet.
 - **Solo** (25 Dec, proposed by the Circles session): a switch in the item's card, under Mute | Lock: only the selected items sound, and it follows the
   selection; with none selected, all sound. Mute wins over it, and it is not saved. The owner, on the other apps: SHELL maybe; Lauki, it does not make
   much sense there; the rest, doubtful. So for now it is Circles' own, not a common feature. Its code was not on GitHub yet when this was written.
+- **A ring when the note changes** (25 Dec, proposed by the Circles session; it says the owner approved it in Circles): for items that travel along the
+  pitch axis, with Grid on Scale or Harmonic. Two things that go together: the note changes when the item touches the line of another note, and holds until
+  the next one (not the nearest note, which changes half way between two lines); and there a ring opens in the item's colour, 420 ms, clearer the louder it
+  sounds. It could fit SHELL (recorded movements), but may change how its saved sessions sound; not Lauki, its pads do not travel; SpinDrum and GrainBox: to
+  be looked at (the guide session's thoughts, not the owner's). Its code was not on GitHub yet when this was written.
 
 ## Notes for an app's turn
 
