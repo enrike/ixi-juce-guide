@@ -130,7 +130,8 @@ The working rules for this are in §1, "Stay in sync".
 - Porting a **Pure Data** engine (Shell, 2003: a Director interface sending messages to a Pd patch): a `.pd` file
   is text (`#X obj x y …;`, `#X connect a o b i;`), but follow the graph with a small script that numbers the
   objects per canvas (sub-patches `#N canvas … #X restore` have their own numbering) and prints every connection
-  with both objects' text. **Inlets and outlets of an abstraction or sub-patch are numbered by their x position on
+  with both objects' text. Comments (`#X text`) count in the numbering too: skip them and the connections come out wrong.
+  **Inlets and outlets of an abstraction or sub-patch are numbered by their x position on
   the canvas, not by the order they were created**: sort them by x before mapping a connection. Check each
   abstraction's creation arguments (`[trans 500]` was a curve, `x / (500 − x)`), Pd's dB scale in `dbtorms` (100 =
   unity), outlets that are not connected (dead effects) and GUI objects' init flags (a toggle's or radio's saved
