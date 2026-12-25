@@ -546,6 +546,8 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
      - **Help**: say it in SETTINGS, with what it is for: "a score, a graphic score, a map or a photo to play over".
      - *Phones' photos*: JUCE ignores the orientation in the EXIF data, and they would lie on their side: turn them (`BackImage` does).
        Read the size in the header first and refuse the huge ones, before they take the memory.
+     - *Thin lines* (the staves of a score) must weigh the same all over: reduce the image by averaging all that each pixel covers
+       (`BackImage::resample`, from Slicer). JUCE's high quality filter looks only at the nearest pixels: some lines nearly vanish, others come out black.
      - *Folders* dropped on the window: ignore the pictures inside (sample folders often bring a cover).
      - *Ink*: guides and texts go white or black by the colour and the image together, not only by the colour.
      Code: Circles `web/index.html` (`backLayer`, `loadImage`, `setImage`, `keepImages`). JUCE: `templates/look/BackImage.h` (`load` a file, `unpack` the
