@@ -49,6 +49,9 @@ Noted by the owner, **not decided**: no app builds any of this yet.
 - **The sound sources of Circles in other apps** (25 Dec, through the SpinDrum session): Sample, Lines, Spectral, Breath, Pluck, Klang. In
   SpinDrum, and in which others do they make sense? SpinDrum's first thoughts, not the owner's: Pluck and Klang fit it (one blow per hit);
   Lauki and StockSynth next; Slicer, SHELL and GrainBox less, they work on a recorded sound. If several get them: one DSP file in `templates/`.
+- **Solo** (25 Dec, proposed by the Circles session): a switch in the item's card, under Mute | Lock: only the selected items sound, and it follows the
+  selection; with none selected, all sound. Mute wins over it, and it is not saved. The owner, on the other apps: SHELL maybe; Lauki, it does not make
+  much sense there; the rest, doubtful. So for now it is Circles' own, not a common feature. Its code was not on GitHub yet when this was written.
 
 ## Notes for an app's turn
 
