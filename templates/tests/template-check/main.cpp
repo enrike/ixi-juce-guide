@@ -1,6 +1,7 @@
 #include <JuceHeader.h>
 #include <BinaryData.h>
 #include "look/IxiUiKit.h"
+#include "look/BackImage.h"
 #include "session/SessionStore.h"
 #include "session/SessionRow.h"
 #include "snippets/PitchGrid.h"
@@ -216,6 +217,70 @@ int main (int, char** argv)
         juce::ignoreUnused (rs.createComponentSnapshot (rs.getLocalBounds()));
         ixi::ui::LogoLink logo (juce::Image (juce::Image::ARGB, 44, 28, true));
         check (logo.idealWidth() == 31, "LogoLink keeps the logo's proportions at 20 px");
+    }
+    // item cards (guide §3): the switch with mixed values, the delete button that only asks for all, the ALL badge
+    {
+        ixi::ui::SegmentedToggle seg ("OFF", "ON", ixi::ui::amber);
+        seg.setState (true); seg.setMixed(); check (seg.isMixed(), "SegmentedToggle: mixed");
+        seg.setState (true); check (! seg.isMixed() && seg.getState(), "SegmentedToggle: the same state again ends mixed");
+        ixi::ui::Badge badge; badge.set ("ALL PADS", ixi::ui::Badge::Tone::neutral); const int small = badge.getIdealWidth();
+        badge.set ("ALL PADS", ixi::ui::Badge::Tone::all); check (badge.getIdealWidth() > small, "Badge: ALL is a little bigger");
+        ixi::ui::ConfirmButton plain ("delete all", ixi::ui::StyledButton::danger(), 10.0f), del ("Delete", ixi::ui::StyledButton::danger(), 11.0f);
+        int plainRuns = 0, runs = 0; bool all = false;
+        plain.onConfirm = [&] { ++plainRuns; }; del.onConfirm = [&] { ++runs; };
+        plain.onClick(); check (plain.isArmed() && plainRuns == 0, "ConfirmButton: asks");
+        plain.onClick(); check (! plain.isArmed() && plainRuns == 1, "ConfirmButton: the second click confirms");
+        del.asks = [&] { return all; }; del.minGapMs = 600;
+        del.onClick(); check (runs == 1 && ! del.isArmed(), "asks false: at once");
+        all = true;
+        del.onClick(); check (runs == 1 && ! del.isArmed(), "asks true, too soon: nothing");
+        juce::Thread::sleep (650); del.onClick(); check (runs == 1 && del.isArmed(), "asks true: Sure?");
+        del.onClick(); check (runs == 1, "a double click does not confirm");
+        juce::Thread::sleep (650); del.onClick(); check (runs == 2 && ! del.isArmed(), "a slower second click confirms");
+    }
+    // Pitch Range: two round thumbs, like the one of every other slider
+    {
+        ixi::ui::IxiLookAndFeel lf; juce::Slider range (juce::Slider::TwoValueHorizontal, juce::Slider::NoTextBox);
+        range.setLookAndFeel (&lf); range.setRange (-36, 36, 1); range.setMinAndMaxValues (-12, 12); range.setSize (200, 20);
+        const auto shot = range.createComponentSnapshot (range.getLocalBounds(), true, 1.0f);
+        const auto f = out.getChildFile ("pitch_range.png"); f.deleteFile();
+        { juce::FileOutputStream os (f); juce::PNGImageFormat().writeImageToStream (range.createComponentSnapshot (range.getLocalBounds(), true, 3.0f), os); }
+        auto dark = [&] (int x, int y) { const auto c = shot.getPixelAt (x, y); return c.getAlpha() > 200 && c.getBrightness() < 0.35f; };
+        const int lo = juce::roundToInt (range.getPositionOfValue (-12)), hi = juce::roundToInt (range.getPositionOfValue (12));
+        bool ok = true;
+        for (int x : { lo, hi }) ok = ok && dark (x, 6) && dark (x, 14) && ! dark (x - 5, 5) && ! dark (x + 5, 15);
+        check (ok && dark ((lo + hi) / 2, 10) && ! dark (lo - 12, 10), "two thumbs: round, with the track dark between them");
+        range.setLookAndFeel (nullptr);
+    }
+    // cards that fold (guide §3)
+    {
+        ixi::ui::FoldHead head ("Sampling"); int toggles = 0; head.onToggle = [&] { ++toggles; };
+        head.setOpen (false); check (! head.isOpen() && head.getTextEnd() > ixi::ui::FoldHead::kText, "FoldHead: closed");
+        juce::Component meter; head.alsoOn (meter);
+        check (! head.getMouseClickGrabsKeyboardFocus() && ! meter.getMouseClickGrabsKeyboardFocus(), "FoldHead: the clicks leave the keyboard focus alone");
+        juce::ignoreUnused (toggles);
+    }
+    // the user's image behind the field (guide §3)
+    {
+        auto isRed = [] (juce::Colour c) { return c.getRed() > 200 && c.getBlue() < 80; };
+        juce::Image im (juce::Image::RGB, 160, 80, true, juce::SoftwareImageType());
+        { juce::Graphics g (im); g.fillAll (juce::Colours::blue); g.setColour (juce::Colours::red); g.fillRect (0, 0, 80, 80); }
+        juce::MemoryOutputStream jpg; juce::JPEGImageFormat().writeImageToStream (im, jpg);
+        const juce::uint8 app1[] = { 0xff, 0xe1, 0, 34, 'E', 'x', 'i', 'f', 0, 0, 'M', 'M', 0, 42, 0, 0, 0, 8, 0, 1, 1, 0x12, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0, 0, 0, 0 };
+        juce::MemoryBlock photo (jpg.getData(), 2); photo.append (app1, sizeof (app1));
+        photo.append (juce::addBytesToPointer (jpg.getData(), 2), jpg.getDataSize() - 2);
+        const auto f = out.getChildFile ("phone.jpg"); f.replaceWithData (photo.getData(), photo.getSize());
+        const auto p = ixi::BackImage::load (f);
+        check (p.ok() && p.image.getWidth() == 80 && p.image.getHeight() == 160 && isRed (p.image.getPixelAt (40, 20)), "BackImage: a phone's photo stands upright");
+        const auto q = ixi::BackImage::unpack ("data:image/jpeg;base64," + juce::Base64::toBase64 (photo.getData(), photo.getSize()));
+        check (q.ok() && q.image.getHeight() == 160, "BackImage: the copy inside an older session still opens");
+        juce::Image wide (juce::Image::RGB, 4000, 200, true, juce::SoftwareImageType());
+        const auto big = out.getChildFile ("wide.png"); big.deleteFile();
+        { juce::FileOutputStream os (big); juce::PNGImageFormat().writeImageToStream (wide, os); }
+        const auto w = ixi::BackImage::load (big);
+        check (w.ok() && w.image.getWidth() == 2560 && w.image.getHeight() == 128 && w.brightness < 0.01f && w.cover > 0.99f, "BackImage: no larger than a screen needs");
+        const auto bad = out.getChildFile ("bad.png"); bad.replaceWithText ("not a picture");
+        check (! ixi::BackImage::load (bad).ok() && ! ixi::BackImage::unpack ("x").ok(), "BackImage: damaged files are refused");
     }
     juce::LookAndFeel::setDefaultLookAndFeel (nullptr);
     std::cout << (fails == 0 ? "ALL TEMPLATE CHECKS PASSED" : "FAILED") << std::endl;
