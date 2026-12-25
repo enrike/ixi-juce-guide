@@ -50,24 +50,9 @@ Noted by the owner, **not decided**: no app builds any of this yet.
   SpinDrum, and in which others do they make sense? SpinDrum's first thoughts, not the owner's: Pluck and Klang fit it (one blow per hit);
   Lauki and StockSynth next; Slicer, SHELL and GrainBox less, they work on a recorded sound. If several get them: one DSP file in `templates/`.
 
-## Notes for Lauki's turn
+## Notes for an app's turn
 
-From the owner, 25 Dec. Lauki has not been told yet; when its turn comes they go to its own docs and leave this file. "Now" is Lauki's `main` 8642161.
-
-1. **Gap**: the piece that comes out on the right has the height of the pad, as if the pad became a rectangle. Now: a bar 10 px high.
-2. **Click on a pad.** Mouse down, silent: it starts, loop or not. Mouse down, sounding: a loop stops; a one-shot starts again, in place of the one before or
-   as a new layer over it (owner: "not sure whether this piles up too many layers"). Mouse up, sounding: stops if Momentary. Now: this is what the code
-   says, with Retrigger on (replace) or off (layers, up to 64 voices in all, then one is stolen). To ask: what did the owner see that differs?
-3. **Playhead** always, in every mode, unless Pad animation is off. Now: only in loops.
-4. **Playhead and Gap in Reverse**: the gap runs from right to left too. Now: always left to right.
-5. **Gap without a switch**: 0 is off. Now: it has none; the switch on that line is Loop's, and it looks like Gap's. Set them apart.
-6. **Detune**: only some cents. Now: up to ±12 st. Circles: ±100 cents, after the Grid. Say what happens to sessions and presets with more.
-7. **Lock**: only PAN and PITCH, no on / off; both on is the old Lock. Sessions keep `locked`. If it stays, propose it for the guide (Mute and Lock in one line).
-8. **Move mode**: something simpler than Space? Now: M, the button, a tap on Space, holding Space, or the middle button. Proposal, not the owner's: Ctrl / Cmd + drag
-   on a pad moves it, without a mode (Ctrl / Cmd + click still selects), and the tap on Space goes. Not Alt: many Linux desktops move the window with it.
-9. **"new pad here" does not exist**, the owner says. The code and the help have it: right-click on an empty place. Try it with real clicks, in the Standalone.
-10. **Polyphony**: how much can it take, and should it be in SETTINGS? Now: 12 pads at once (the original's rule, not a limit of the computer) and 64 voices; Lauki's
-    notes measured 64 stereo voices at about 4.5 % of a core. Proposal, not the owner's: 64 pads, and a setting only if a low limit is wanted as an effect.
+- Lauki: [`notes/lauki.md`](notes/lauki.md), the owner's list and the ways of starting a pad (25 Dec).
 
 ## Sessions
 
