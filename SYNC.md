@@ -36,6 +36,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 24 | 26 Dec | Item menu: `copy all to`, `stop` / `play`, delete in rose, lower case; right-drag with Shift copies all, with a label | §3 | **NO** | main | main | main | **NO** | main | main | aside |
 | 25 | 26 Dec | The right button opens the item menu in every app; double-click mutes where the right button did | §3 | **NO** | main | main | main | **NO** | main | main | aside |
 | 26 | 26 Dec | A sound inside every app, for the first time it is opened | §4 | **NO** | main | **NO** | **NO** | **NO** | **NO** | - | aside |
+| 27 | 26 Dec | Plugin state: the pending one is kept until it is applied (`snippets/TimedMessageLock.h`) | §6 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | ? | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has its own; to be looked at.
@@ -44,6 +45,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 24: Lauki has no `copy ... to` in its menu: its pads show neither name nor number on the field; the right-drag copies. StockSynth: whether the drag makes sense with its boxes, to be looked at in its turn.
 25: with row 24, which goes for GrainBox, StockSynth and Slicer too, in what applies.
 26: Lauki has it (4c5d7fb): `brickslow`, 1.93 s, FLAC, 260 KB, chosen by the owner, who confirmed that it may be distributed. Then each app with its next version. Sounds there are, in `plugin/tests/data/`: SpinDrum `Rided0.wav`, GrainBox `amiu.aif` and `hole.aif`, SHELL `newset0_0..7.wav` (2.2 MB), StockSynth `music_box.wav`; none in Slicer and Lauki. The owner has not confirmed yet which ones, nor that they may be distributed.
+27: seen in the code of the six apps. Rare: the host has to save in the instant in which a state that it has just given is being applied. With the next version of each app. Clinamen has its fix in `juce-port`, not on GitHub yet.
 StockSynth calls `startTimerHz` on every mouse move (`updateCursor`): its field may stop while the mouse moves (README §3, Redraw); to be tried in its turn.
 Master box, 6 px short (found in Clinamen, 26 Dec; seen in the code of all the JUCE bars but Slicer's, not looked at there): seven things in it need six gaps and two sides, `8 * 6`, and `TopBar::resized` has
 `7 * 6`, so the value of Vol touches the right edge. With the next change of each app.
@@ -98,6 +100,8 @@ Noted by the owner, **not decided**: no app builds any of this yet.
   - The badge with the sample's name takes only the room that the state badges leave. The playhead also in one-shots, and from right to left in reverse.
 - **A limiter on the master** (26 Dec, from Lauki): no app has one, and many sounds at once can go over 0 dBFS (Lauki with 64 pads). To decide: whether it is wanted, always on
   or a switch in SETTINGS, off by default or not, and that a session sounds the same as before. If yes, one DSP file in `templates/`.
+- **Sessions with an image inside** (26 Dec, from Clinamen's port): writing the list of sessions to the state every second took 20 to 190 ms in the message thread. It
+  keeps that part already made and makes it again only when it changes (`Model::getListXml`). Only for apps whose sessions may carry the image itself.
 
 ## Notes for an app's turn
 

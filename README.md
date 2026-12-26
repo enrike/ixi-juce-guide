@@ -851,8 +851,8 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   take the message-thread lock with a time limit in get/setStateInformation and in the destructor;
   if it can't be taken (JUCE-based hosts block their message thread while asking for the state:
   an unbounded `MessageManagerLock` deadlocks), getState returns a cached state and setState is
-  applied just after on the message thread. Lauki currently uses an unbounded lock (to be moved
-  to the common one). Test: load the LV2 in a
+  applied just after on the message thread. Forget that waiting state only when the cache already has it: before,
+  a host that saved at that moment got the old one (Clinamen, Dec 2026). Test: load the LV2 in a
   host, change the sample rate several times (it re-instantiates and calls get/setState from the
   host thread), repeat ~25 times.
 - **Following the host's transport** (apps whose events fall on the song's beat grid; SpinDrum v0.1.x,
