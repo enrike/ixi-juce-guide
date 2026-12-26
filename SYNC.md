@@ -35,7 +35,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 23 | 26 Dec | Play / Stop in the top bar, in every app | §3 | main | branch | main | main | main | main | main | aside |
 | 24 | 26 Dec | Item menu: `copy all to`, `stop` / `play`, delete in rose, lower case; right-drag with Shift copies all, with a label | §3 | **NO** | branch | main | main | **NO** | main | main | aside |
 | 25 | 26 Dec | The right button opens the item menu in every app; double-click mutes where the right button did | §3 | **NO** | main | main | main | **NO** | main | main | aside |
-| 26 | 26 Dec | A sound inside every app, for the first time it is opened | §4 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | - | aside |
+| 26 | 26 Dec | A sound inside every app, for the first time it is opened | §4 | **NO** | branch | **NO** | **NO** | **NO** | **NO** | - | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has its own; to be looked at.
@@ -93,6 +93,11 @@ Noted by the owner, **not decided**: no app builds any of this yet.
   others are up to date.
 - **`HeldKeys.h` in `templates/`** (26 Dec, from Lauki): SpinDrum's `isKeyReallyDown`, for any key (Esc, V, F11, Space), already copied into Lauki. It would replace
   `snippets/SpaceKey.h`. To do by the guide session with the next change of the templates.
+- **From Lauki's part 2** (26 Dec, branch `sp303` 1b8cf5d; when the owner has tried it):
+  - Common code for the sound inside the app: `Model.cpp`, `decodeSample`, `addBuiltInSound`, `isBuiltIn`, `builtInOnly`; in sessions its path is `builtin:<name>`.
+  - `MultiToggle` (`ui/InspectorComponent`): several independent switches in one control, GATE | LOOP | REVERSE and Lock PAN | PITCH; a short line under the text when it is
+    on in only some of the selected items. It would change "Mute and Lock in one line" (§3) where a Lock has axes.
+  - The badge with the sample's name takes only the room that the state badges leave. The playhead also in one-shots, and from right to left in reverse.
 
 ## Notes for an app's turn
 
