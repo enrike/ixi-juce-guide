@@ -176,6 +176,8 @@ The working rules for this are in §1, "Stay in sync".
     rendering, sessions, buttons, state save/restore, editor/help snapshots;
   - **host tests**: a host loads the built **VST3 and LV2 binaries** like a DAW (sample-rate and
     block-size changes, injected state with a sample, MIDI, editor in a real window);
+    - JUCE's LV2 host sends the parameter changes with the next block: process one before giving the plugin a state, or those changes arrive
+      later and overwrite it (Clinamen, Dec 2026).
   - **pluginval** level 5 on the VST3 in CI. Run with `ctest`, under `xvfb-run` on Linux.
   - Print `[ok]` / `[FAIL]` per check. Every bug fix gets a test that fails without the fix.
     Repeat thread-sensitive tests several times: threading bugs only show sometimes.
@@ -490,7 +492,10 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   (Replaces Lauki's red 2 px border and Slicer's 2 px #1d4ed8 frame.)
 - MIDI (instrument apps): note 36 = first pad/layer, upward; CC 120/123 = stop all.
 - Redraw: animation at a fixed **15 fps** (moving things, playheads, meters), **60 fps while
-  dragging**. No user setting for it.
+  dragging**. No user setting for it. If the owner sees an app jerky, 60 while something moves by itself (only SHELL, 26 Dec 2026; a frame costs it
+  about 0.5 ms); not in the others, SpinDrum looks fine at 15 (owner).
+  - Change the timer only when its interval changes (`if (getTimerInterval() != ms) startTimer (ms)`): each `startTimer` begins the wait again, and
+    called from `mouseMove` it stops the animation while the mouse moves over the field (measured in SHELL).
 - Thin dotted lines for relations drawn on the field.
 - **Region (Start / End)** (Lauki's design for every app, owner Dec 2026; first in Slicer as "Start / Len").
   **Every app that works on a sample has it, by default, without asking** (owner decision): it chooses the

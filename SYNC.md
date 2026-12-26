@@ -30,25 +30,28 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 18 | 25 Dec | `BackImage.h`: the thin lines of a score weigh the same | §3 | main | **NO** | main | main | **NO** | main | main | aside |
 | 19 | 25 Dec | After Esc the shortcuts go on working | §10 | - | **NO** | main | main | **NO** | main | - | aside |
 | 20 | 25 Dec | Region says "Select a pad" when none is selected (`RegionEditor.h`) | §3 | - | **NO** | main | - | ? | - | main | aside |
-| 21 | 26 Dec | Esc never stops the sound: cancels, closes, leaves or clears the selection | §3 | ? | **NO** | branch | branch | **NO** | **NO** | main | aside |
-| 22 | 26 Dec | Panel and Full Screen: only the icon (`setPanelButton`, `setFullScreenButton` in `IxiUiKit.h`) | §3 | **NO** | **NO** | branch | branch | **NO** | **NO** | main | aside |
-| 23 | 26 Dec | Play / Stop in the top bar, in every app | §3 | main | **NO** | branch | main | main | main | main | aside |
-| 24 | 26 Dec | Item menu: `copy all to`, `stop` / `play`, delete in rose, lower case; right-drag with Shift copies all, with a label | §3 | **NO** | **NO** | branch | **NO** | **NO** | **NO** | main | aside |
-| 25 | 26 Dec | The right button opens the item menu in every app; double-click mutes where the right button did | §3 | **NO** | main | main | **NO** | **NO** | main | main | aside |
+| 21 | 26 Dec | Esc never stops the sound: cancels, closes, leaves or clears the selection | §3 | ? | **NO** | main | main | **NO** | main | main | aside |
+| 22 | 26 Dec | Panel and Full Screen: only the icon (`setPanelButton`, `setFullScreenButton` in `IxiUiKit.h`) | §3 | **NO** | **NO** | main | main | **NO** | main | main | aside |
+| 23 | 26 Dec | Play / Stop in the top bar, in every app | §3 | main | **NO** | main | main | main | main | main | aside |
+| 24 | 26 Dec | Item menu: `copy all to`, `stop` / `play`, delete in rose, lower case; right-drag with Shift copies all, with a label | §3 | **NO** | **NO** | main | main | **NO** | main | main | aside |
+| 25 | 26 Dec | The right button opens the item menu in every app; double-click mutes where the right button did | §3 | **NO** | main | main | main | **NO** | main | main | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has its own; to be looked at.
 21: read in the code. Slicer's Esc already stops nothing; whether it has a selection to clear, to be looked at in its turn. Now: SpinDrum, GrainBox, SHELL, Clinamen.
 22: no hurry: it goes with the next change of each app (SpinDrum, GrainBox, SHELL and Clinamen: with row 21).
-23: SpinDrum now, with rows 21 and 22; Lauki in its turn (`notes/lauki.md`).
+23: Lauki in its turn (`notes/lauki.md`).
 24: Lauki in its turn (its menu has no `copy sound to` either). StockSynth: whether the drag makes sense with its boxes, to be looked at in its turn.
-24: look at the colours of the menu too (README §3, `setLookAndFeel`): in the code SHELL does not set them; Lauki, to be looked at in its turn.
+24: look at the colours of the menu too (README §3, `setLookAndFeel`): Lauki, in its turn.
 25: with row 24, which goes for GrainBox, StockSynth and Slicer too, in what applies.
-Clinamen is the new name of Circles (owner, 26 Dec); its repository is still `enrike/Circles`.
+StockSynth calls `startTimerHz` on every mouse move (`updateCursor`): its field may stop while the mouse moves (README §3, Redraw); to be tried in its turn.
+Master box, 6 px short (found in Clinamen, 26 Dec; seen in the code of all the JUCE bars but Slicer's, not looked at there): seven things in it need six gaps and two sides, `8 * 6`, and `TopBar::resized` has
+`7 * 6`, so the value of Vol touches the right edge. With the next change of each app.
+Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its repository (before, `enrike/Circles`: GitHub redirects). Its `web/` is closed at 213b879, the reference for the port to JUCE.
 17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
 
-**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done; Clinamen (still in its web version, then its port to JUCE) now, then Lauki and StockSynth. Only the app whose turn it is gets notices.
+**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done; Clinamen (its port to JUCE, branch `juce-port`) now, then Lauki and StockSynth. Only the app whose turn it is gets notices.
 
 ## To think about
 
@@ -105,9 +108,9 @@ One per app. When an app moves to a new session, the new one tells the guide ses
 | Guide | `session_01UHj6KeN8Fkw14wf1H3qfT4` |
 | Slicer | `session_01UHj6Kc73b5rcsXCCmu945e` |
 | Lauki | `session_01UHj6KcG1byJV9QZpUWMA9n` |
-| SpinDrum | `session_01UHj6KciVJpNfkMLHj92C6H` |
+| SpinDrum | `session_01UHj6KdYiDeER155jA6B3i2` |
 | GrainBox | `session_01UHj6KejqEJoYWaCCBxqMcb` |
 | StockSynth | `session_01UHj6KdWtajrJsCfzCHjCEq` |
 | SHELL | `session_01UHj6KbuRc4y8ugakLYxr4A` |
-| Clinamen | `session_01UHj6KdoLnUUqYJMXvDZ7vh` |
+| Clinamen | `session_01UHj6Ken4fthJS84VtPvySJ` |
 | SonicPen | none, set aside. When the owner takes it up again, its session starts with this table and fills in its column (the repo is private) |
