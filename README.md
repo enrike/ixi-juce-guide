@@ -491,9 +491,9 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   g.drawRect (r.expanded (3.0f), 1.0f); g.setColour (Colours::white); g.drawRect (r.expanded (2.0f), 1.0f);`
   (Replaces Lauki's red 2 px border and Slicer's 2 px #1d4ed8 frame.)
 - MIDI (instrument apps): note 36 = first pad/layer, upward; CC 120/123 = stop all.
-- Redraw: **60 fps while something moves by itself on the field or is dragged**, 15 fps otherwise (meters, blinking). Before, 15 for all animation; in SHELL
-  the owner saw it jerky (26 Dec 2026). Only repaint when something changed. Measure what a frame costs with everything moving (SHELL: about
-  0.5 ms); if it is too much for 60, 30. No user setting for it.
+- Redraw: animation at a fixed **15 fps** (moving things, playheads, meters), **60 fps while
+  dragging**. No user setting for it. If the owner sees an app jerky, 60 while something moves by itself (only SHELL, 26 Dec 2026; a frame costs it
+  about 0.5 ms); not in the others, SpinDrum looks fine at 15 (owner).
   - Change the timer only when its interval changes (`if (getTimerInterval() != ms) startTimer (ms)`): each `startTimer` begins the wait again, and
     called from `mouseMove` it stops the animation while the mouse moves over the field (measured in SHELL).
 - Thin dotted lines for relations drawn on the field.
