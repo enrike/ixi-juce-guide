@@ -837,6 +837,10 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   before the output is written into the buffer, `process` after the master; `process` returns at once if
   `prepare()` has not run yet (its scratch buffers are still empty). Code:
   Lauki `plugin/Source/SampleRecorder.{h,cpp}` (no Lauki dependencies).
+  - **From Waiting to Recording by `compare_exchange_strong`**, never a plain `store`: if the user stops while the audio thread is in that block, the store sets
+    Recording again after `stop()`, and the card says REC with no file behind until the next `R` (Clinamen, Dec 2026: 1663 of 4000 starts and stops in a test, 0 after).
+    `int waiting = (int) State::Waiting; state.compare_exchange_strong (waiting, (int) State::Recording);`
+  - `R` held repeats: only the first press counts, as with Space and V, or it starts and stops again and again.
 - **Optional audio input** for sampling: a stereo input bus (mono accepted), enabled by default only
   in the Standalone; disabled by default in VST3/LV2 (the host may enable it; not every host feeds an
   instrument); an instrument AU (`aumu`) gets none. The input is **never sent to the output**, so the
@@ -981,6 +985,13 @@ python-xlib XTEST; crops with ImageMagick.
 
 ## 10. Pitfalls already hit (JUCE / platforms)
 
+- **Tests that passed on Linux and failed in the tag build** (Lauki 0.4.0, Dec 2026; branch builds run no tests):
+  - *Windows*: processors as local variables overflowed the stack (13 of 200 KB in one function; Windows gives 1 MB). `std::make_unique`, and
+    `-Werror=frame-larger-than=200000` for the test file with GCC and Clang (Lauki's `CMakeLists.txt`).
+  - *macOS*: a plain word searched in a session's JSON (`fold`) was found in a path of `/var/folders`. Search for the key with its quotes.
+  - *Any, now and then*: a control that a timer updates was read before its tick. Call the tick first.
+  - *Top bar*: text is wider on macOS and Windows. Test it some pixels narrower than the smallest window (Lauki: 730 for 760); with no room, "Vol" goes and then its
+    slider shrinks.
 - **The host test opens the plugin's editor**: run `ctest` (or the host test) under
   `scripts/run-gui-tests.sh`; without an X display it crashes in JUCE's `XEmbedComponent` right after
   "editor created". (GrainBox.)
