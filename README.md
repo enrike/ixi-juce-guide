@@ -399,6 +399,8 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   something is selected, it would leave a concert in silence. Each press does one thing, the first of these that applies:
   1. cancels what is being dragged or carried; 2. closes the menu, the message or Help; 3. leaves a text box, keeping the selection;
   4. leaves full screen; 5. clears the selection; 6. nothing.
+  - Held down, it does only the first step. In JUCE, an `Esc` that closes a popup menu and stays held reaches the editor as a new press when it
+    repeats, and would clear the selection: mark the key as already used while a modal component is, or was just, open (GrainBox, `timerCallback`).
   - It stops nothing else either: no movements, no recording, no sampling. It does not delete anything.
   - The sound is stopped with the app's own button and key (Play / Stop, Space...). An app where `Esc` was the only way to silence everything
     gets the Play / Stop button first (Lauki).
