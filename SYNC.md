@@ -28,8 +28,8 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 16 | 25 Dec | Pitch Range: two round thumbs | §3 | main | **NO** | main | - | branch | main | main | aside |
 | 17 | 25 Dec | A click on the side panel gives the keyboard to no menu | §10 | main | ? | main | main | ? | main | main | aside |
 | 18 | 25 Dec | `BackImage.h`: the thin lines of a score weigh the same | §3 | main | **NO** | main | main | **NO** | main | main | aside |
-| 19 | 25 Dec | After Esc the shortcuts go on working | §10 | - | **NO** | branch | main | **NO** | main | - | aside |
-| 20 | 25 Dec | Region says "Select a pad" when none is selected (`RegionEditor.h`) | §3 | - | **NO** | branch | - | ? | - | main | aside |
+| 19 | 25 Dec | After Esc the shortcuts go on working | §10 | - | **NO** | main | main | **NO** | main | - | aside |
+| 20 | 25 Dec | Region says "Select a pad" when none is selected (`RegionEditor.h`) | §3 | - | **NO** | main | - | ? | - | main | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has its own; to be looked at.
@@ -37,7 +37,7 @@ Clinamen is the new name of Circles (owner, 26 Dec); its repository is still `en
 17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
 
-**One app at a time, two at the most** (owner, 25 Dec): Slicer, SHELL and GrainBox are done, SpinDrum has rows 19 and 20 on a branch; Clinamen (still in its web version, then its port to JUCE) now, then Lauki and StockSynth. Only the app whose turn it is gets notices.
+**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done; Clinamen (still in its web version, then its port to JUCE) now, then Lauki and StockSynth. Only the app whose turn it is gets notices.
 
 ## To think about
 
