@@ -15,35 +15,37 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 3 | 24 Dec | Item cards act on the selected items, or on all | §3 | - | main | main | - | branch | main | main | aside |
 | 4 | 24 Dec | SAMPLING, SESSIONS and SETTINGS fold; two cards | §3 | main | main | main | main | branch | main | main | aside |
 | 5 | 24 Dec | The item card shows the colour of the item | §3 | - | main | own | - | - | main | main | aside |
-| 6 | 24 Dec | Sliders in a row 1 px apart | §3 | main | **NO** | main | main | branch | main | main | aside |
-| 7 | 24 Dec | Background image | §3 | main | **NO** | main | main | branch | main | main | aside |
+| 6 | 24 Dec | Sliders in a row 1 px apart | §3 | main | main | main | main | branch | main | main | aside |
+| 7 | 24 Dec | Background image | §3 | main | branch | main | main | branch | main | main | aside |
 | 8 | 24 Dec | One session code: `SessionStore.h`, `SessionRow.h` | §5 | main | main | main | main | branch | main | - | aside |
 | 9 | 24 Dec | Four presets | §5 | main | main | main | main | **NO** | main | main | aside |
 | 10 | 24 Dec | "The common line comes first" in `CLAUDE.md`; "Guide:" in STATUS | §1 | main | main | main | main | branch | main | main | aside |
 | 11 | 24 Dec | `tsan-build.sh` that finds the JUCE programs | - | - | - | main | main | branch | main | - | aside |
-| 12 | 24 Dec | Sliders move pixel by pixel | §3 | main | **NO** | main | main | branch | main | main | aside |
-| 13 | 24 Dec | Seven more scales, real Pelog | §3 | main | **NO** | main | main | **NO** | main | main | aside |
-| 14 | 24 Dec | The background image is linked, not copied | §3 | main | **NO** | main | main | branch | main | own | aside |
-| 15 | 25 Dec | Errors in red, 5 s | §3 | main | **NO** | main | main | **NO** | main | main | aside |
-| 16 | 25 Dec | Pitch Range: two round thumbs | §3 | main | **NO** | main | - | branch | main | main | aside |
-| 17 | 25 Dec | A click on the side panel gives the keyboard to no menu | §10 | main | ? | main | main | ? | main | main | aside |
-| 18 | 25 Dec | `BackImage.h`: the thin lines of a score weigh the same | §3 | main | **NO** | main | main | **NO** | main | main | aside |
-| 19 | 25 Dec | After Esc the shortcuts go on working | §10 | - | **NO** | main | main | **NO** | main | - | aside |
-| 20 | 25 Dec | Region says "Select a pad" when none is selected (`RegionEditor.h`) | §3 | - | **NO** | main | - | ? | - | main | aside |
-| 21 | 26 Dec | Esc never stops the sound: cancels, closes, leaves or clears the selection | §3 | ? | **NO** | main | main | **NO** | main | main | aside |
-| 22 | 26 Dec | Panel and Full Screen: only the icon (`setPanelButton`, `setFullScreenButton` in `IxiUiKit.h`) | §3 | **NO** | **NO** | main | main | **NO** | main | main | aside |
-| 23 | 26 Dec | Play / Stop in the top bar, in every app | §3 | main | **NO** | main | main | main | main | main | aside |
-| 24 | 26 Dec | Item menu: `copy all to`, `stop` / `play`, delete in rose, lower case; right-drag with Shift copies all, with a label | §3 | **NO** | **NO** | main | main | **NO** | main | main | aside |
+| 12 | 24 Dec | Sliders move pixel by pixel | §3 | main | main | main | main | branch | main | main | aside |
+| 13 | 24 Dec | Seven more scales, real Pelog | §3 | main | branch | main | main | **NO** | main | main | aside |
+| 14 | 24 Dec | The background image is linked, not copied | §3 | main | branch | main | main | branch | main | own | aside |
+| 15 | 25 Dec | Errors in red, 5 s | §3 | main | branch | main | main | **NO** | main | main | aside |
+| 16 | 25 Dec | Pitch Range: two round thumbs | §3 | main | branch | main | - | branch | main | main | aside |
+| 17 | 25 Dec | A click on the side panel gives the keyboard to no menu | §10 | main | branch | main | main | ? | main | main | aside |
+| 18 | 25 Dec | `BackImage.h`: the thin lines of a score weigh the same | §3 | main | branch | main | main | **NO** | main | main | aside |
+| 19 | 25 Dec | After Esc the shortcuts go on working | §10 | - | branch | main | main | **NO** | main | - | aside |
+| 20 | 25 Dec | Region says "Select a pad" when none is selected (`RegionEditor.h`) | §3 | - | branch | main | - | ? | - | main | aside |
+| 21 | 26 Dec | Esc never stops the sound: cancels, closes, leaves or clears the selection | §3 | ? | branch | main | main | **NO** | main | main | aside |
+| 22 | 26 Dec | Panel and Full Screen: only the icon (`setPanelButton`, `setFullScreenButton` in `IxiUiKit.h`) | §3 | **NO** | branch | main | main | **NO** | main | main | aside |
+| 23 | 26 Dec | Play / Stop in the top bar, in every app | §3 | main | branch | main | main | main | main | main | aside |
+| 24 | 26 Dec | Item menu: `copy all to`, `stop` / `play`, delete in rose, lower case; right-drag with Shift copies all, with a label | §3 | **NO** | branch | main | main | **NO** | main | main | aside |
 | 25 | 26 Dec | The right button opens the item menu in every app; double-click mutes where the right button did | §3 | **NO** | main | main | main | **NO** | main | main | aside |
+| 26 | 26 Dec | A sound inside every app, for the first time it is opened | §4 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | - | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has its own; to be looked at.
 21: read in the code. Slicer's Esc already stops nothing; whether it has a selection to clear, to be looked at in its turn. Now: SpinDrum, GrainBox, SHELL, Clinamen.
 22: no hurry: it goes with the next change of each app (SpinDrum, GrainBox, SHELL and Clinamen: with row 21).
 23: Lauki in its turn (`notes/lauki.md`).
-24: Lauki in its turn (its menu has no `copy sound to` either). StockSynth: whether the drag makes sense with its boxes, to be looked at in its turn.
+24: Lauki has no `copy ... to` in its menu: its pads show neither name nor number on the field; the right-drag copies. StockSynth: whether the drag makes sense with its boxes, to be looked at in its turn.
 24: look at the colours of the menu too (README §3, `setLookAndFeel`): Lauki, in its turn.
 25: with row 24, which goes for GrainBox, StockSynth and Slicer too, in what applies.
+26: Lauki first, then each app with its next version. Sounds there are, in `plugin/tests/data/`: SpinDrum `Rided0.wav`, GrainBox `amiu.aif` and `hole.aif`, SHELL `newset0_0..7.wav` (2.2 MB), StockSynth `music_box.wav`; none in Slicer and Lauki. The owner has not confirmed yet which ones, nor that they may be distributed.
 StockSynth calls `startTimerHz` on every mouse move (`updateCursor`): its field may stop while the mouse moves (README §3, Redraw); to be tried in its turn.
 Master box, 6 px short (found in Clinamen, 26 Dec; seen in the code of all the JUCE bars but Slicer's, not looked at there): seven things in it need six gaps and two sides, `8 * 6`, and `TopBar::resized` has
 `7 * 6`, so the value of Vol touches the right edge. With the next change of each app.
@@ -89,6 +91,8 @@ Noted by the owner, **not decided**: no app builds any of this yet.
   CI, `asan-build.sh`) stay copies, and SYNC.md is still needed for behaviour. Ways: a git submodule (clones and CI must ask for it), or CMake's FetchContent, as
   JUCE already comes (the guide session's thought). Neither tried. To decide: this repo or a small one with only the code. Not before Clinamen is in JUCE and the
   others are up to date.
+- **`HeldKeys.h` in `templates/`** (26 Dec, from Lauki): SpinDrum's `isKeyReallyDown`, for any key (Esc, V, F11, Space), already copied into Lauki. It would replace
+  `snippets/SpaceKey.h`. To do by the guide session with the next change of the templates.
 
 ## Notes for an app's turn
 
@@ -107,10 +111,10 @@ One per app. When an app moves to a new session, the new one tells the guide ses
 |---|---|
 | Guide | `session_01UHj6KeN8Fkw14wf1H3qfT4` |
 | Slicer | `session_01UHj6Kc73b5rcsXCCmu945e` |
-| Lauki | `session_01UHj6KcG1byJV9QZpUWMA9n` |
+| Lauki | `session_01UHj6KdnnJYi7KjfESiMxBL` |
 | SpinDrum | `session_01UHj6KdYiDeER155jA6B3i2` |
 | GrainBox | `session_01UHj6KejqEJoYWaCCBxqMcb` |
 | StockSynth | `session_01UHj6KdWtajrJsCfzCHjCEq` |
 | SHELL | `session_01UHj6KbuRc4y8ugakLYxr4A` |
-| Clinamen | `session_01UHj6Ken4fthJS84VtPvySJ` |
+| Clinamen | `session_01UHj6KcSjXHAGT1YCjLoR5c` |
 | SonicPen | none, set aside. When the owner takes it up again, its session starts with this table and fills in its column (the repo is private) |

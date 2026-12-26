@@ -405,6 +405,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - Held down, it does only the first step. In JUCE, an `Esc` that closes a popup menu and stays held reaches the editor as a new press when it
     repeats, and would clear the selection: mark the key as already used while a modal component is, or was just, open (GrainBox, `timerCallback`).
   - With the mouse button down on a slider or a button of the panel, `Esc` does nothing: without the selection that control would act on ALL.
+  - With the selection cleared no item keeps the blue frame, and the panel says ALL (in Lauki the last one kept it).
   - It stops nothing else either: no movements, no recording, no sampling. It does not delete anything.
   - The sound is stopped with the app's own button and key (Play / Stop, Space...). An app where `Esc` was the only way to silence everything
     gets the Play / Stop button first (Lauki).
@@ -433,6 +434,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
      `delete <item>` last, in rose in every app;
   4. separator, **the whole field**: `stop` / `play`, one item that does the same as the button in the top bar (owner, 26 Dec 2026; before,
      `stop all sounds`, `pause all`...), and what the app has for the whole field.
+  The sound may end, or start, while the menu is open: `stop` / `play` acts only if the state is still the one that the menu showed (Lauki).
   Menus of a part of an item follow the same words: short, lower case, no explanations in brackets (SHELL's vertex: `reset`, `start movement`,
   `stop movement`).
   **Every app has it, however short** (owner, 26 Dec 2026): the right button never does anything else. GrainBox, StockSynth and Slicer muted at
@@ -651,7 +653,18 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   960×600).
 - The app reopens with the state it was closed with (the standalone saves the plugin state in its
   settings file: `~/.config/<App>.settings`, `~/Library/Application Support/<App>.settings`,
-  `%APPDATA%\<App>.settings`). No samples are embedded in the binary; the only sessions in it are the four presets (§5).
+  `%APPDATA%\<App>.settings`). The only sessions in the binary are the four presets (§5); the only
+  sample, the one below.
+- **A sound inside every app that plays samples** (owner, 26 Dec 2026), so that something sounds when it is opened for the first time:
+  - One short sound (more only if the app needs it, as SHELL's eight buffers), under about 1 MB in all, as binary data. The owner chooses it and confirms that it may be distributed.
+  - The first time the app runs (no saved state), it is in the library and the items have it, so Play or a click sounds. The app opens stopped, as always, at a
+    moderate level. A plugin: the same, in a new instance.
+  - It is a sample like any other: its name in the menu, it can be deleted, and then it does not come back by itself. It is not added to the library of somebody who
+    already used the app, nor to their sessions.
+  - Sessions keep the path of each sample and this one has none: write it as built in, with its name, and find it in the binary when opening. An older
+    version, or another app, treats it as a missing file: check that it says so and does not fail.
+  - Presets are the same as before: they play the sound that there is (§5), which the first time is this one.
+  - Not in apps with synthesis (Clinamen, SonicPen). The first app that does it proposes the common code for `templates/`.
 - **JACK on Linux** (every app, from Lauki v0.3.0): `JUCE_JACK=1` on Linux only
   (`if(UNIX AND NOT APPLE) target_compile_definitions(<App> PUBLIC JUCE_JACK=1)`). JUCE loads libjack at
   run time, so there is no new run-time dependency; the headers come from `libjack-jackd2-dev` (CI apt list).
@@ -1042,6 +1055,8 @@ python-xlib XTEST; crops with ImageMagick.
   viewport's content stops it there; labels and buttons inside need nothing, and menus and number boxes still take the focus
   when clicked. Test with real clicks: an empty part, a label, a button, then the arrows; and a click on the panel while a
   number is being typed, because the box now keeps the focus.
+  With containers inside the panel it is not enough: a click on a label or a meter goes up to its container, and that one gives the focus to its first menu. Set it on
+  every child that does not want the keyboard, in one recursive pass at the end of the editor's constructor (Lauki, `keepFocus`).
 - **After `Esc` the shortcuts must go on working** (GrainBox, Dec 2026). `unfocusAllComponents()` in the editor's `keyPressed` leaves no component
   with the focus, and JUCE then sends the keys to the window, not to the editor: arrows, Space and letters do nothing until the next click.
   Use `grabKeyboardFocus()` on the editor instead; it takes the focus out of a text box too. Tried with real keys in a small JUCE 9.0.6 window
