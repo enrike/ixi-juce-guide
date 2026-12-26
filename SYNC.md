@@ -64,6 +64,16 @@ Noted by the owner, **not decided**: no app builds any of this yet.
 - **Night mode** (owner, 25 Dec): an option that makes the whole app dark: top bar, panel, menus, Help and field, in every app. Today only the field can
   be dark, with its background colour. The colours are in `templates/look/IxiUiKit.h`, so it would start there. To decide: where the option goes, whether
   it follows the system, whether it is kept in the session or in the app, and what happens to a background colour that the user chose.
+- **Cards of the side panel that can be moved, and all of them fold** (26 Dec, from Circles, where its session says the owner tried moving them and likes
+  it): a small bar at the top centre of each card; drag it to move the card, double-click to fold it. Closed, a card still tells what matters. The order is kept
+  with the app's state, not in the sessions; `reset to default` brings it back. SAMPLING, SESSIONS, SETTINGS at the end (§3) would be only the default order.
+  Suggested: Circles first, in its port to JUCE; then the bar, the drag and the saved order go once to `templates/`, and each app takes them when its panel
+  is being worked on. Code: Circles `card-order` 09ea060, `web/index.html` (`foldCards`, `orderCards`, `placeCard`); reasons in its `docs/DECISIONS.md`.
+- **The apps link the common code instead of copying it** (26 Dec, from the Circles session): each app pins one version of the files that are identical
+  everywhere; updating is moving the pin, and nobody changes a common file inside one app by mistake. The adapted files (`StandaloneApp.cpp`, `CLAUDE.md`,
+  CI, `asan-build.sh`) stay copies, and SYNC.md is still needed for behaviour. Ways: a git submodule (clones and CI must ask for it), or CMake's FetchContent, as
+  JUCE already comes (the guide session's thought). Neither tried. To decide: this repo or a small one with only the code. Not before Circles is in JUCE and the
+  others are up to date.
 
 ## Notes for an app's turn
 
