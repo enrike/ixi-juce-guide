@@ -241,6 +241,38 @@ int main (int, char** argv)
         seg.setState (true); check (! seg.isMixed() && seg.getState(), "SegmentedToggle: the same state again ends mixed");
         ixi::ui::Badge badge; badge.set ("ALL PADS", ixi::ui::Badge::Tone::neutral); const int small = badge.getIdealWidth();
         badge.set ("ALL PADS", ixi::ui::Badge::Tone::all); check (badge.getIdealWidth() > small, "Badge: ALL is a little bigger");
+        {   // Panel and Full Screen: icons without text
+            struct Bar : juce::Component { void paint (juce::Graphics& g) override { g.fillAll (juce::Colours::white); } } bar;
+            ixi::ui::StyledButton help ("Help"), panel, full;
+            for (auto* b : { &help, &panel, &full }) bar.addAndMakeVisible (b);
+            bar.setSize (150, 40);
+            help.setBounds (10, 6, 52, 28);
+            panel.setBounds (70, 6, ixi::ui::kIconButtonWidth, 28);
+            full.setBounds (110, 6, ixi::ui::kIconButtonWidth, 28);
+            ixi::ui::setFullScreenButton (full);
+            auto ink = [&bar] (juce::Rectangle<int> r)   // dark pixels, and whether they are centred
+            {
+                const auto shot = bar.createComponentSnapshot (bar.getLocalBounds());
+                int n = 0; juce::Rectangle<int> box;
+                for (int y = r.getY() + 3; y < r.getBottom() - 3; ++y)
+                    for (int x = r.getX() + 3; x < r.getRight() - 3; ++x)
+                        if (shot.getPixelAt (x, y).getBrightness() < 0.6f) { ++n; box = box.isEmpty() ? juce::Rectangle<int> (x, y, 1, 1) : box.getUnion ({ x, y, 1, 1 }); }
+                return std::make_pair (n, box.getCentre().getDistanceFrom (r.getCentre()));
+            };
+            ixi::ui::setPanelButton (panel, false);
+            const auto hidden = ink (panel.getBounds());
+            check (panel.getTitle() == "Show Panel" && panel.getTooltip() == "Show the panel", "Panel button: hidden, it says show");
+            ixi::ui::setPanelButton (panel, true);
+            const auto shown = ink (panel.getBounds());
+            check (panel.getTitle() == "Hide Panel" && panel.getButtonText().isEmpty(), "Panel button: shown, it says hide, without text");
+            check (hidden.first > 20 && shown.first > hidden.first + 15, "Panel button: filled while the panel is shown");
+            check (shown.second <= 2 && hidden.second <= 2, "Panel button: the icon is centred");
+            const auto corners = ink (full.getBounds());
+            check (corners.first > 12 && corners.second <= 2 && full.getTitle() == "Full Screen", "Full Screen button: drawn and centred");
+            const auto f = out.getChildFile ("top-bar-icons.png");
+            f.deleteFile(); juce::FileOutputStream os (f);
+            juce::PNGImageFormat().writeImageToStream (bar.createComponentSnapshot (bar.getLocalBounds(), true, 4.0f), os);
+        }
         ixi::ui::ConfirmButton plain ("delete all", ixi::ui::StyledButton::danger(), 10.0f), del ("Delete", ixi::ui::StyledButton::danger(), 11.0f);
         int plainRuns = 0, runs = 0; bool all = false;
         plain.onConfirm = [&] { ++plainRuns; }; del.onConfirm = [&] { ++runs; };
