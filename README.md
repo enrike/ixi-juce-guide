@@ -842,7 +842,8 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   its own level (item volume, headroom, pan law, master), so each time the app's output was sampled and played again it came back
   quieter. So the default of the two sources with the app's output **is that loss, in dB** (measure it: one item at its
   default volume, pan centre, default master; Clinamen 12.4), and 0 dB for the inputs. Check: sample
-  the output into the item that plays it four times in a row; the level must stay within 1 dB. **Into selected** switch (off: armed for the next item clicked;
+  the output into the item that plays it four times in a row; the level must stay within 1 dB. Exception: StockSynth, where the level depends on the distance to
+  the microphone (0 dB at it, 5 to 8 dB lower in a box's first place), so one default fits one distance only: the owner leaves it at 0 dB (26 Dec 2026). **Into selected** switch (off: armed for the next item clicked;
   on: to the selected items, see §3). Button "Sample" / "■ Stop (R)", shortcut `R`. Every recording is
   written while it records (`ThreadedWriter`, **32-bit float WAV**, so output above 0 dBFS never clips)
   to `~/Music/<App>/recordings/rec-NNN.wav` (next free number) and then loaded like an imported file:
