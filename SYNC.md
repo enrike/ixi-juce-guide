@@ -44,11 +44,11 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 24: Lauki in its turn (its menu has no `copy sound to` either). StockSynth: whether the drag makes sense with its boxes, to be looked at in its turn.
 24: look at the colours of the menu too (README §3, `setLookAndFeel`): in the code SHELL does not set them; Lauki, to be looked at in its turn.
 25: with row 24, which goes for GrainBox, StockSynth and Slicer too, in what applies.
-Clinamen is the new name of Circles (owner, 26 Dec); its repository is still `enrike/Circles`.
+Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its repository (before, `enrike/Circles`: GitHub redirects). Its `web/` is closed at 213b879, the reference for the port to JUCE.
 17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
 
-**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done; Clinamen (still in its web version, then its port to JUCE) now, then Lauki and StockSynth. Only the app whose turn it is gets notices.
+**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done; Clinamen (its port to JUCE, in a new session) now, then Lauki and StockSynth. Only the app whose turn it is gets notices.
 
 ## To think about
 
