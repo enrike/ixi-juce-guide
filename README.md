@@ -227,8 +227,14 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   the name. Then transport, the master box (engine badge, L/R meters in dBFS with peak hold —
   red above 0 dB, click to reset — and Vol), **Rec WAV** (24-bit stereo, written while it
   records straight to `~/Music/<App>/<app>_YYYY_MM_DD_HH_MM_SS.wav`, **no dialog**; toasts "Recording to <file>" and
-  "Recording saved to <full path>"; every app, Slicer too since Dec 2026), Help, Hide Panel.
-  - **Play / Stop** (apps with a global transport): one `StyledButton`, `play` style (blue) "Play" with the
+  "Recording saved to <full path>"; every app, Slicer too since Dec 2026), Help, Panel, Full Screen.
+  - **Play / Stop in every app** (owner, 26 Dec 2026; before, only in those with a global transport): the way to stop the sound that is always in sight, in the
+    same place, now that `Esc` stops nothing. Stop leaves the app in silence (fades, no clicks) and loses nothing; Play goes on. `Space` does the
+    same, unless the app uses it for something else (Lauki: move; Clinamen: wrap / bounce).
+    - SpinDrum: Stop halts the spins and fades out what sounds; Play goes on from where they were. It replaces "Pause all", "Stop all sounds" and the
+      PAUSED badge; "Stop sounds (S)", for the selected spins, stays.
+    - Lauki: Stop silences everything and remembers the loops that were on; Play starts them again. A click on a pad always sounds, also after Stop.
+  - The button: one `StyledButton`, `play` style (blue) "Play" with the
     triangle icon, `stop` style (green) "Stop" with the square icon while playing (`playIcon` / `stopIcon`,
     `setIcon`), 78 px; tooltip "Play / Stop (Space)". The same in every app (SonicPen too). The editor's
     timer sets text, style and icon **only when the play state changes** (`setIcon` always repaints; Slicer
@@ -395,7 +401,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   4. leaves full screen; 5. clears the selection; 6. nothing.
   - It stops nothing else either: no movements, no recording, no sampling. It does not delete anything.
   - The sound is stopped with the app's own button and key (Play / Stop, Space...). An app where `Esc` was the only way to silence everything
-    gets a button for that first (Lauki).
+    gets the Play / Stop button first (Lauki).
   - Change with it: Help (text and key list), tooltips, the app's docs and the tests. Test: with sound on, `Esc` in each of the cases, and
     then several times more: it goes on sounding. The keys must go on working after it (§10).
 - **Keyboard / mouse** (keep the same meaning in every app where it applies): Space = play/stop
