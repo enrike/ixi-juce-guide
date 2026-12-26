@@ -837,6 +837,10 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   before the output is written into the buffer, `process` after the master; `process` returns at once if
   `prepare()` has not run yet (its scratch buffers are still empty). Code:
   Lauki `plugin/Source/SampleRecorder.{h,cpp}` (no Lauki dependencies).
+  - **From Waiting to Recording by `compare_exchange_strong`**, never a plain `store`: if the user stops while the audio thread is in that block, the store sets
+    Recording again after `stop()`, and the card says REC with no file behind until the next `R` (Clinamen, Dec 2026: 1663 of 4000 starts and stops in a test, 0 after).
+    `int waiting = (int) State::Waiting; state.compare_exchange_strong (waiting, (int) State::Recording);`
+  - `R` held repeats: only the first press counts, as with Space and V, or it starts and stops again and again.
 - **Optional audio input** for sampling: a stereo input bus (mono accepted), enabled by default only
   in the Standalone; disabled by default in VST3/LV2 (the host may enable it; not every host feeds an
   instrument); an instrument AU (`aumu`) gets none. The input is **never sent to the output**, so the
