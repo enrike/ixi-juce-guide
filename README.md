@@ -801,9 +801,9 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
     it on, so only those that went over 0 dBFS sound different.
   - `setLatencySamples (ixi::Limiter::latency (sampleRate))` in `prepareToPlay`. The delay is the same with it off: the switch makes no click and the host does not have
     to compensate again. Tests that compare the output with a time or a sample must count it.
-  - **"Absent = on" needs a line of its own**, as with any parameter added later: `APVTS::replaceState` leaves a parameter that the old state does not have with the value it
-    had. With the limiter off, opening an older project in the same instance left it off. Set each parameter missing in the state to its default before `replaceState`
-    (StockSynth, `readState`).
+  - "Absent = on" needs nothing in the plugin's state: in JUCE 9.0.6 `APVTS::replaceState` puts a parameter that the old state does not have at its default (read in its
+    code and tried, 26 Dec 2026; this guide said the opposite for some hours). Setting it by hand, as StockSynth and Clinamen do, does no harm. In a session it is the app's
+    own reading that has to take the default.
   - **It must not pump** (owner, by ear, in StockSynth, 26 Dec 2026; the first version recovered at one speed, 400 ms). Now it comes back fast from a single peak and slowly
     while there are many. With 16 loops far over 0 dBFS the volume moves about half as much as before. Far over, it always moves a little: the cure is a lower Vol.
   - An app that stops computing when nothing sounds goes on until `empty()`.
@@ -856,6 +856,8 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
     Recording again after `stop()`, and the card says REC with no file behind until the next `R` (Clinamen, Dec 2026: 1663 of 4000 starts and stops in a test, 0 after).
     `int waiting = (int) State::Waiting; state.compare_exchange_strong (waiting, (int) State::Recording);`
     Test: 1500 starts and stops against a thread that calls `process()`; none stays in Recording (StockSynth).
+  - **When the sample rate changes, what is being recorded ends**, SAMPLING and Rec WAV, and it is told in red (`prepareToPlay` with another rate: the sound card was
+    changed). If not, the file goes on with the rate of its header, and from there on it plays at another pitch (Clinamen, Dec 2026).
   - `R` held repeats: only the first press counts, as with Space and V, or it starts and stops again and again.
 - **Optional audio input** for sampling: a stereo input bus (mono accepted), enabled by default only
   in the Standalone; disabled by default in VST3/LV2 (the host may enable it; not every host feeds an
@@ -1014,6 +1016,9 @@ python-xlib XTEST; crops with ImageMagick.
     slider shrinks.
 - **In VST3 the host sees 2080 parameters more**, "MIDI CC 1|0" and so on: JUCE's way of receiving controllers. A test that moves every parameter sends CC 120 / 123 and
   the app stops, only in VST3. `templates/tests/host_tests.cpp` leaves them out (Clinamen, Dec 2026).
+- **Three cheap tests that found NaN in an engine** (Clinamen, Dec 2026): `prepareToPlay` with 0 Hz, a parameter that is NaN, and a float WAV with values like 1e30.
+- **Two files with the same name, from two folders, dropped together**: if the library replaces by name, the second one takes away the first and the item is left with an id
+  that is gone (a crash in Clinamen). Replace by the whole path and keep the id, as SpinDrum, GrainBox and StockSynth do, and test it.
 - **The host test opens the plugin's editor**: run `ctest` (or the host test) under
   `scripts/run-gui-tests.sh`; without an X display it crashes in JUCE's `XEmbedComponent` right after
   "editor created". (GrainBox.)
