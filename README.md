@@ -651,7 +651,18 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   960×600).
 - The app reopens with the state it was closed with (the standalone saves the plugin state in its
   settings file: `~/.config/<App>.settings`, `~/Library/Application Support/<App>.settings`,
-  `%APPDATA%\<App>.settings`). No samples are embedded in the binary; the only sessions in it are the four presets (§5).
+  `%APPDATA%\<App>.settings`). The only sessions in the binary are the four presets (§5); the only
+  sample, the one below.
+- **A sound inside every app that plays samples** (owner, 26 Dec 2026), so that something sounds when it is opened for the first time:
+  - One short sound (more only if the app needs it, as SHELL's eight buffers), under about 1 MB in all, as binary data. The owner chooses it and confirms that it may be distributed.
+  - The first time the app runs (no saved state), it is in the library and the items have it, so Play or a click sounds. The app opens stopped, as always, at a
+    moderate level. A plugin: the same, in a new instance.
+  - It is a sample like any other: its name in the menu, it can be deleted, and then it does not come back by itself. It is not added to the library of somebody who
+    already used the app, nor to their sessions.
+  - Sessions keep the path of each sample and this one has none: write it as built in, with its name, and find it in the binary when opening. An older
+    version, or another app, treats it as a missing file: check that it says so and does not fail.
+  - Presets are the same as before: they play the sound that there is (§5), which the first time is this one.
+  - Not in apps with synthesis (Clinamen, SonicPen). The first app that does it proposes the common code for `templates/`.
 - **JACK on Linux** (every app, from Lauki v0.3.0): `JUCE_JACK=1` on Linux only
   (`if(UNIX AND NOT APPLE) target_compile_definitions(<App> PUBLIC JUCE_JACK=1)`). JUCE loads libjack at
   run time, so there is no new run-time dependency; the headers come from `libjack-jackd2-dev` (CI apt list).

@@ -35,6 +35,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 23 | 26 Dec | Play / Stop in the top bar, in every app | §3 | main | **NO** | main | main | main | main | main | aside |
 | 24 | 26 Dec | Item menu: `copy all to`, `stop` / `play`, delete in rose, lower case; right-drag with Shift copies all, with a label | §3 | **NO** | **NO** | main | main | **NO** | main | main | aside |
 | 25 | 26 Dec | The right button opens the item menu in every app; double-click mutes where the right button did | §3 | **NO** | main | main | main | **NO** | main | main | aside |
+| 26 | 26 Dec | A sound inside every app, for the first time it is opened | §4 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | - | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has its own; to be looked at.
@@ -44,6 +45,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 24: Lauki in its turn (its menu has no `copy sound to` either). StockSynth: whether the drag makes sense with its boxes, to be looked at in its turn.
 24: look at the colours of the menu too (README §3, `setLookAndFeel`): Lauki, in its turn.
 25: with row 24, which goes for GrainBox, StockSynth and Slicer too, in what applies.
+26: Lauki first, then each app with its next version. Sounds there are, in `plugin/tests/data/`: SpinDrum `Rided0.wav`, GrainBox `amiu.aif` and `hole.aif`, SHELL `newset0_0..7.wav` (2.2 MB), StockSynth `music_box.wav`; none in Slicer and Lauki. The owner has not confirmed yet which ones, nor that they may be distributed.
 StockSynth calls `startTimerHz` on every mouse move (`updateCursor`): its field may stop while the mouse moves (README §3, Redraw); to be tried in its turn.
 Master box, 6 px short (found in Clinamen, 26 Dec; seen in the code of all the JUCE bars but Slicer's, not looked at there): seven things in it need six gaps and two sides, `8 * 6`, and `TopBar::resized` has
 `7 * 6`, so the value of Vol touches the right edge. With the next change of each app.
@@ -89,12 +91,6 @@ Noted by the owner, **not decided**: no app builds any of this yet.
   CI, `asan-build.sh`) stay copies, and SYNC.md is still needed for behaviour. Ways: a git submodule (clones and CI must ask for it), or CMake's FetchContent, as
   JUCE already comes (the guide session's thought). Neither tried. To decide: this repo or a small one with only the code. Not before Clinamen is in JUCE and the
   others are up to date.
-- **A sound inside every app** (owner, 26 Dec), so that something sounds when it is opened for the first time. Today none has it: README §5 says that no samples are
-  embedded, and the four presets are silent until a sound is loaded. Clinamen and SonicPen have synthesis. The guide session's proposal: one short sound per app
-  (under about 500 KB), in the library from the first time, as any other, and it can be deleted; not added again to somebody's library or sessions. The app
-  opens stopped, and Play or a click already sounds. To solve: a session keeps the path of its samples and this one has none, so mark it as built in.
-  Sounds there are, in `plugin/tests/data/`: SpinDrum `Rided0.wav`, GrainBox `amiu.aif` and `hole.aif`, SHELL `newset0_0..7.wav`, StockSynth `music_box.wav`; none in
-  Slicer and Lauki. To decide by the owner: which sound in each one, and that it may be distributed.
 
 ## Notes for an app's turn
 
