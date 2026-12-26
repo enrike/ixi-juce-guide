@@ -440,9 +440,19 @@ int main (int, char** argv)
         run (0.5, 8.0, false, in, o);
         check (same (in, o, 0), ("limiter " + hz + "off: untouched, as late").toRawUTF8());
         ixi::Limiter lim; lim.prepare (rate);
-        std::vector<float> a ((size_t) rate * 8, 0.5f); a[100] = 4.0f;
+        std::vector<float> a ((size_t) rate * 30, 0.5f); a[100] = 4.0f;
         lim.process (a.data(), nullptr, (int) a.size());
         check (juce::exactlyEqual (a.back(), 0.5f) && ! lim.acting() && ! lim.empty(), ("limiter " + hz + "after a peak it goes back all the way; mono").toRawUTF8());
+        // it does not pump: peaks 6 dB over, 4 a second, on a steady sound. Between them the volume hardly comes up
+        {
+            ixi::Limiter p; p.prepare (rate);
+            std::vector<float> s ((size_t) rate * 6, 0.25f);
+            for (size_t i = 0; i < s.size(); ++i) if (i % (size_t) (rate / 4) < (size_t) (rate / 20)) s[i] = 2.0f;
+            p.process (s.data(), nullptr, (int) s.size());
+            float lo = 1.0f, hi = 0.0f;
+            for (size_t i = (size_t) (rate * 4); i < s.size(); ++i) if (s[i] < 0.3f) { lo = juce::jmin (lo, s[i]); hi = juce::jmax (hi, s[i]); }
+            check (hi / lo < 1.26f, ("limiter " + hz + "between peaks the volume moves less than 2 dB: " + juce::String (juce::Decibels::gainToDecibels (hi / lo), 2)).toRawUTF8());
+        }
         std::vector<float> z ((size_t) late + 1, 0.0f); lim.process (z.data(), nullptr, (int) z.size());
         check (lim.empty(), ("limiter " + hz + "empty after its 3 ms").toRawUTF8());
     }
