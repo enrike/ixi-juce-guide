@@ -697,7 +697,8 @@ The whole state of the app can be saved as a session and switched live.
 - **File**: JSON with `"app": "<App>"`, a schema version, all settings, and the samples:
   `samples: [{path, name}]` + `activeSample`. Suggested name `<app>-<sample>-<date>.json`
   (lower-case app name first, so sessions of different apps are told apart).
-- Sessions whose `"app"` is another app are refused (files without `"app"` are accepted).
+- Sessions whose `"app"` is another app are refused (files without `"app"` are accepted). An app that changed
+  its name opens its old ones too: `SessionStore::olderNames` (Clinamen, `{ "Circles" }`).
 - Loading samples: absolute path if it exists, else by name **next to the session file**; missing
   ones are reported in a toast. If exactly those files are already loaded, nothing is
   reloaded (switching stays instant).

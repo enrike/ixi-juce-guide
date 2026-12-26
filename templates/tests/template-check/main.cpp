@@ -22,6 +22,17 @@ int main (int, char** argv)
     auto mk = [] (const char* app) { auto* o = new juce::DynamicObject(); o->setProperty ("app", app); o->setProperty ("boxes", juce::Array<juce::var>()); return juce::var (o); };
     check (store.isSessionObject (mk ("Slicer")), "own session accepted");
     check (! store.isSessionObject (mk ("Lauki")), "other app's session refused");
+    {
+        ixi::SessionStore renamed ("Clinamen"); renamed.apply = [] (const juce::var&, const juce::File&) { return true; };
+        const auto old = out.getChildFile ("old-name.json"); old.replaceWithText (juce::JSON::toString (mk ("Circles")));
+        int at = -1;
+        renamed.importFiles ({ old }, at);
+        check (renamed.messageIsError, "an older name of the app: refused if the app does not say it");
+        renamed.olderNames = { "Circles" };
+        renamed.importFiles ({ old }, at);
+        check (! renamed.messageIsError && at == 0, "an older name of the app: its sessions open");
+        check (renamed.isSessionObject (mk ("clinamen")) && ! renamed.isSessionObject (mk ("Lauki")), "an older name: the present one too, the others not");
+    }
     check (store.suggestedFileName ("My Drums!.wav").startsWith ("slicer-my_drums_-"), "suggested file name");
     store.sessions["a.json"] = { out.getChildFile ("a.json"), mk ("Slicer") };
     store.sessions["b.json"] = { out.getChildFile ("b.json"), mk ("Slicer") };
