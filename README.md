@@ -804,6 +804,8 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   - **"Absent = on" needs a line of its own**, as with any parameter added later: `APVTS::replaceState` leaves a parameter that the old state does not have with the value it
     had. With the limiter off, opening an older project in the same instance left it off. Set each parameter missing in the state to its default before `replaceState`
     (StockSynth, `readState`).
+  - **It must not pump** (owner, by ear, in StockSynth, 26 Dec 2026; the first version recovered at one speed, 400 ms). Now it comes back fast from a single peak and slowly
+    while there are many. With 16 loops far over 0 dBFS the volume moves about half as much as before. Far over, it always moves a little: the cure is a lower Vol.
   - An app that stops computing when nothing sounds goes on until `empty()`.
   - Clinamen keeps its own (-1 dBFS, always on; owner, by ear) until it is looked at.
 - Parameters through `AudioProcessorValueTreeState`; changes from the UI with

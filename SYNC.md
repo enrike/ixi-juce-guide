@@ -52,7 +52,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 27: seen in the code of the six apps. Rare: the host has to save in the instant in which a state that it has just given is being applied. With the next version of each app. Clinamen has its fix in `juce-port`, not on GitHub yet.
 29: the same line is in the `SampleRecorder.cpp` of Slicer, Lauki, SpinDrum, GrainBox and StockSynth. SHELL records in its engine and does not have it: only the held `R`, which none of the six guards. Clinamen has the fix in its port.
 30: Clinamen has its own, -1 dBFS and always on; in its port, whether it takes the common one is for the owner. 31: with the next version of each app.
-StockSynth, part 1 (26 Dec): `next-version-6` eff6e42, and row 9 in `session-presets` 92d7a14, on top of it. Not tried by the owner yet; nobody has listened to the limiter.
+StockSynth, part 1 (26 Dec): `next-version-6` eff6e42, and row 9 in `session-presets` 92d7a14, on top of it. Tried by the owner on 26 Dec: all right but the limiter, that pumped (`Limiter.h` changed), and sampling the output again and again, that comes back lower each time (README §6, SAMPLING, Gain).
 Master box, 6 px short (found in Clinamen, 26 Dec; seen in the code of all the JUCE bars but Slicer's, not looked at there): seven things in it need six gaps and two sides, `8 * 6`, and `TopBar::resized` has
 `7 * 6`, so the value of Vol touches the right edge. With the next change of each app.
 Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its repository (before, `enrike/Circles`: GitHub redirects). Its `web/` is closed at 213b879, the reference for the port to JUCE.
