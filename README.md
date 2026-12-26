@@ -261,8 +261,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     own key (`G`).
   - Keys **`V`** (used by none of Lauki, Slicer, SpinDrum, GrainBox, StockSynth, Clinamen; SonicPen and Shell to be checked) and `F11` (macOS
     keeps it for itself), both in and out.
-  - **`Esc` must not cut the sound when it only leaves**: it cancels a drag or closes a menu or Help first, then leaves full screen, and only the
-    next one does what it does in the app (stop all).
+  - `Esc` leaves it, and the sound goes on: see "Esc never stops the sound" below. One press held down does not go on to the next step.
   - A way out always in sight: a toast on entering ("Full screen · Esc or V: back"), and a button "Exit Full Screen" at the top right
     that shows only while the pointer is within 60 px of the top and nothing is being dragged.
   - Not saved, neither in the session nor in the plugin state: an app always opens with its controls.
@@ -388,9 +387,18 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   sections, "Settings & top bar", "Shortcuts", and an "about" footer (GPL, ixi audio,
   dedication). Updated **in the same commit** as every behaviour change. (Slicer draws it as a
   formatted overlay; Lauki as plain text with upper-case section titles.)
+- **`Esc` never stops the sound** (owner, 26 Dec 2026; before, it stopped all in most apps): pressed by mistake, for instance thinking that
+  something is selected, it would leave a concert in silence. Each press does one thing, the first of these that applies:
+  1. cancels what is being dragged or carried; 2. closes the menu, the message or Help; 3. leaves a text box, keeping the selection;
+  4. leaves full screen; 5. clears the selection; 6. nothing.
+  - It stops nothing else either: no movements, no recording, no sampling. It does not delete anything.
+  - The sound is stopped with the app's own button and key (Play / Stop, Space...). An app where `Esc` was the only way to silence everything
+    gets a button for that first (Lauki).
+  - Change with it: Help (text and key list), tooltips, the app's docs and the tests. Test: with sound on, `Esc` in each of the cases, and
+    then several times more: it goes on sounding. The keys must go on working after it (§10).
 - **Keyboard / mouse** (keep the same meaning in every app where it applies): Space = play/stop
-  (Slicer) or move mode (Lauki: tap toggles, hold = move while held); `G` guides; `V` full screen; `Esc` closes
-  Help / stops all; `R` = Sampling on / off (SAMPLING card: "● Sample (R)" / "■ Stop (R)"; same key in
+  (Slicer) or move mode (Lauki: tap toggles, hold = move while held); `G` guides; `V` full screen; `Esc` leaves
+  or deselects (next point); `R` = Sampling on / off (SAMPLING card: "● Sample (R)" / "■ Stop (R)"; same key in
   every app with sampling — Slicer moved its Scramble Layers from R to L); Del/Backspace deletes the selection; Shift (also Ctrl/Cmd in Lauki) + click
   adds to the selection; drag on empty space = box selection; right button on an item = its context
   menu (click) or copy its sound (drag), below.

@@ -72,3 +72,4 @@ What is wrong with it:
 
 1. Does a sweep stop the loops it crosses?
 2. With several pads selected, does a click start them all?
+- **Esc never stops the sound** (README §3, owner, 26 Dec): today `Esc` is Stop All, and no button for it was found. First a "Stop All" button, then `Esc` changes.
