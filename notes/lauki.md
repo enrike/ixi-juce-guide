@@ -7,7 +7,7 @@ From the owner, 25 Dec. Lauki has not been told yet; when its turn comes they go
 3. **Playhead** always, in every mode, unless Pad animation is off. Now: only in loops.
 4. **Playhead and Gap in Reverse**: the gap runs from right to left too. Now: always left to right.
 5. **Gap without a switch**: 0 is off. Now: it has none; the switch on that line is Loop's, and it looks like Gap's. Set them apart.
-6. **Detune**: only some cents. Now: up to ±12 st. Circles: ±100 cents, after the Grid. Sessions with more: limited to the new maximum (they may sound different, owner).
+6. **Detune**: only some cents. Now: up to ±12 st. Clinamen: ±100 cents, after the Grid. Sessions with more: limited to the new maximum (they may sound different, owner).
 7. **Lock**: only PAN and PITCH, no on / off; both on is the old Lock. Sessions keep `locked`. If it stays, propose it for the guide (Mute and Lock in one line).
 8. **Move mode**: something simpler than Space? Now: M, the button, a tap on Space, holding Space, or the middle button. Proposal, not the owner's: Ctrl / Cmd + drag
    on a pad moves it, without a mode (Ctrl / Cmd + click still selects), and the tap on Space goes. Not Alt: many Linux desktops move the window with it.

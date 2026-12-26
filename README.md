@@ -77,6 +77,8 @@ The working rules for this are in §1, "Stay in sync".
   - The other sessions only read this repo: no branches, commits, pull requests or merges here, even for a typo. They tell the user
     what they propose and send it with `send_message`: what, why, in which app and commit it can be seen, and the text or code if there is any.
   - If the user asks an app's session for a change in the guide, it passes the request on to the guide session, saying so.
+  - It pushes its branches without asking, asks before merging, and joins small changes in one merge a day, unless an app needs one sooner.
+    The apps write to it when something is pushed to try and when it is merged, with their proposals together in one message.
   - The guide session agrees it with the user, makes the change on a branch, tests the templates, merges when the user says so
     and tells the apps, once, when it is in `main`.
 - **Stay in sync** (owner, 24 Dec 2026: no app goes its own way; there are common guidelines and all follow them):
@@ -239,7 +241,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
 - **Side panel** on the right, in cards (SAMPLES, …, SAMPLING, SESSIONS, SETTINGS), with a scroll bar if it does not
   fit. "Hide Panel" hides it. The last ones are always **SAMPLING, SESSIONS, SETTINGS**, in that order (owner, 24 Dec 2026; before, SESSIONS and
   SETTINGS were one card, SETTINGS & SESSIONS); sample buttons live in the card with the Sample menu, not in Settings.
-- **Cards that fold** (owner, 24 Dec 2026; first in Circles): SAMPLING, SESSIONS and SETTINGS, which are used now and then, so that the panel is not so long.
+- **Cards that fold** (owner, 24 Dec 2026; first in Clinamen): SAMPLING, SESSIONS and SETTINGS, which are used now and then, so that the panel is not so long.
   - A click anywhere on the **title line** opens or closes the card. A small triangle (8 px) before the title: ▸ closed, ▾ open. Closed, only that line is left.
   - Closed, the line still tells what matters: SAMPLING keeps its meter and its READY / WAITING / ● REC badge; SESSIONS a badge with the name of the
     session (without `.json`, cut with … if long), "None selected" or "No sessions"; SETTINGS a badge with the scale or the grid, none when it is Off.
@@ -249,15 +251,15 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - `R` samples with the card open or closed, and does not open it.
   - An app whose centre is sampling (SHELL) may leave SAMPLING always open. A floating SAMPLING card, opened from the top bar, was tried and dropped: it
     covered other cards, and the bar has no room in narrow windows.
-  - Code: Circles `web/index.html`, `foldCards`, classes `.folds`, `.foldhead`, `.foldbody`, `.foldtag`.
+  - Code: Clinamen `web/index.html`, `foldCards`, classes `.folds`, `.foldhead`, `.foldbody`, `.foldtag`.
     JUCE: `FoldHead` in `templates/look/IxiUiKit.h` (the title line: triangle, title, click; `alsoOn` for the meter and the badges over it);
     SpinDrum `ui/InspectorComponent.cpp` (`fold` in `resized`, `syncFolds`, `syncFoldBadges`). It does not take the keyboard focus: a click on a
     plain component of the panel would give it to the first menu, which then eats the arrow keys.
-- **Full screen** (every app with a field; asked by the owner, Dec 2026; first in Circles, `setFull` in `web/index.html`): only the
+- **Full screen** (every app with a field; asked by the owner, Dec 2026; first in Clinamen, `setFull` in `web/index.html`): only the
   field is left, for playing live, projecting or recording video.
   - It hides the top bar and the side panel. Mouse, menus, shortcuts, Help and toasts go on working. The guides stay: they have their
     own key (`G`).
-  - Keys **`V`** (used by none of Lauki, Slicer, SpinDrum, GrainBox, StockSynth, Circles; SonicPen and Shell to be checked) and `F11` (macOS
+  - Keys **`V`** (used by none of Lauki, Slicer, SpinDrum, GrainBox, StockSynth, Clinamen; SonicPen and Shell to be checked) and `F11` (macOS
     keeps it for itself), both in and out.
   - **`Esc` must not cut the sound when it only leaves**: it cancels a drag or closes a menu or Help first, then leaves full screen, and only the
     next one does what it does in the app (stop all).
@@ -277,17 +279,17 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     - V held repeats: ignore the key until it is released (`KeyPress::isCurrentlyDown`), or it goes in and out.
     - Check the real Standalone with `templates/scripts/full-screen-check.sh` (KWin and openbox): normal and maximised window, closing in full
       screen. Checked that way in Slicer; macOS, Windows and several displays not tried yet.
-  - The field changes its proportions, as with Hide Panel: where distances matter (Circles: the volume of a pad), the sound may change
+  - The field changes its proportions, as with Hide Panel: where distances matter (Clinamen: the volume of a pad), the sound may change
     a little.
 - **Side panel measures** (owner, Dec 2026; taken from Lauki's and SpinDrum's `InspectorComponent::resized`, where
   they were until now only in the code). The spaces between widgets are equal; px:
-  - **Panel**: 24 % of the window's width, 290 to 350 (SpinDrum and Circles: 25 %, 300 to 350); 8 at the sides of the
+  - **Panel**: 24 % of the window's width, 290 to 350 (SpinDrum and Clinamen: 25 %, 300 to 350); 8 at the sides of the
     cards (Slicer 6), **6 above the first card and between cards**.
   - **Card**: `paintCard` (white, 1 px `line` border, radius 4); padding **8 above and below, 10 at the sides**
     (Slicer 8). Title (`Heading`) 14 high, then 6. A badge in the title row: 16 high, on the right.
   - **Between the widgets of a card: 5**, vertically; **6** between widgets on the same row. Separator
     (`paintSeparator`): a 1 px line with 5 on each side (11 in all; Lauki and SpinDrum add `6 + 5`).
-  - **Sliders in a row are closer together: 1, not 5** (owner, Dec 2026; first in Circles), so 21 from one slider to the next. Only between two
+  - **Sliders in a row are closer together: 1, not 5** (owner, Dec 2026; first in Clinamen), so 21 from one slider to the next. Only between two
     slider rows (label, slider, value) that are next to each other; from a slider to a switch, a menu, a button or a separator it is still 5. A
     hidden row does not count. In a web page: `.row:has(> input[type=range]) + .row:has(> input[type=range]) { margin-top:-4px }`.
   - **Sliders move pixel by pixel** (owner, 24 Dec 2026): each pixel of the track gives its own value, with no jumps, for the thumb and for what is heard.
@@ -299,7 +301,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - **Heights**: buttons 24, the big button of a card (Sample) 26, small buttons 20 (`Full` 18), menus 22 (the Sample
     menu may be 24), sliders 20, two-segment switches 76 x 20 (in JUCE, rows of 24 with the switch 2 px down).
     Exception: Slicer has more cards, so its buttons are 22 (big 24), and in short windows it has a compact layout.
-  - **Mute and Lock share one line** (owner, Dec 2026; first in Circles) in the card of the selected item, where the app has both: two halves
+  - **Mute and Lock share one line** (owner, Dec 2026; first in Clinamen) in the card of the selected item, where the app has both: two halves
     with 18 between them, Mute on the left and Lock on the right, each with its label on the left and its 76 x 20 switch on the
     right. No state pill next to them (there is no room: about 114 px per half in a 290 px panel); MUTED / LOCKED go with the
     card's other badges. Any other switch keeps its own line. An app without Lock (SpinDrum) keeps Mute alone on its line.
@@ -307,18 +309,18 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     (62, `RegionSection`), Pitch Range (label 16, slider 21, scale 12).
   - Put these numbers in constants (`cardGap`, `cardPad`, `btnGap`, `btnH`...) and lay out with small helpers (`head`,
     `row`, `sep`, `two`), not with a number per widget. In a web page: one flex column per card with `gap: 5px` and
-    no margins on single widgets, but for the sliders in a row (Circles).
+    no margins on single widgets, but for the sliders in a row (Clinamen).
   - Check: measure the spaces (component bounds, or `getBoundingClientRect` in a page), not by eye.
     Reference: the old SETTINGS & SESSIONS card without the app's own switches was ~202 high.
-- **What the item cards act on: the selected items, or all of them when none is selected** (owner, Dec 2026; first in Circles). It goes for every
+- **What the item cards act on: the selected items, or all of them when none is selected** (owner, Dec 2026; first in Clinamen). It goes for every
   card whose controls belong to an item (its volume, Mute, Lock, sample, sound source...), in the panel's own words (pads, spins, boxes):
   - The **badge** on the right of the title row says it: `PAD #1`, `3 PADS`, `ALL PADS`. When it is every item (none selected, or all of them) the
     badge lights up: solid amber (`#d97706`) with white text, a little bigger (11 px). Only the badge: the card stays white (the whole card in amber was
-    tried in Circles; owner: not needed). With a single item the title may keep the number and the badge the name of its sound.
-  - **The colour of the item** (owner, Dec 2026; first in Circles): where items have their own colour on the stage, the item's card (PAD, SPIN...) shows it
+    tried in Clinamen; owner: not needed). With a single item the title may keep the number and the badge the name of its sound.
+  - **The colour of the item** (owner, Dec 2026; first in Clinamen): where items have their own colour on the stage, the item's card (PAD, SPIN...) shows it
     before its title, as a solid 14 x 14 square, corners 3. With two or three selected, one square per colour, 9 wide, 2 apart (a colour that repeats, once).
     With more than three, or ALL PADS, none: it says nothing then. Only in that card, not in the others that have the badge. Do not colour the
-    badge: an amber item would read as ALL PADS. Reference: Circles, `padCols`.
+    badge: an amber item would read as ALL PADS. Reference: Clinamen, `padCols`.
   - **Volume of more than one item is relative**: the slider shows the loudest and moves them all, keeping their differences in dB, so that a touch does
     not flatten the mix. Remember the differences while nothing else changes those volumes: items that reached -60 dB come back to their place.
     Double-click: all of them to the default. The other sliders and menus give the same value to all.
@@ -328,7 +330,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     copying every item makes no sense.
   - **Delete / Kill** (the button) also follows the badge. Selected items go at once; all of them, because none is selected, ask first ("Sure?", 3 s).
     Clicks less than 0.6 s apart do not count for that, so deleting items one after another never ends in all of them, nor does a double click.
-    The **Del key only deletes selected items**. The card with these buttons has the badge too (Circles, PAD CONTROL).
+    The **Del key only deletes selected items**. The card with these buttons has the badge too (Clinamen, PAD CONTROL).
   - Without items the cards are disabled.
   - The values also stay for the next item created, where the app already did that.
   - State on 24 Dec 2026: Lauki disables the card with none selected and says "(+2 sel.)"; StockSynth disables Mute and gives a sample to the boxes that
@@ -336,7 +338,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     Its exceptions (owner's OK): with no spins the card stays on (NEW SPINS) and prepares the first one; a sound loaded or recorded
     with none selected, and the number keys, only set the next spins.
     GrainBox (its cards belong to a space) and Slicer (all the layers share one sample) only where a control belongs to an item.
-  - Reference: Circles `web/index.html` (`sourcePads`, `forPads`, `setVolumes`, `refreshPanel`, `#padSource`).
+  - Reference: Clinamen `web/index.html` (`sourcePads`, `forPads`, `setVolumes`, `refreshPanel`, `#padSource`).
   - JUCE (first in SpinDrum: `Model::cardSpins`, `setGainDb`; `InspectorContent::syncFromModel`), with `templates/look/IxiUiKit.h`:
     - Badge: `Badge::Tone::all`. Its width changes with the text: set the bounds again after `set`.
     - Switch: `SegmentedToggle::setMixed()` when the items differ, `setState` when they agree.
@@ -469,8 +471,8 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     At least 1 % long (`kMinGap = 0.01`).
   - Under it, three mono 9 px labels (3 px gap): `In 2.80s (35%)` (left), `Dur: 2.00s` (centre, blue
     `#1d4ed8`), `Out 4.80s (60%)` (right). Whole section: `RegionSection::kHeight` = 62 px.
-  - **Nothing selected, and Region needs one item: it says so** (owner, Dec 2026; first in Circles, where a Region only greyed out looked broken):
-    `setHint ("Select a pad")`, each app with its own word ("Select a spin"), "No pads" without any; `setHint ({})` when there is one. The text goes in
+  - **Nothing selected, and Region needs one item: it says so** (owner, Dec 2026; first in Clinamen, where a Region only greyed out looked broken):
+    `setHint ("Select a pad")`, each app with its own word ("Select a spin"), "No pads" without any (not in SpinDrum: with no spins its card prepares the first one, Region too); `setHint ({})` when there is one. The text goes in
     place of the waveform and the handles (12 px, slate 600, centred), the rest at 45 %, no mouse. The app's own dimming or disabling of Region goes.
     Not where Region always has something to act on: Slicer (one sample), GrainBox (the active space), SHELL (all the shapes).
   - The app owns the values: `setValues (start, end, seconds)` from its sync / timer, `editor.setPeaks (id,
@@ -479,9 +481,9 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     Session `clip: {start, end}` (Lauki stores it per pad as `trimStart` / `trimEnd`); `reset to default`
     and `new session` go back to 0..1. Playheads left outside a new region jump into it (§6); in a granular
     app grains wrap inside the region.
-  - Adapt where the field shows the sample: in Circles the field shows only the region and a circle's x is
+  - Adapt where the field shows the sample: in Clinamen the field shows only the region and a circle's x is
     its place inside it.
-- **Pitch grid** (Lauki and Slicer; Circles prototype). **Only where it makes sense**: an app with a
+- **Pitch grid** (Lauki and Slicer; Clinamen prototype). **Only where it makes sense**: an app with a
   pitch axis on the field. It may need **adapting to the app being built** — keep the shared parts
   (names, scales, maths, drawing, texts) and write the adaptation in the app's `docs/DECISIONS.md`.
   - Selector **Grid**: `Off` (free), `Cents` (the tick marks of the ruler: 10 cents, or 50 when the
@@ -519,7 +521,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     `"minpenta"`).
   - Code: `templates/snippets/PitchGrid.h` (no JUCE, used by the DSP and the UI); drawing in Lauki's
     `ArenaComponent::buildGrid`.
-  - Example of an adaptation (Circles prototype): the circles travel by themselves and are never dropped
+  - Example of an adaptation (Clinamen prototype): the circles travel by themselves and are never dropped
     on the pitch axis, so the grid acts on the pitch of the grains instead of on positions, and Cents
     rounds the sounding pitch to the ruler's tick.
 - **SESSIONS and SETTINGS cards** (the last two of the side panel; both fold, see "Cards that fold" above).
@@ -540,7 +542,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
      (`backgroundColor` in Lauki, `bgColor` in Slicer: **new apps use `backgroundColor`**) and reset by
      `reset to default`. *Guides* button: "Hide Guides (G)" / "Show Guides (G)", `active` style while
      the guides are hidden, a toast or status line when it changes; same as the `G` key.
-  4. **Background image** (owner, Dec 2026; **every app with a field**; first in Circles). The user puts a picture of theirs behind the field: a
+  4. **Background image** (owner, Dec 2026; **every app with a field**; first in Clinamen). The user puts a picture of theirs behind the field: a
      score, a graphic score, a map, a photo, a drawing to play over. It is only seen: it never controls the sound.
      - *Row Image*, under Background: label + a button, `Load Image` (with an image: its file name, cut with "…"; a click chooses another) + `×` (danger,
        22 px) that removes it. With an image, two more rows: **Amount** (0 to 100 %, starts at 35 %, double-click = 35 %) mixes it with the background
@@ -557,7 +559,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
        session, so that saving again does not lose it; the row shows the name and `×`. Load and scale it off the message and audio threads;
        in memory, no larger than the screen needs.
      - Sessions already saved with the copy inside (`data`, no `path`) still open and show it, and keep it when saved again. No new ones are made.
-     - **Circles is the exception** (owner): a web page cannot see paths, so its sessions keep a reduced copy, `image: { name, id, amount, fit, data }`:
+     - **Clinamen is the exception** (owner): a web page cannot see paths, so its sessions keep a reduced copy, `image: { name, id, amount, fit, data }`:
        a data URL of up to 1600 px and about 600 000 characters, each image once in the state. Pictures that *are* the sound (SonicPen's drawings
        and photos) are not a background: they stay inside the session.
      - `reset to default` and `new session` remove it, like the background colour.
@@ -568,7 +570,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
        (`BackImage::resample`, from Slicer). JUCE's high quality filter looks only at the nearest pixels: some lines nearly vanish, others come out black.
      - *Folders* dropped on the window: ignore the pictures inside (sample folders often bring a cover).
      - *Ink*: guides and texts go white or black by the colour and the image together, not only by the colour.
-     Code: Circles `web/index.html` (`backLayer`, `loadImage`, `setImage`, `keepImages`). JUCE: `templates/look/BackImage.h` (`load` a file, `unpack` the
+     Code: Clinamen `web/index.html` (`backLayer`, `loadImage`, `setImage`, `keepImages`). JUCE: `templates/look/BackImage.h` (`load` a file, `unpack` the
      copy of an older session, `draw`); SpinDrum `Model.cpp` (`loadFieldImage`, `imageFromJson`).
   5. Then the app's own switches (Lauki: Loop crossfade, Pad animation), as two-segment toggles.
   6. `reset to default` at the end, on the right: it resets the settings, not the sessions.
@@ -701,12 +703,12 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   `samples`, `activeSample`, every sample index, name and path (also per item: SHELL's `buffer`) and the background image.
   No paths or names from anybody's computer.
 - **The user's background image stays too**, with its Amount and Fit: a session without `samples` and without `image` does not touch it. A normal session
-  without an image removes it, as before. (First in Circles.)
+  without an image removes it, as before. (First in Clinamen.)
 - **No samples: the user's sound stays.** A session without the `samples` key keeps the library, and each item keeps the sound it has;
   an item without one takes the active sample. An app that makes its items again goes by number: the new item 1 takes the sound of the
   item 1 there was. With nothing loaded, the items that need a sample are silent and the toast says so
   ("Preset "1 Calm" loaded. Load a sample to hear it."). It must be true: the first sound loaded or recorded after that goes to **all** the
-  items of the preset without a sound, also where a sound loaded with none selected is only for the next items (SpinDrum). Items with a synthetic source (Circles, SonicPen...) sound at once.
+  items of the preset without a sound, also where a sound loaded with none selected is only for the next items (SpinDrum). Items with a synthetic source (Clinamen, SonicPen...) sound at once.
   **Check this in `applySessionJson`**: in GrainBox, StockSynth and SHELL a session without samples emptied the items. GrainBox,
   StockSynth and SpinDrum always write `samples`, even when empty, so their own sessions behave as before; check it in the other apps. SHELL has no
   `samples` key, only a `buffer` per shape: it is written even when empty, so there a shape without the `buffer` key keeps its sound.
@@ -761,7 +763,7 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   source**, applied before the meter and Start at (what they show is what is recorded). An item plays its sample below
   its own level (item volume, headroom, pan law, master), so each time the app's output was sampled and played again it came back
   quieter. So the default of the two sources with the app's output **is that loss, in dB** (measure it: one item at its
-  default volume, pan centre, default master; Circles 12.4), and 0 dB for the inputs. Check: sample
+  default volume, pan centre, default master; Clinamen 12.4), and 0 dB for the inputs. Check: sample
   the output into the item that plays it four times in a row; the level must stay within 1 dB. **Into selected** switch (off: armed for the next item clicked;
   on: to the selected items, see §3). Button "Sample" / "■ Stop (R)", shortcut `R`. Every recording is
   written while it records (`ThreadedWriter`, **32-bit float WAV**, so output above 0 dBFS never clips)
@@ -1048,7 +1050,7 @@ its `docs/DECISIONS.md`. The guide session adds a row whenever something new bec
 | Region (Start / End), as Lauki: Full, In / Dur / Out | **every app that works on a sample, by default** | §3, `templates/ui/RegionEditor.h` |
 | Pitch grid (Off / Cents / Scale / Harmonic), numbered references always in view (at least 3 in any Pitch Range; exception: GrainBox with the grid Off) | apps with a pitch axis | §3, `templates/snippets/PitchGrid.h` |
 | SESSIONS card, and SETTINGS card: Pitch Range + Grid (exceptions: GrainBox, SonicPen), Background (no hex), Hide Guides | always (parts as they apply) | §3, §5 |
-| Background image (a score, a map, a photo...): Image, Amount, Fit in SETTINGS; dropped on the window; linked in the session, like the samples (Circles: a copy); in the help | **every app with a field** | §3, `templates/look/BackImage.h` |
+| Background image (a score, a map, a photo...): Image, Amount, Fit in SETTINGS; dropped on the window; linked in the session, like the samples (Clinamen: a copy); in the help | **every app with a field** | §3, `templates/look/BackImage.h` |
 | Sessions: JSON, list in the state, Save / Import / × / new / reset | always | §5, `templates/session/` |
 | Four presets: 1 Calm, 2 Rhythm, 3 Melody, 4 Extreme; without samples, they keep the user's | always | §5 Presets, `templates/session/SessionStore.h` (`addPreset`) |
 | Standalone: Options menu, maximise / restore, start size, reopens with its state | always (JUCE) | §4, `templates/standalone/` |
@@ -1067,7 +1069,7 @@ its `docs/DECISIONS.md`. The guide session adds a row whenever something new bec
 
 ## 13. Web prototypes
 
-Before porting an idea to JUCE it may be tried as a web page (Circles started like this). Same look and
+Before porting an idea to JUCE it may be tried as a web page (Clinamen started like this). Same look and
 behaviour as the apps, so the port only translates code:
 
 - One self-contained `web/index.html` in the app's repo (no build step, no CDN): it opens from
