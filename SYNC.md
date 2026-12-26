@@ -43,7 +43,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 22: no hurry: it goes with the next change of each app (SpinDrum, GrainBox, SHELL and Clinamen: with row 21).
 24: Lauki has no `copy ... to` in its menu: its pads show neither name nor number on the field; the right-drag copies. StockSynth: whether the drag makes sense with its boxes, to be looked at in its turn.
 25: with row 24, which goes for GrainBox, StockSynth and Slicer too, in what applies.
-26: Lauki has it, with a sound generated for tests: no release until the owner chooses the real one. Then each app with its next version. Sounds there are, in `plugin/tests/data/`: SpinDrum `Rided0.wav`, GrainBox `amiu.aif` and `hole.aif`, SHELL `newset0_0..7.wav` (2.2 MB), StockSynth `music_box.wav`; none in Slicer and Lauki. The owner has not confirmed yet which ones, nor that they may be distributed.
+26: Lauki has it (4c5d7fb): `brickslow`, 1.93 s, FLAC, 260 KB, chosen by the owner, who confirmed that it may be distributed. Then each app with its next version. Sounds there are, in `plugin/tests/data/`: SpinDrum `Rided0.wav`, GrainBox `amiu.aif` and `hole.aif`, SHELL `newset0_0..7.wav` (2.2 MB), StockSynth `music_box.wav`; none in Slicer and Lauki. The owner has not confirmed yet which ones, nor that they may be distributed.
 StockSynth calls `startTimerHz` on every mouse move (`updateCursor`): its field may stop while the mouse moves (README §3, Redraw); to be tried in its turn.
 Master box, 6 px short (found in Clinamen, 26 Dec; seen in the code of all the JUCE bars but Slicer's, not looked at there): seven things in it need six gaps and two sides, `8 * 6`, and `TopBar::resized` has
 `7 * 6`, so the value of Vol touches the right edge. With the next change of each app.
@@ -51,7 +51,7 @@ Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its r
 17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
 
-**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL, GrainBox and Lauki are done (row 26 aside); Clinamen (its port to JUCE, branch `juce-port`) now, then StockSynth. Only the app whose turn it is gets notices.
+**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done but for row 26, Lauki with it; Clinamen (its port to JUCE, branch `juce-port`) now, then StockSynth. Only the app whose turn it is gets notices.
 
 ## To think about
 

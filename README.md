@@ -659,6 +659,8 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - One short sound (more only if the app needs it, as SHELL's eight buffers), under about 1 MB in all, as binary data. The owner chooses it and confirms that it may be distributed.
   - The first time the app runs (no saved state), it is in the library and the items have it, so Play or a click sounds. The app opens stopped, as always, at a
     moderate level. A plugin: the same, in a new instance.
+  - The level depends on how many items sound at once: in Lauki a peak of -10 dBFS (at -6, nine loops went over 0). If it loops, no seam: the end of the cut is
+    mixed with what came before its start (Lauki, 60 ms).
   - It is a sample like any other: its name in the menu, it can be deleted, and then it does not come back by itself. It is not added to the library of somebody who
     already used the app, nor to their sessions.
   - Sessions keep the path of each sample and this one has none: write it as built in, with its name, and find it in the binary when opening. An older
