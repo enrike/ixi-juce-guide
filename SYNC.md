@@ -48,7 +48,7 @@ Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its r
 17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
 
-**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done; Clinamen (its port to JUCE, in a new session) now, then Lauki and StockSynth. Only the app whose turn it is gets notices.
+**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done; Clinamen (its port to JUCE, branch `juce-port`) now, then Lauki and StockSynth. Only the app whose turn it is gets notices.
 
 ## To think about
 
@@ -109,5 +109,5 @@ One per app. When an app moves to a new session, the new one tells the guide ses
 | GrainBox | `session_01UHj6KejqEJoYWaCCBxqMcb` |
 | StockSynth | `session_01UHj6KdWtajrJsCfzCHjCEq` |
 | SHELL | `session_01UHj6KbuRc4y8ugakLYxr4A` |
-| Clinamen | `session_01UHj6KdoLnUUqYJMXvDZ7vh` |
+| Clinamen | `session_01UHj6KcmhnA6pzV3X6ZwTtp` |
 | SonicPen | none, set aside. When the owner takes it up again, its session starts with this table and fills in its column (the repo is private) |
