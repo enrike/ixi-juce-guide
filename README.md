@@ -786,7 +786,7 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   Slicer and Lauki move to the common session code first (see "One session code" above).
   Web prototypes: the same four files, inside the page.
 - **Tests**: the four load; with nothing loaded, the first sound loaded afterwards is heard in every item of the preset; none has `samples` or a path; applying one keeps the loaded samples and the sound of the items, and does not touch Play;
-  a state saved before the presets shows them; a removed one stays removed after save / restore; the output of each stays under 0 dBFS.
+  a state saved before the presets shows them; a removed one stays removed after save / restore; the output of each stays under 0 dBFS, measured with the limiter off, or the test always passes.
 - **The user listens to the four** before the merge. The help mentions them in the sessions part.
 
 ---
@@ -801,6 +801,9 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
     it on, so only those that went over 0 dBFS sound different.
   - `setLatencySamples (ixi::Limiter::latency (sampleRate))` in `prepareToPlay`. The delay is the same with it off: the switch makes no click and the host does not have
     to compensate again. Tests that compare the output with a time or a sample must count it.
+  - **"Absent = on" needs a line of its own**, as with any parameter added later: `APVTS::replaceState` leaves a parameter that the old state does not have with the value it
+    had. With the limiter off, opening an older project in the same instance left it off. Set each parameter missing in the state to its default before `replaceState`
+    (StockSynth, `readState`).
   - An app that stops computing when nothing sounds goes on until `empty()`.
   - Clinamen keeps its own (-1 dBFS, always on; owner, by ear) until it is looked at.
 - Parameters through `AudioProcessorValueTreeState`; changes from the UI with
@@ -849,6 +852,7 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   - **From Waiting to Recording by `compare_exchange_strong`**, never a plain `store`: if the user stops while the audio thread is in that block, the store sets
     Recording again after `stop()`, and the card says REC with no file behind until the next `R` (Clinamen, Dec 2026: 1663 of 4000 starts and stops in a test, 0 after).
     `int waiting = (int) State::Waiting; state.compare_exchange_strong (waiting, (int) State::Recording);`
+    Test: 1500 starts and stops against a thread that calls `process()`; none stays in Recording (StockSynth).
   - `R` held repeats: only the first press counts, as with Space and V, or it starts and stops again and again.
 - **Optional audio input** for sampling: a stereo input bus (mono accepted), enabled by default only
   in the Standalone; disabled by default in VST3/LV2 (the host may enable it; not every host feeds an
@@ -868,7 +872,8 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   if it can't be taken (JUCE-based hosts block their message thread while asking for the state:
   an unbounded `MessageManagerLock` deadlocks), getState returns a cached state and setState is
   applied just after on the message thread. Forget that waiting state only when the cache already has it: before,
-  a host that saved at that moment got the old one (Clinamen, Dec 2026). Test: load the LV2 in a
+  a host that saved at that moment got the old one (Clinamen, Dec 2026). Test of that: a listener called while the state is
+  being applied starts a thread that asks for the state, and it has to get the new one (StockSynth). Test: load the LV2 in a
   host, change the sample rate several times (it re-instantiates and calls get/setState from the
   host thread), repeat ~25 times.
 - **Following the host's transport** (apps whose events fall on the song's beat grid; SpinDrum v0.1.x,
