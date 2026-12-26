@@ -103,6 +103,8 @@ Noted by the owner, **not decided**: no app builds any of this yet.
   - Common code for the sound inside the app: `Model.cpp`, `decodeSample`, `addBuiltInSound`, `isBuiltIn`, `builtInOnly`; in sessions its path is `builtin:<name>`.
   - `MultiToggle` (`ui/InspectorComponent`): several independent switches in one control, GATE | LOOP | REVERSE and Lock PAN | PITCH; a short line under the text when it is
     on in only some of the selected items. It would change "Mute and Lock in one line" (§3) where a Lock has axes.
+    StockSynth has copied it for Lock PAN | PITCH (26 Dec, not pushed yet), in one line with Mute; menu words `lock pan`, `lock pitch`; on the item a padlock, or a double arrow
+    along the axis still free. When the owner has tried it there: to `look/IxiUiKit.h`, and the rule to §3.
   - The badge with the sample's name takes only the room that the state badges leave. The playhead also in one-shots, and from right to left in reverse.
 - **Sessions with an image inside** (26 Dec, from Clinamen's port): writing the list of sessions to the state every second took 20 to 190 ms in the message thread. It
   keeps that part already made and makes it again only when it changes (`Model::getListXml`). Only for apps whose sessions may carry the image itself.
