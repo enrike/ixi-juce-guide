@@ -458,6 +458,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   item that is not selected, that item alone. The press selects nothing (the selection may be the target).
   **A small label next to the pointer** says what will happen, "copy sound" or "copy all": it changes as `Shift` is pressed or released during the
   drag, and what counts is what it says at the release. From an item without a sample it always says "copy all".
+  Web: Firefox may open its own menu with `Shift` + right button (Clinamen; not tried): press `Shift` once the drag has started.
   Dropped on empty space or on the source, `Esc`, or a lost mouse-up (no button down for a few timer
   ticks): nothing. Where the items have names or numbers, the menu adds `copy sound to ▸` with them (to
   that one item). First in SpinDrum (`FieldComponent`: `Drag::Sound`, `Model::soundTargets` / `copySound`).
