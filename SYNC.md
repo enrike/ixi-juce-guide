@@ -30,11 +30,12 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 18 | 25 Dec | `BackImage.h`: the thin lines of a score weigh the same | §3 | main | **NO** | main | main | **NO** | main | main | aside |
 | 19 | 25 Dec | After Esc the shortcuts go on working | §10 | - | **NO** | main | main | **NO** | main | - | aside |
 | 20 | 25 Dec | Region says "Select a pad" when none is selected (`RegionEditor.h`) | §3 | - | **NO** | main | - | ? | - | main | aside |
-| 21 | 26 Dec | Esc never stops the sound: cancels, closes, leaves or clears the selection | §3 | ? | **NO** | main | main | **NO** | branch | main | aside |
-| 22 | 26 Dec | Panel and Full Screen: only the icon (`setPanelButton`, `setFullScreenButton` in `IxiUiKit.h`) | §3 | **NO** | **NO** | main | main | **NO** | branch | main | aside |
+| 21 | 26 Dec | Esc never stops the sound: cancels, closes, leaves or clears the selection | §3 | ? | **NO** | main | main | **NO** | main | main | aside |
+| 22 | 26 Dec | Panel and Full Screen: only the icon (`setPanelButton`, `setFullScreenButton` in `IxiUiKit.h`) | §3 | **NO** | **NO** | main | main | **NO** | main | main | aside |
 | 23 | 26 Dec | Play / Stop in the top bar, in every app | §3 | main | **NO** | main | main | main | main | main | aside |
-| 24 | 26 Dec | Item menu: `copy all to`, `stop` / `play`, delete in rose, lower case; right-drag with Shift copies all, with a label | §3 | **NO** | **NO** | main | main | **NO** | branch | main | aside |
+| 24 | 26 Dec | Item menu: `copy all to`, `stop` / `play`, delete in rose, lower case; right-drag with Shift copies all, with a label | §3 | **NO** | **NO** | main | main | **NO** | main | main | aside |
 | 25 | 26 Dec | The right button opens the item menu in every app; double-click mutes where the right button did | §3 | **NO** | main | main | main | **NO** | main | main | aside |
+| 26 | 26 Dec | The field at 60 fps while something moves by itself; the timer changes only when its interval does | §3 | ? | **NO** | **NO** | **NO** | **NO** | main | ? | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has its own; to be looked at.
@@ -42,8 +43,9 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 22: no hurry: it goes with the next change of each app (SpinDrum, GrainBox, SHELL and Clinamen: with row 21).
 23: Lauki in its turn (`notes/lauki.md`).
 24: Lauki in its turn (its menu has no `copy sound to` either). StockSynth: whether the drag makes sense with its boxes, to be looked at in its turn.
-24: look at the colours of the menu too (README §3, `setLookAndFeel`): in the code SHELL does not set them; Lauki, to be looked at in its turn.
+24: look at the colours of the menu too (README §3, `setLookAndFeel`): Lauki, in its turn.
 25: with row 24, which goes for GrainBox, StockSynth and Slicer too, in what applies.
+26: with the next change of each app. StockSynth calls `startTimerHz` on every mouse move (`updateCursor`): its field may stop while the mouse moves, to be tried. SpinDrum and GrainBox call it only when a drag starts or ends.
 Master box, 6 px short (found in Clinamen, 26 Dec; seen in the code of all the JUCE bars but Slicer's, not looked at there): seven things in it need six gaps and two sides, `8 * 6`, and `TopBar::resized` has
 `7 * 6`, so the value of Vol touches the right edge. With the next change of each app.
 Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its repository (before, `enrike/Circles`: GitHub redirects). Its `web/` is closed at 213b879, the reference for the port to JUCE.
