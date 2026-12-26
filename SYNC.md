@@ -106,6 +106,8 @@ Noted by the owner, **not decided**: no app builds any of this yet.
   - The badge with the sample's name takes only the room that the state badges leave. The playhead also in one-shots, and from right to left in reverse.
 - **Sessions with an image inside** (26 Dec, from Clinamen's port): writing the list of sessions to the state every second took 20 to 190 ms in the message thread. It
   keeps that part already made and makes it again only when it changes (`Model::getListXml`). Only for apps whose sessions may carry the image itself.
+- **MIDI in the apps whose items sound by themselves** (26 Dec, from Clinamen's port, not pushed yet): a note turns the Mute of its pad on or off, as the owner chose there.
+  SpinDrum, GrainBox, SHELL and StockSynth say in their CMakeLists that MIDI is unused; whether any of them wants something like it is not asked nor decided.
 
 ## Notes for an app's turn
 

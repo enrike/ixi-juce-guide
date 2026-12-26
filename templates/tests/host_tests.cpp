@@ -192,7 +192,10 @@ struct Runner : private Timer
             {
                 check (inst->acceptsMidi(), "accepts MIDI");
                 check (inst->getTotalNumOutputChannels() == 2, "stereo output");
-                check (inst->getParameters().size() >= 4, String (inst->getParameters().size()) + " parameters exposed");
+                // VST3 has no CC: JUCE adds one parameter for each controller and channel (2080). They are not the app's, and moving them sends CC 120 / 123
+                std::vector<AudioProcessorParameter*> params;
+                for (auto* p : inst->getParameters()) if (! p->getName (64).startsWith ("MIDI CC ")) params.push_back (p);
+                check (params.size() >= 4, String ((int) params.size()) + " parameters exposed");
                 bool finite = true;
                 for (double sr : { 44100.0, 96000.0, 48000.0 })
                     for (int bs : { 64, 1023, 512 })
@@ -204,7 +207,7 @@ struct Runner : private Timer
                     }
                 check (finite, "silence without NaN at 44.1/96/48 kHz and blocks 64/1023/512");
                 // parameters through the host
-                for (auto* p : inst->getParameters()) { p->setValueNotifyingHost (1.0f); p->setValueNotifyingHost (p->getDefaultValue()); }
+                for (auto* p : params) { p->setValueNotifyingHost (1.0f); p->setValueNotifyingHost (p->getDefaultValue()); }
                 MemoryBlock hosted;
                 inst->getStateInformation (hosted);
                 MemoryBlock st = injectState (hosted, makeState (tone));

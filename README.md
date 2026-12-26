@@ -495,7 +495,8 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   the selected items are drawn on top of the others. JUCE: `g.setColour (Colour (0xff2563eb));
   g.drawRect (r.expanded (3.0f), 1.0f); g.setColour (Colours::white); g.drawRect (r.expanded (2.0f), 1.0f);`
   (Replaces Lauki's red 2 px border and Slicer's 2 px #1d4ed8 frame.)
-- MIDI (instrument apps): note 36 = first pad/layer, upward; CC 120/123 = stop all.
+- MIDI (instrument apps): note 36 = first pad/layer, upward; CC 120/123 = stop all. In Clinamen, whose pads sound by themselves, a note turns the Mute of its pad on or
+  off (any channel; velocity and note-off ignored), and CC 120/123 is the Stop of the top bar (owner, 26 Dec 2026, for that app only).
 - Redraw: animation at a fixed **15 fps** (moving things, playheads, meters), **60 fps while
   dragging**. No user setting for it. If the owner sees an app jerky, 60 while something moves by itself (only SHELL, 26 Dec 2026; a frame costs it
   about 0.5 ms); not in the others, SpinDrum looks fine at 15 (owner).
@@ -1003,6 +1004,8 @@ python-xlib XTEST; crops with ImageMagick.
   - *Any, now and then*: a control that a timer updates was read before its tick. Call the tick first.
   - *Top bar*: text is wider on macOS and Windows. Test it some pixels narrower than the smallest window (Lauki: 730 for 760); with no room, "Vol" goes and then its
     slider shrinks.
+- **In VST3 the host sees 2080 parameters more**, "MIDI CC 1|0" and so on: JUCE's way of receiving controllers. A test that moves every parameter sends CC 120 / 123 and
+  the app stops, only in VST3. `templates/tests/host_tests.cpp` leaves them out (Clinamen, Dec 2026).
 - **The host test opens the plugin's editor**: run `ctest` (or the host test) under
   `scripts/run-gui-tests.sh`; without an X display it crashes in JUCE's `XEmbedComponent` right after
   "editor created". (GrainBox.)
