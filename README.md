@@ -176,6 +176,8 @@ The working rules for this are in §1, "Stay in sync".
     rendering, sessions, buttons, state save/restore, editor/help snapshots;
   - **host tests**: a host loads the built **VST3 and LV2 binaries** like a DAW (sample-rate and
     block-size changes, injected state with a sample, MIDI, editor in a real window);
+    - JUCE's LV2 host sends the parameter changes with the next block: process one before giving the plugin a state, or those changes arrive
+      later and overwrite it (Clinamen, Dec 2026).
   - **pluginval** level 5 on the VST3 in CI. Run with `ctest`, under `xvfb-run` on Linux.
   - Print `[ok]` / `[FAIL]` per check. Every bug fix gets a test that fails without the fix.
     Repeat thread-sensitive tests several times: threading bugs only show sometimes.

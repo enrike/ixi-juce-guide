@@ -44,6 +44,8 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 24: Lauki in its turn (its menu has no `copy sound to` either). StockSynth: whether the drag makes sense with its boxes, to be looked at in its turn.
 24: look at the colours of the menu too (README §3, `setLookAndFeel`): in the code SHELL does not set them; Lauki, to be looked at in its turn.
 25: with row 24, which goes for GrainBox, StockSynth and Slicer too, in what applies.
+Master box, 6 px short (found in Clinamen, 26 Dec; seen in the code of all the JUCE bars but Slicer's, not looked at there): seven things in it need six gaps and two sides, `8 * 6`, and `TopBar::resized` has
+`7 * 6`, so the value of Vol touches the right edge. With the next change of each app.
 Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its repository (before, `enrike/Circles`: GitHub redirects). Its `web/` is closed at 213b879, the reference for the port to JUCE.
 17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
