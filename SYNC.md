@@ -40,7 +40,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 28 | 26 Dec | The mouse wheel over a slider scrolls the panel and never changes a value: `wheelOnlyScrolls` (`look/IxiUiKit.h`) | §3 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | - | aside |
 | 29 | 26 Dec | SAMPLING: from Waiting to Recording by `compare_exchange_strong`; `R` held counts once | §6 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | - | aside |
 | 30 | 26 Dec | A limiter at the output, with its switch in SETTINGS (`source/Limiter.h`) | §6 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | own | aside |
-| 31 | 26 Dec | Full build of the release branch before the tag; `concurrency` for each kind of run (`ci/build.yml`) | §8, §7 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | ? | aside |
+| 31 | 26 Dec | Full build of the release branch before the tag; `concurrency` for each kind of run (`ci/build.yml`, `CLAUDE.md`) | §8, §7 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | ? | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has its own; to be looked at.
