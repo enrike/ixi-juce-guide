@@ -30,11 +30,13 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 18 | 25 Dec | `BackImage.h`: the thin lines of a score weigh the same | §3 | main | **NO** | main | main | **NO** | main | main | aside |
 | 19 | 25 Dec | After Esc the shortcuts go on working | §10 | - | **NO** | main | main | **NO** | main | - | aside |
 | 20 | 25 Dec | Region says "Select a pad" when none is selected (`RegionEditor.h`) | §3 | - | **NO** | main | - | ? | - | main | aside |
-| 21 | 26 Dec | Esc never stops the sound: cancels, closes, leaves or clears the selection | §3 | ? | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | aside |
+| 21 | 26 Dec | Esc never stops the sound: cancels, closes, leaves or clears the selection | §3 | ? | **NO** | **NO** | **NO** | **NO** | **NO** | branch | aside |
+| 22 | 26 Dec | Panel and Full Screen: only the icon (`setPanelButton`, `setFullScreenButton` in `IxiUiKit.h`) | §3 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has its own; to be looked at.
 21: read in the code. Slicer's Esc already stops nothing; whether it has a selection to clear, to be looked at in its turn. Now: SpinDrum, GrainBox, SHELL, Clinamen.
+22: no hurry: it goes with the next change of each app (SpinDrum, GrainBox, SHELL and Clinamen: with row 21).
 Clinamen is the new name of Circles (owner, 26 Dec); its repository is still `enrike/Circles`.
 17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
@@ -96,7 +98,7 @@ One per app. When an app moves to a new session, the new one tells the guide ses
 | Guide | `session_01UHj6KeN8Fkw14wf1H3qfT4` |
 | Slicer | `session_01UHj6Kc73b5rcsXCCmu945e` |
 | Lauki | `session_01UHj6KcG1byJV9QZpUWMA9n` |
-| SpinDrum | `session_01UHj6Kbm6J6uYhrpMWRvdDX` |
+| SpinDrum | `session_01UHj6KciVJpNfkMLHj92C6H` |
 | GrainBox | `session_01UHj6KejqEJoYWaCCBxqMcb` |
 | StockSynth | `session_01UHj6KdWtajrJsCfzCHjCEq` |
 | SHELL | `session_01UHj6KbuRc4y8ugakLYxr4A` |

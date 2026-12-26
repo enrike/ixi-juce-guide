@@ -233,11 +233,13 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     `setIcon`), 78 px; tooltip "Play / Stop (Space)". The same in every app (SonicPen too). The editor's
     timer sets text, style and icon **only when the play state changes** (`setIcon` always repaints; Slicer
     was repainting it several times a second while idle).
-  - **Hide Panel**: the panel icon (`panelIcon`: a frame with its right part split off) **and** the text,
-    "Hide Panel" / "Show Panel", 104 px (as Slicer; owner, Dec 2026: the icon alone does not say enough).
-  - **Full Screen**: a text button after Hide Panel, tooltip "Only the field, without the top bar and the panel (V or F11). Esc comes
-    back"; hidden when the bar has no room for it. See "Full screen" below.
-  - Other buttons carry no icon (Rec WAV shows only its blinking dot while recording).
+  - **Panel and Full Screen: only the icon, no text** (owner, 26 Dec 2026: everybody knows them, and the bar gains room and clarity; before, both had
+    text). In this order, the last two of the bar, 32 px wide each, as high as the others. The tooltip says what they do, and the title says it to a screen reader.
+    - Panel (`setPanelButton`): a frame with its right part split off, filled while the panel is shown. Tooltip "Hide the panel" / "Show the panel".
+    - Full Screen (`setFullScreenButton`): the four corners of a frame. Tooltip "Full screen: only the field, without the top bar and the panel
+      (V or F11). Esc comes back". Now it fits in narrow bars; hide it only if there is really no room.
+    - Help says "the panel button" and "the full screen button", with their keys, as no text shows their names. "Exit Full Screen", over the field, keeps its text.
+  - The other buttons carry text and no icon (Rec WAV shows only its blinking dot while recording).
 - **Side panel** on the right, in cards (SAMPLES, …, SAMPLING, SESSIONS, SETTINGS), with a scroll bar if it does not
   fit. "Hide Panel" hides it. The last ones are always **SAMPLING, SESSIONS, SETTINGS**, in that order (owner, 24 Dec 2026; before, SESSIONS and
   SETTINGS were one card, SETTINGS & SESSIONS); sample buttons live in the card with the Sample menu, not in Settings.
