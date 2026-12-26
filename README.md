@@ -232,7 +232,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   "Recording saved to <full path>"; every app, Slicer too since Dec 2026), Help, Panel, Full Screen.
   - **Play / Stop in every app** (owner, 26 Dec 2026; before, only in those with a global transport): the way to stop the sound that is always in sight, in the
     same place, now that `Esc` stops nothing. Stop leaves the app in silence (fades, no clicks) and loses nothing; Play goes on. `Space` does the
-    same, unless the app uses it for something else (Lauki: move; Clinamen: wrap / bounce).
+    same, unless the app uses it for something else (Clinamen: wrap / bounce).
     - SpinDrum: Stop halts the spins and fades out what sounds; Play goes on from where they were. It replaces "Pause all", "Stop all sounds" and the
       PAUSED badge; "Stop sounds (S)", for the selected spins, stays.
     - Lauki: Stop silences everything and remembers the loops that were on; Play starts them again. A click on a pad always sounds, also after Stop.
@@ -411,7 +411,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - Change with it: Help (text and key list), tooltips, the app's docs and the tests. Test: with sound on, `Esc` in each of the cases, and
     then several times more: it goes on sounding. The keys must go on working after it (§10).
 - **Keyboard / mouse** (keep the same meaning in every app where it applies): Space = play/stop
-  (Slicer) or move mode (Lauki: tap toggles, hold = move while held); `G` guides; `V` full screen; `Esc` leaves
+  (Lauki used it to move pads: now Ctrl / Cmd + drag); `G` guides; `V` full screen; `Esc` leaves
   or deselects (next point); `R` = Sampling on / off (SAMPLING card: "● Sample (R)" / "■ Stop (R)"; same key in
   every app with sampling — Slicer moved its Scramble Layers from R to L); Del/Backspace deletes the selection; Shift (also Ctrl/Cmd in Lauki) + click
   adds to the selection; drag on empty space = box selection; right button on an item = its context

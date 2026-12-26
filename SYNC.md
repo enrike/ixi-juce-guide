@@ -51,7 +51,7 @@ Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its r
 17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
 
-**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done; Clinamen (its port to JUCE, branch `juce-port`) now, then Lauki and StockSynth. Only the app whose turn it is gets notices.
+**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done; Clinamen (its port to JUCE, branch `juce-port`) and Lauki now, then StockSynth. Only the app whose turn it is gets notices.
 
 ## To think about
 

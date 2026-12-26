@@ -1,6 +1,6 @@
 # Lauki: notes for its turn
 
-From the owner, 25 Dec. Lauki has not been told yet; when its turn comes they go to its own docs and this file is deleted. "Now" is Lauki's `main` 8642161.
+From the owner, 25 Dec. Its turn: 26 Dec, in a new session. When they are in its own docs, this file is deleted. "Now" is Lauki's `main` 8642161.
 
 1. **Gap**: the piece that comes out on the right has the height of the pad, as if the pad became a rectangle. Now: a bar 10 px high.
 2. **Click on a pad**: Gate, Loop and Reverse, as in the Boss SP-303; see "Starting and stopping a pad" below.
@@ -9,11 +9,12 @@ From the owner, 25 Dec. Lauki has not been told yet; when its turn comes they go
 5. **Gap without a switch**: 0 is off. Now: it has none; the switch on that line is Loop's, and it looks like Gap's. Set them apart.
 6. **Detune**: only some cents. Now: up to ±12 st. Clinamen: ±100 cents, after the Grid. Sessions with more: limited to the new maximum (they may sound different, owner).
 7. **Lock**: only PAN and PITCH, no on / off; both on is the old Lock. Sessions keep `locked`. If it stays, propose it for the guide (Mute and Lock in one line).
-8. **Move mode**: something simpler than Space? Now: M, the button, a tap on Space, holding Space, or the middle button. Proposal, not the owner's: Ctrl / Cmd + drag
-   on a pad moves it, without a mode (Ctrl / Cmd + click still selects), and the tap on Space goes. Not Alt: many Linux desktops move the window with it.
+8. **Moving pads** (decided, owner, 26 Dec): Ctrl (Cmd on a Mac, where Ctrl + click is the right button) + drag on a pad moves it, or the whole selection if it is part of it.
+   Move mode goes: M, its button, the tap and the hold on `Space`. Ctrl / Cmd + click without moving still selects. The drag with the middle button may stay.
+   `Space` is then Play / Stop, as in the other apps. Not Alt: many Linux desktops move the window with it.
 9. **"new pad here" does not exist**, the owner says. The code and the help have it: right-click on an empty place. Try it with real clicks, in the Standalone.
-10. **Polyphony**: how much can it take, and should it be in SETTINGS? Now: 12 pads at once (the original's rule, not a limit of the computer) and 64 voices; Lauki's
-    notes measured 64 stereo voices at about 4.5 % of a core. Proposal, not the owner's: 64 pads, and a setting only if a low limit is wanted as an effect.
+10. **Polyphony** (decided, owner, 26 Dec): 64 pads at once instead of 12, without a setting. The 12 was the original's rule. 64 voices were measured at about
+    4.5 % of a core: measure again with 64 pads. With 64 of 64 the oldest one stops, as now.
 
 ## Starting and stopping a pad
 
@@ -56,25 +57,20 @@ What is wrong with it:
 
 ### The other ways in, to go through with each mode
 
-- **Sweep** (drag across pads): now a sounding loop that the pointer enters **stops**, the others start. Should a sweep ever stop anything? A Gate pad sounds while the
-  pointer is on it. The trail stops the oldest when more than 12 pads are in it.
+- **Sweep** (drag across pads): now a sounding loop that the pointer enters **stops**, the others start. **Decided (owner, 26 Dec): a sweep only starts sounds, it never stops a loop.** A Gate pad sounds while the
+  pointer is on it. The trail stops the oldest when more than 12 pads are in it: see that this limit goes with the 12.
 - **MIDI**: a note is a press, its end counts only with Gate.
 - **The pad menu**: start / stop, whatever the mode; not with Gate.
-- **Shift / Ctrl / Cmd + click** selects without sound. **Move mode**: a press moves, no sound.
+- **Shift / Ctrl / Cmd + click** selects without sound; Ctrl / Cmd + drag moves, without sound.
 - **The first click after loading a sound**: the pad takes it and starts, even if it was sounding.
 - **Changing the mode while it sounds**: now Loop off stops the loop, Momentary (Gate) on stops the pad; Loop on lets the one-shot end. Reverse goes on.
 - **With Gap**: a click in the silence between repetitions counts as sounding, so it stops. Is that what one expects?
 - **With Detune**: a new detune at every start.
-- **The 13th pad**: the oldest one stops, whatever its mode.
-- **Several pads selected**: a click plays only the one clicked. Should it start them all?
+- **The 65th pad**: the oldest one stops, whatever its mode.
+- **Several pads selected**: a click plays only the one clicked (decided, owner, 26 Dec).
 
 - **Esc never stops the sound** (README §3, owner, 26 Dec): today `Esc` is Stop All, and no button for it was found. First the Play / Stop button in the top bar, then `Esc` changes.
 - **Item menu** (README §3, owner, 26 Dec): `copy all to`, and `copy sound to`, which it does not have, if the pads can be told apart; `stop` / `play` instead of `stop all
   sounds`; right-drag with `Shift` copies all, with a label at the pointer.
 - **Play / Stop in the top bar** (README §3, owner, 26 Dec): Stop silences everything and remembers the loops that were on; Play starts them again. A click on a pad always
-  sounds, also after Stop. `Space` stays for moving pads.
-
-### Still to decide
-
-1. Does a sweep stop the loops it crosses?
-2. With several pads selected, does a click start them all?
+  sounds, also after Stop. `Space` does the same as the button.
