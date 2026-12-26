@@ -430,8 +430,13 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
      `stop all sounds`, `pause all`...), and what the app has for the whole field.
   Menus of a part of an item follow the same words: short, lower case, no explanations in brackets (SHELL's vertex: `reset`, `start movement`,
   `stop movement`).
-  **Apps where the right button mutes at once** (GrainBox: the space; StockSynth: the box; Slicer: the layer) have no item menu, on purpose: it is
-  quick while playing, and StockSynth's boxes are hundreds and all alike.
+  **Every app has it, however short** (owner, 26 Dec 2026): the right button never does anything else. GrainBox, StockSynth and Slicer muted at
+  once with it: now `mute` / `unmute` is the first item, and a **double-click** on the item mutes it quickly (as Slicer already did). At least:
+  - Slicer (a layer; the sample is one for all): `mute`, `random direction`; `stop` / `play`.
+  - StockSynth (a box or the selected ones): `mute`, `reverse sound`, `import sound…`, `sound ▸` where each box has its own; `stop` / `play`.
+    No `copy ... to ▸`: the boxes cannot be told apart.
+  - GrainBox (a half, that is, a space): `turn off` / `turn on`, the sound of that space, `copy sound to` / `copy all to` the other space; `stop` / `play`.
+  Items that make no sense in an app are left out; the words and the order do not change.
   Each item in the menu also exists elsewhere (panel, key); the panel's tooltips say "Also in the right-click
   menu". 
 - **Copy sound and copy all are two things** (owner, 26 Dec 2026), in the menu and in the drag below:
