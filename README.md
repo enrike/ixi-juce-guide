@@ -405,6 +405,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - Held down, it does only the first step. In JUCE, an `Esc` that closes a popup menu and stays held reaches the editor as a new press when it
     repeats, and would clear the selection: mark the key as already used while a modal component is, or was just, open (GrainBox, `timerCallback`).
   - With the mouse button down on a slider or a button of the panel, `Esc` does nothing: without the selection that control would act on ALL.
+  - With the selection cleared no item keeps the blue frame, and the panel says ALL (in Lauki the last one kept it).
   - It stops nothing else either: no movements, no recording, no sampling. It does not delete anything.
   - The sound is stopped with the app's own button and key (Play / Stop, Space...). An app where `Esc` was the only way to silence everything
     gets the Play / Stop button first (Lauki).
@@ -433,6 +434,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
      `delete <item>` last, in rose in every app;
   4. separator, **the whole field**: `stop` / `play`, one item that does the same as the button in the top bar (owner, 26 Dec 2026; before,
      `stop all sounds`, `pause all`...), and what the app has for the whole field.
+  The sound may end, or start, while the menu is open: `stop` / `play` acts only if the state is still the one that the menu showed (Lauki).
   Menus of a part of an item follow the same words: short, lower case, no explanations in brackets (SHELL's vertex: `reset`, `start movement`,
   `stop movement`).
   **Every app has it, however short** (owner, 26 Dec 2026): the right button never does anything else. GrainBox, StockSynth and Slicer muted at
@@ -1053,6 +1055,8 @@ python-xlib XTEST; crops with ImageMagick.
   viewport's content stops it there; labels and buttons inside need nothing, and menus and number boxes still take the focus
   when clicked. Test with real clicks: an empty part, a label, a button, then the arrows; and a click on the panel while a
   number is being typed, because the box now keeps the focus.
+  With containers inside the panel it is not enough: a click on a label or a meter goes up to its container, and that one gives the focus to its first menu. Set it on
+  every child that does not want the keyboard, in one recursive pass at the end of the editor's constructor (Lauki, `keepFocus`).
 - **After `Esc` the shortcuts must go on working** (GrainBox, Dec 2026). `unfocusAllComponents()` in the editor's `keyPressed` leaves no component
   with the focus, and JUCE then sends the keys to the window, not to the editor: arrows, Space and letters do nothing until the next click.
   Use `grabKeyboardFocus()` on the editor instead; it takes the focus out of a text box too. Tried with real keys in a small JUCE 9.0.6 window
