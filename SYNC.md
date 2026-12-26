@@ -103,6 +103,10 @@ Noted by the owner, **not decided**: no app builds any of this yet.
   - The badge with the sample's name takes only the room that the state badges leave. The playhead also in one-shots, and from right to left in reverse.
 - **A limiter on the master** (26 Dec, from Lauki): no app has one, and many sounds at once can go over 0 dBFS (Lauki with 64 pads). To decide: whether it is wanted, always on
   or a switch in SETTINGS, off by default or not, and that a session sounds the same as before. If yes, one DSP file in `templates/`.
+  The owner told Lauki's session that it may be important (26 Dec). Its proposal: a switch in SETTINGS, on, that acts only over 0 dBFS, so what does not clip sounds the same.
+- **Full build before the tag** (26 Dec, from Lauki): its first v0.4.0 tag failed in the tests of the three platforms. A manual run on the branch before asking for the tag
+  would have found it, but it is one more full build for each version, and §7 says that the tag build is the check. If yes: push first and start the manual run later, because
+  `concurrency` lets one of the two cancel the other.
 - **Sessions with an image inside** (26 Dec, from Clinamen's port): writing the list of sessions to the state every second took 20 to 190 ms in the message thread. It
   keeps that part already made and makes it again only when it changes (`Model::getListXml`). Only for apps whose sessions may carry the image itself.
 

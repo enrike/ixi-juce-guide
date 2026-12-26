@@ -985,6 +985,13 @@ python-xlib XTEST; crops with ImageMagick.
 
 ## 10. Pitfalls already hit (JUCE / platforms)
 
+- **Tests that passed on Linux and failed in the tag build** (Lauki 0.4.0, Dec 2026; branch builds run no tests):
+  - *Windows*: processors as local variables overflowed the stack (13 of 200 KB in one function; Windows gives 1 MB). `std::make_unique`, and
+    `-Werror=frame-larger-than=200000` for the test file with GCC and Clang (Lauki's `CMakeLists.txt`).
+  - *macOS*: a plain word searched in a session's JSON (`fold`) was found in a path of `/var/folders`. Search for the key with its quotes.
+  - *Any, now and then*: a control that a timer updates was read before its tick. Call the tick first.
+  - *Top bar*: text is wider on macOS and Windows. Test it some pixels narrower than the smallest window (Lauki: 730 for 760); with no room, "Vol" goes and then its
+    slider shrinks.
 - **The host test opens the plugin's editor**: run `ctest` (or the host test) under
   `scripts/run-gui-tests.sh`; without an X display it crashes in JUCE's `XEmbedComponent` right after
   "editor created". (GrainBox.)
