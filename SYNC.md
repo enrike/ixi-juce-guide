@@ -89,6 +89,12 @@ Noted by the owner, **not decided**: no app builds any of this yet.
   CI, `asan-build.sh`) stay copies, and SYNC.md is still needed for behaviour. Ways: a git submodule (clones and CI must ask for it), or CMake's FetchContent, as
   JUCE already comes (the guide session's thought). Neither tried. To decide: this repo or a small one with only the code. Not before Clinamen is in JUCE and the
   others are up to date.
+- **A sound inside every app** (owner, 26 Dec), so that something sounds when it is opened for the first time. Today none has it: README §5 says that no samples are
+  embedded, and the four presets are silent until a sound is loaded. Clinamen and SonicPen have synthesis. The guide session's proposal: one short sound per app
+  (under about 500 KB), in the library from the first time, as any other, and it can be deleted; not added again to somebody's library or sessions. The app
+  opens stopped, and Play or a click already sounds. To solve: a session keeps the path of its samples and this one has none, so mark it as built in.
+  Sounds there are, in `plugin/tests/data/`: SpinDrum `Rided0.wav`, GrainBox `amiu.aif` and `hole.aif`, SHELL `newset0_0..7.wav`, StockSynth `music_box.wav`; none in
+  Slicer and Lauki. To decide by the owner: which sound in each one, and that it may be distributed.
 
 ## Notes for an app's turn
 
