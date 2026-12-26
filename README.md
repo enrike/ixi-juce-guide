@@ -46,7 +46,7 @@ The working rules for this are in §1, "Stay in sync".
 - **CI on demand: GitHub builds only when needed** (§7). The user mainly tests the **Linux
   Standalone**, so a work-branch push builds only that (no plugins, tests, pluginval or other
   platforms; the full tests run in the session). Pushes to `main` and pull requests build
-  **nothing**. The full build runs only for a `v*` tag or when the user asks for it (manual run).
+  **nothing**. The full build runs only for a `v*` tag, on the release branch before it (§8), or when the user asks for it (manual run).
   Cosmetic and minor changes (texts, labels, tooltips, colours, layout, docs) are **not pushed to
   be built**: Claude builds and tests them in the session and shows a screenshot crop; they wait on
   the branch and go with the next batch the user wants to try, or with the merge. Push only when
@@ -794,6 +794,14 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
 
 - Box/automatic motion runs on the **audio thread**, so it works with the editor closed and when
   rendering offline.
+- **A limiter at the output of every app** (owner, 26 Dec 2026): `templates/source/Limiter.h`, from Clinamen, after Vol and before the meters, Rec WAV and what
+  SAMPLING takes from the output. It acts only over 0 dBFS, on both channels alike; under it the sound is the same, 3 ms late.
+  - `Limiter` ON | OFF in the SETTINGS card, on by default, with a line in the Help. It is saved in the session and in the plugin's state; an old session without it opens with
+    it on, so only those that went over 0 dBFS sound different.
+  - `setLatencySamples (ixi::Limiter::latency (sampleRate))` in `prepareToPlay`. The delay is the same with it off: the switch makes no click and the host does not have
+    to compensate again. Tests that compare the output with a time or a sample must count it.
+  - An app that stops computing when nothing sounds goes on until `empty()`.
+  - Clinamen keeps its own (-1 dBFS, always on; owner, by ear) until it is looked at.
 - Parameters through `AudioProcessorValueTreeState`; changes from the UI with
   `beginChangeGesture / setValueNotifyingHost / endChangeGesture`. Layout/positions that move by
   themselves are state, not parameters.
@@ -897,7 +905,7 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
     the package holds only `Standalone/` — JUCE creates empty VST3/LV2 folders at configure time);
   - **`main` and pull requests → nothing**;
   - **`v*` tags and manual runs → full build**: all formats on Linux, macOS, Windows, tests and
-    pluginval. The tag build is the release check (the `release` job needs every build). Manual run
+    pluginval. The tag build is the last release check (the `release` job needs every build). Manual run
     from a session: `gh api -X POST repos/<o>/<r>/actions/workflows/build.yml/dispatches -f ref=<branch>`.
   (A fixed `include` cannot be filtered: an include that matches nothing becomes a new entry.)
 - Runners: `macos-latest` (universal), `windows-2022`, and Linux on **`ubuntu-22.04`** (glibc
@@ -931,11 +939,14 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
 - `project(<App> VERSION X.Y.Z)` always equals the tag; the UI shows `v<version>` next to the
   name; DAWs see the same version.
 - Releases only when the user asks, from `main`. Batch fixes rather than one release per fix. Merging
-  builds nothing: the tag build (three platforms, tests, pluginval) is the release check, and the
+  builds nothing: the tag build (three platforms, tests, pluginval) is the last check, and the
   Release is created only if it passes.
 - **Order**: version bump on a branch named **`release-X.Y.Z`** (never `vX.Y.Z`: a branch with the
-  tag's name makes `vX.Y.Z` ambiguous in git) → merge → only then the user creates the tag on the
+  tag's name makes `vX.Y.Z` ambiguous in git) → **full build of that branch** → merge → only then the user creates the tag on the
   new `main`. Tell the user explicitly "now you can tag".
+- **Full build before the tag** (owner, 26 Dec 2026): a manual run on the release branch (§7), with the three platforms, tests and pluginval, and nobody has to ask for it. No
+  merge and no "now you can tag" until it passes. Branch builds run no tests, and Lauki's first v0.4.0 tag failed in the tests of the three platforms. Check that the run
+  was not cancelled: with the older `concurrency` group a push of the same branch cancels it (the template now has one group for each kind of run).
 - **Tag created too early** (before the bump or a last change was merged; happened twice in
   Lauki v0.3.x): cancel the tag's run before it creates the Release
   (`gh api -X POST repos/<owner>/<repo>/actions/runs/<run>/cancel`), merge what was missing, and the
@@ -1135,6 +1146,7 @@ its `docs/DECISIONS.md`. The guide session adds a row whenever something new bec
 | Motion on the audio thread, no allocations, fades, sample loading off the audio thread | apps with motion / samples | §6, `templates/source/AudioBridge.h` |
 | SAMPLING, SESSIONS and SETTINGS fold (title line, triangle, what they tell closed) | always (SHELL may keep SAMPLING open) | §3, `IxiUiKit.h` (`FoldHead`) |
 | SAMPLING card (R) and optional input bus | apps with a sample library | §6 |
+| Limiter at the output, with its switch in SETTINGS | always (JUCE) | §6, `templates/source/Limiter.h` |
 | Plugin state from host threads (TimedMessageLock) | always (JUCE) | §6, `templates/snippets/TimedMessageLock.h` |
 | Robustness (Slicer code review, Dec 2026): bypass = silence, render / meter the output bus's channels, long or damaged files refused, `bad_alloc` caught, loader stops on `shouldExit()`, Rec WAV try-lock + frame count ("Nothing was recorded"), gestures closed when a drag is cancelled, no idle repaints; tests for each, ASan + UBSan and TSan runs | always (JUCE; the sample / input / Rec WAV parts where they exist) | §6, §10, Slicer `Tests/OfflineRenderTest.cpp` ("Robustness"), `templates/scripts/asan-build.sh`, `tsan-build.sh` |
 | MIDI: note 36 = first item, CC 120 / 123 stop | instrument apps | §3 |
