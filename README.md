@@ -302,6 +302,9 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - **Sliders in a row are closer together: 1, not 5** (owner, Dec 2026; first in Clinamen), so 21 from one slider to the next. Only between two
     slider rows (label, slider, value) that are next to each other; from a slider to a switch, a menu, a button or a separator it is still 5. A
     hidden row does not count. In a web page: `.row:has(> input[type=range]) + .row:has(> input[type=range]) { margin-top:-4px }`.
+  - **The mouse wheel never changes a value** (owner, 26 Dec 2026): over a slider, of the panel or of the top bar, it scrolls the panel under it, if there is one. By default
+    JUCE moves the slider, so scrolling down the panel changed values by accident. `ixi::ui::wheelOnlyScrolls (*this)` at the end of the editor's constructor
+    (`look/IxiUiKit.h`). The wheel over the field stays as each app has it (SHELL).
   - **Sliders move pixel by pixel** (owner, 24 Dec 2026): each pixel of the track gives its own value, with no jumps, for the thumb and for what is heard.
     So the step is no larger than the range divided by the length of the track in pixels, at the widest the panel can be; when in doubt, continuous
     (`setRange (min, max, 0.0)`, in the web `step="any"`). The host parameter must not round more coarsely than the slider (the interval of its `NormalisableRange`).
@@ -851,8 +854,8 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   take the message-thread lock with a time limit in get/setStateInformation and in the destructor;
   if it can't be taken (JUCE-based hosts block their message thread while asking for the state:
   an unbounded `MessageManagerLock` deadlocks), getState returns a cached state and setState is
-  applied just after on the message thread. Lauki currently uses an unbounded lock (to be moved
-  to the common one). Test: load the LV2 in a
+  applied just after on the message thread. Forget that waiting state only when the cache already has it: before,
+  a host that saved at that moment got the old one (Clinamen, Dec 2026). Test: load the LV2 in a
   host, change the sample rate several times (it re-instantiates and calls get/setState from the
   host thread), repeat ~25 times.
 - **Following the host's transport** (apps whose events fall on the song's beat grid; SpinDrum v0.1.x,
