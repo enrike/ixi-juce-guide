@@ -41,6 +41,8 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 29 | 26 Dec | SAMPLING: from Waiting to Recording by `compare_exchange_strong`; `R` held counts once | §6 | **NO** | **NO** | **NO** | **NO** | branch | **NO** | - | aside |
 | 30 | 26 Dec | A limiter at the output, with its switch in SETTINGS (`source/Limiter.h`) | §6 | **NO** | **NO** | **NO** | **NO** | branch | **NO** | own | aside |
 | 31 | 26 Dec | Full build of the release branch before the tag; `concurrency` for each kind of run (`ci/build.yml`, `CLAUDE.md`) | §8, §7 | **NO** | **NO** | **NO** | **NO** | branch | **NO** | ? | aside |
+| 32 | 26 Dec | A recording ends when the sample rate changes; the pending state also when it is given on the message thread (`TimedMessageLock.h`) | §6 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | ? | aside |
+| 33 | 26 Dec | macOS: the AU is signed too (`ci/macos-sign.sh`, from Lauki) | §7 | - | main | **NO** | **NO** | **NO** | **NO** | **NO** | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has no region editor.
@@ -52,7 +54,8 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 27: seen in the code of the six apps. Rare: the host has to save in the instant in which a state that it has just given is being applied. With the next version of each app. Clinamen has its fix in `juce-port`, not on GitHub yet.
 29: the same line is in the `SampleRecorder.cpp` of Slicer, Lauki, SpinDrum, GrainBox and StockSynth. SHELL records in its engine and does not have it: only the held `R`, which none of the six guards. Clinamen has the fix in its port.
 30: Clinamen has its own, -1 dBFS and always on; in its port, whether it takes the common one is for the owner. 31: with the next version of each app.
-StockSynth, part 1 (26 Dec): `next-version-6` eff6e42, and row 9 in `session-presets` 92d7a14, on top of it. Tried by the owner on 26 Dec: all right but the limiter, that pumped (`Limiter.h` changed), and sampling the output again and again, that comes back lower each time (README §6, SAMPLING, Gain).
+32: read in the code of the six apps: none ends its recording in `prepareToPlay`. SHELL samples in its engine: for it, Rec WAV; the rest is to be looked at. Clinamen has both in stage 7 of its port, not on GitHub yet. 33: only matters with an Apple certificate, or for the ad-hoc signature.
+StockSynth, part 1 (26 Dec): `next-version-6` eff6e42, and row 9 in `session-presets` 92d7a14, on top of it. Tried by the owner on 26 Dec: all right but the limiter, that pumped. `Limiter.h` has changed (ecd9ad7); to be listened to again, and the wheel to be tried in a low window.
 Master box, 6 px short (found in Clinamen, 26 Dec; seen in the code of all the JUCE bars but Slicer's, not looked at there): seven things in it need six gaps and two sides, `8 * 6`, and `TopBar::resized` has
 `7 * 6`, so the value of Vol touches the right edge. With the next change of each app.
 Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its repository (before, `enrike/Circles`: GitHub redirects). Its `web/` is closed at 213b879, the reference for the port to JUCE.
@@ -131,5 +134,5 @@ One per app. When an app moves to a new session, the new one tells the guide ses
 | GrainBox | `session_01UHj6KejqEJoYWaCCBxqMcb` |
 | StockSynth | `session_01UHj6KeihWqnzQX3FgSdcd2` |
 | SHELL | `session_01UHj6KbuRc4y8ugakLYxr4A` |
-| Clinamen | `session_01UHj6KbsJbYD9Y7ppqMHxik` |
+| Clinamen | `session_01UHj6Kd4v8GK7icm2NnqE3M` |
 | SonicPen | none, set aside. When the owner takes it up again, its session starts with this table and fills in its column (the repo is private) |
