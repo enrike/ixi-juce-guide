@@ -68,7 +68,9 @@ What is wrong with it:
 - **The 13th pad**: the oldest one stops, whatever its mode.
 - **Several pads selected**: a click plays only the one clicked. Should it start them all?
 
-- **Esc never stops the sound** (README §3, owner, 26 Dec): today `Esc` is Stop All, and no button for it was found. First a "Stop All" button, then `Esc` changes.
+- **Esc never stops the sound** (README §3, owner, 26 Dec): today `Esc` is Stop All, and no button for it was found. First the Play / Stop button in the top bar, then `Esc` changes.
+- **Play / Stop in the top bar** (README §3, owner, 26 Dec): Stop silences everything and remembers the loops that were on; Play starts them again. A click on a pad always
+  sounds, also after Stop. `Space` stays for moving pads.
 
 ### Still to decide
 
