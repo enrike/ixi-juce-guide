@@ -303,6 +303,22 @@ int main (int, char** argv)
     }
     // Pitch Range: two round thumbs, like the one of every other slider
     {
+        juce::Viewport view; juce::Component content; juce::Slider vol (juce::Slider::LinearHorizontal, juce::Slider::NoTextBox);
+        view.setSize (200, 100); content.setSize (180, 600); vol.setBounds (10, 40, 150, 20); vol.setRange (0.0, 1.0); vol.setValue (0.5);
+        content.addAndMakeVisible (vol); view.setViewedComponent (&content, false);
+        auto turn = [&vol]
+        {
+            const auto now = juce::Time::getCurrentTime();
+            juce::MouseWheelDetails w; w.deltaX = 0.0f; w.deltaY = -0.5f; w.isReversed = w.isSmooth = w.isInertial = false;
+            vol.mouseWheelMove (juce::MouseEvent (juce::Desktop::getInstance().getMainMouseSource(), { 20.0f, 10.0f }, {}, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+                                                  &vol, &vol, now, { 20.0f, 10.0f }, now, 1, false), w);
+        };
+        turn();
+        check (! juce::exactlyEqual (vol.getValue(), 0.5) && view.getViewPositionY() == 0, "wheel over a slider: JUCE's default changes the value");
+        vol.setValue (0.5); ixi::ui::wheelOnlyScrolls (view); turn();
+        check (juce::exactlyEqual (vol.getValue(), 0.5) && view.getViewPositionY() > 0, "wheel over a slider: it scrolls the panel, the value stays");
+    }
+    {
         ixi::ui::IxiLookAndFeel lf; juce::Slider range (juce::Slider::TwoValueHorizontal, juce::Slider::NoTextBox);
         range.setLookAndFeel (&lf); range.setRange (-36, 36, 1); range.setMinAndMaxValues (-12, 12); range.setSize (200, 20);
         const auto shot = range.createComponentSnapshot (range.getLocalBounds(), true, 1.0f);

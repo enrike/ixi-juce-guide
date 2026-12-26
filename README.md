@@ -302,6 +302,9 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - **Sliders in a row are closer together: 1, not 5** (owner, Dec 2026; first in Clinamen), so 21 from one slider to the next. Only between two
     slider rows (label, slider, value) that are next to each other; from a slider to a switch, a menu, a button or a separator it is still 5. A
     hidden row does not count. In a web page: `.row:has(> input[type=range]) + .row:has(> input[type=range]) { margin-top:-4px }`.
+  - **The mouse wheel never changes a value** (owner, 26 Dec 2026): over a slider, of the panel or of the top bar, it scrolls the panel under it, if there is one. By default
+    JUCE moves the slider, so scrolling down the panel changed values by accident. `ixi::ui::wheelOnlyScrolls (*this)` at the end of the editor's constructor
+    (`look/IxiUiKit.h`). The wheel over the field stays as each app has it (SHELL).
   - **Sliders move pixel by pixel** (owner, 24 Dec 2026): each pixel of the track gives its own value, with no jumps, for the thumb and for what is heard.
     So the step is no larger than the range divided by the length of the track in pixels, at the widest the panel can be; when in doubt, continuous
     (`setRange (min, max, 0.0)`, in the web `step="any"`). The host parameter must not round more coarsely than the slider (the interval of its `NormalisableRange`).
