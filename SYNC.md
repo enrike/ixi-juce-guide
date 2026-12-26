@@ -107,7 +107,7 @@ One per app. When an app moves to a new session, the new one tells the guide ses
 |---|---|
 | Guide | `session_01UHj6KeN8Fkw14wf1H3qfT4` |
 | Slicer | `session_01UHj6Kc73b5rcsXCCmu945e` |
-| Lauki | `session_01UHj6KcG1byJV9QZpUWMA9n` |
+| Lauki | `session_01UHj6KdnnJYi7KjfESiMxBL` |
 | SpinDrum | `session_01UHj6KdYiDeER155jA6B3i2` |
 | GrainBox | `session_01UHj6KejqEJoYWaCCBxqMcb` |
 | StockSynth | `session_01UHj6KdWtajrJsCfzCHjCEq` |
