@@ -39,6 +39,8 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 27 | 26 Dec | Plugin state: the pending one is kept until it is applied (`snippets/TimedMessageLock.h`) | §6 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | ? | aside |
 | 28 | 26 Dec | The mouse wheel over a slider scrolls the panel and never changes a value: `wheelOnlyScrolls` (`look/IxiUiKit.h`) | §3 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | - | aside |
 | 29 | 26 Dec | SAMPLING: from Waiting to Recording by `compare_exchange_strong`; `R` held counts once | §6 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | - | aside |
+| 30 | 26 Dec | A limiter at the output, with its switch in SETTINGS (`source/Limiter.h`) | §6 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | own | aside |
+| 31 | 26 Dec | Full build of the release branch before the tag; `concurrency` for each kind of run (`ci/build.yml`, `CLAUDE.md`) | §8, §7 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | ? | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has its own; to be looked at.
@@ -49,6 +51,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 26: Lauki has it (4c5d7fb): `brickslow`, 1.93 s, FLAC, 260 KB, chosen by the owner, who confirmed that it may be distributed. Then each app with its next version. Sounds there are, in `plugin/tests/data/`: SpinDrum `Rided0.wav`, GrainBox `amiu.aif` and `hole.aif`, SHELL `newset0_0..7.wav` (2.2 MB), StockSynth `music_box.wav`; none in Slicer and Lauki. The owner has not confirmed yet which ones, nor that they may be distributed.
 27: seen in the code of the six apps. Rare: the host has to save in the instant in which a state that it has just given is being applied. With the next version of each app. Clinamen has its fix in `juce-port`, not on GitHub yet.
 29: the same line is in the `SampleRecorder.cpp` of Slicer, Lauki, SpinDrum, GrainBox and StockSynth. SHELL records in its engine and does not have it: only the held `R`, which none of the six guards. Clinamen has the fix in its port.
+30: Clinamen has its own, -1 dBFS and always on; in its port, whether it takes the common one is for the owner. 31: with the next version of each app.
 StockSynth calls `startTimerHz` on every mouse move (`updateCursor`): its field may stop while the mouse moves (README §3, Redraw); to be tried in its turn.
 Master box, 6 px short (found in Clinamen, 26 Dec; seen in the code of all the JUCE bars but Slicer's, not looked at there): seven things in it need six gaps and two sides, `8 * 6`, and `TopBar::resized` has
 `7 * 6`, so the value of Vol touches the right edge. With the next change of each app.
@@ -101,12 +104,6 @@ Noted by the owner, **not decided**: no app builds any of this yet.
   - `MultiToggle` (`ui/InspectorComponent`): several independent switches in one control, GATE | LOOP | REVERSE and Lock PAN | PITCH; a short line under the text when it is
     on in only some of the selected items. It would change "Mute and Lock in one line" (§3) where a Lock has axes.
   - The badge with the sample's name takes only the room that the state badges leave. The playhead also in one-shots, and from right to left in reverse.
-- **A limiter on the master** (26 Dec, from Lauki): no app has one, and many sounds at once can go over 0 dBFS (Lauki with 64 pads). To decide: whether it is wanted, always on
-  or a switch in SETTINGS, off by default or not, and that a session sounds the same as before. If yes, one DSP file in `templates/`.
-  The owner told Lauki's session that it may be important (26 Dec). Its proposal: a switch in SETTINGS, on, that acts only over 0 dBFS, so what does not clip sounds the same.
-- **Full build before the tag** (26 Dec, from Lauki): its first v0.4.0 tag failed in the tests of the three platforms. A manual run on the branch before asking for the tag
-  would have found it, but it is one more full build for each version, and §7 says that the tag build is the check. If yes: push first and start the manual run later, because
-  `concurrency` lets one of the two cancel the other.
 - **Sessions with an image inside** (26 Dec, from Clinamen's port): writing the list of sessions to the state every second took 20 to 190 ms in the message thread. It
   keeps that part already made and makes it again only when it changes (`Model::getListXml`). Only for apps whose sessions may carry the image itself.
 

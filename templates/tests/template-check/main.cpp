@@ -5,6 +5,7 @@
 #include "session/SessionStore.h"
 #include "session/SessionRow.h"
 #include "snippets/PitchGrid.h"
+#include "source/Limiter.h"
 #include "snippets/TimedMessageLock.h"
 #include "standalone/MaximiseButton.h"
 #include "standalone/FullScreen.h"
@@ -411,6 +412,40 @@ int main (int, char** argv)
         check (! ixi::BackImage::load (bad).ok() && ! ixi::BackImage::unpack ("x").ok(), "BackImage: damaged files are refused");
     }
     juce::LookAndFeel::setDefaultLookAndFeel (nullptr);
+    for (const double rate : { 44100.0, 48000.0, 96000.0 })
+    {
+        const int late = ixi::Limiter::latency (rate), len = (int) rate * 2;
+        // a sine of `amp`, louder (x `burst`) in the third fifth, in blocks of changing size
+        auto run = [&] (double amp, double burst, bool on, std::vector<float>& in, std::vector<float>& outL)
+        {
+            ixi::Limiter lim; lim.prepare (rate); lim.on = on;
+            in.resize ((size_t) len);
+            for (int i = 0; i < len; ++i) in[(size_t) i] = (float) (amp * (i * 5 / len == 2 ? burst : 1.0) * std::sin (0.031 * i));
+            outL = in; auto outR = in;
+            for (int at = 0, b = 1; at < len; b = b * 7 % 509 + 1) { const int n = juce::jmin (b, len - at); lim.process (&outL[(size_t) at], &outR[(size_t) at], n); at += n; }
+            return outL == outR;
+        };
+        auto same = [&] (const std::vector<float>& in, const std::vector<float>& o, int from)
+        {
+            for (int i = juce::jmax (from, late); i < len; ++i) if (! juce::exactlyEqual (o[(size_t) i], in[(size_t) (i - late)])) return false;
+            return true;
+        };
+        auto peak = [] (const std::vector<float>& o) { float p = 0; for (float x : o) p = juce::jmax (p, std::abs (x)); return p; };
+        std::vector<float> in, o;
+        const juce::String hz (juce::String ((int) rate) + ": ");
+        const bool alike = run (0.99, 1.0, true, in, o);
+        check (alike && same (in, o, 0), ("limiter " + hz + "under 0 dBFS, the same sound, only late").toRawUTF8());
+        run (0.5, 8.0, true, in, o);
+        check (peak (o) <= 1.00001f && peak (o) > 0.9f, ("limiter " + hz + "12 dB over: never over 0 dBFS, and not lower than needed").toRawUTF8());
+        run (0.5, 8.0, false, in, o);
+        check (same (in, o, 0), ("limiter " + hz + "off: untouched, as late").toRawUTF8());
+        ixi::Limiter lim; lim.prepare (rate);
+        std::vector<float> a ((size_t) rate * 8, 0.5f); a[100] = 4.0f;
+        lim.process (a.data(), nullptr, (int) a.size());
+        check (juce::exactlyEqual (a.back(), 0.5f) && ! lim.acting() && ! lim.empty(), ("limiter " + hz + "after a peak it goes back all the way; mono").toRawUTF8());
+        std::vector<float> z ((size_t) late + 1, 0.0f); lim.process (z.data(), nullptr, (int) z.size());
+        check (lim.empty(), ("limiter " + hz + "empty after its 3 ms").toRawUTF8());
+    }
     std::cout << (fails == 0 ? "ALL TEMPLATE CHECKS PASSED" : "FAILED") << std::endl;
     return fails;
 }
