@@ -234,6 +234,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     - SpinDrum: Stop halts the spins and fades out what sounds; Play goes on from where they were. It replaces "Pause all", "Stop all sounds" and the
       PAUSED badge; "Stop sounds (S)", for the selected spins, stays.
     - Lauki: Stop silences everything and remembers the loops that were on; Play starts them again. A click on a pad always sounds, also after Stop.
+  - In narrow windows the buttons always stay; the numbers go one after the other: L/R peaks, the value of Vol, the engine badge.
   - The button: one `StyledButton`, `play` style (blue) "Play" with the
     triangle icon, `stop` style (green) "Stop" with the square icon while playing (`playIcon` / `stopIcon`,
     `setIcon`), 78 px; tooltip "Play / Stop (Space)". The same in every app (SonicPen too). The editor's
@@ -401,6 +402,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   4. leaves full screen; 5. clears the selection; 6. nothing.
   - Held down, it does only the first step. In JUCE, an `Esc` that closes a popup menu and stays held reaches the editor as a new press when it
     repeats, and would clear the selection: mark the key as already used while a modal component is, or was just, open (GrainBox, `timerCallback`).
+  - With the mouse button down on a slider or a button of the panel, `Esc` does nothing: without the selection that control would act on ALL.
   - It stops nothing else either: no movements, no recording, no sampling. It does not delete anything.
   - The sound is stopped with the app's own button and key (Play / Stop, Space...). An app where `Esc` was the only way to silence everything
     gets the Play / Stop button first (Lauki).
@@ -416,7 +418,8 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   Dec 2026, from Shell's). A right-click on an item opens it **at mouse up** (so a drag can start
   instead); on empty space, nothing (or the app's own field menu). It acts on the **selection when the item is
   part of it**; otherwise it first selects that item alone. Look: `IxiLookAndFeel`'s PopupMenu colours (white,
-  slate800 text, `#dbeafe` highlight, sans 12) — never a custom menu. Words in **lower case**; ticks for on/off
+  slate800 text, slate900 header, `#dbeafe` highlight, sans 12) — never a custom menu. A `PopupMenu` does not take the look of the component that opens it: call
+  `menu.setLookAndFeel (&getLookAndFeel())` or it comes out in JUCE's dark colours (found in SpinDrum). Words in **lower case**; ticks for on/off
   states; `…` when a dialog follows; disabled (not hidden) when an item does not apply. Order:
   1. header (`addSectionHeader`): the item's name ("Spin 4 (3 squares)", "Shape 2 (red)") or "N spins" when
      several are selected;
