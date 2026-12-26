@@ -399,6 +399,8 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   something is selected, it would leave a concert in silence. Each press does one thing, the first of these that applies:
   1. cancels what is being dragged or carried; 2. closes the menu, the message or Help; 3. leaves a text box, keeping the selection;
   4. leaves full screen; 5. clears the selection; 6. nothing.
+  - Held down, it does only the first step. In JUCE, an `Esc` that closes a popup menu and stays held reaches the editor as a new press when it
+    repeats, and would clear the selection: mark the key as already used while a modal component is, or was just, open (GrainBox, `timerCallback`).
   - It stops nothing else either: no movements, no recording, no sampling. It does not delete anything.
   - The sound is stopped with the app's own button and key (Play / Stop, Space...). An app where `Esc` was the only way to silence everything
     gets the Play / Stop button first (Lauki).
@@ -419,14 +421,25 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   1. header (`addSectionHeader`): the item's name ("Spin 4 (3 squares)", "Shape 2 (red)") or "N spins" when
      several are selected;
   2. **the sound**, the same words in every app: `mute` / `unmute`, `reverse sound` (tick), `import sound…`,
-     `sound ▸` (the library, the current one ticked), `copy sound to ▸` (only when the items can be told
-     apart by name or number, below); then the app's own sound items (Shell: `lock sound`, `effect ▸`);
+     `sound ▸` (the library, the current one ticked), `copy sound to ▸` and `copy all to ▸` (below; only when the items can be
+     told apart by name or number); then the app's own sound items (Shell: `lock sound`, `effect ▸`);
   3. separator, **the app's own items** for that item (restart, squares ▸, stop movement, reset...), then
      `clone <item>` (a copy next to it, as Lauki's Clone pad: same sound and pitch, the copies selected) and
-     `delete <item>` last (Lauki: `Kill pad`, rose);
-  4. separator, **the whole field**: `stop all sounds`, `pause all` / `resume all` (as the app has them).
+     `delete <item>` last, in rose in every app;
+  4. separator, **the whole field**: `stop` / `play`, one item that does the same as the button in the top bar (owner, 26 Dec 2026; before,
+     `stop all sounds`, `pause all`...), and what the app has for the whole field.
+  Menus of a part of an item follow the same words: short, lower case, no explanations in brackets (SHELL's vertex: `reset`, `start movement`,
+  `stop movement`).
+  **Apps where the right button mutes at once** (GrainBox: the space; StockSynth: the box; Slicer: the layer) have no item menu, on purpose: it is
+  quick while playing, and StockSynth's boxes are hundreds and all alike.
   Each item in the menu also exists elsewhere (panel, key); the panel's tooltips say "Also in the right-click
-  menu". (SpinDrum and Shell follow it; Lauki's menu keeps its words for now.)
+  menu". 
+- **Copy sound and copy all are two things** (owner, 26 Dec 2026), in the menu and in the drag below:
+  - `copy sound to ▸`: only the sample, its region and reverse (and its loop crossfade, where it is of the item). Only on items with a sample.
+  - `copy all to ▸`: the sound and every setting of the item (volume, loop, gap, detune, movement...). The other one keeps only its place, its name or number, its
+    mute, its locks and whether it is selected. On every item; on one without a sample (a synthesis pad), the only one of the two.
+  - Where the place or the form of the item is what makes its sound (SHELL), the app's session agrees with the owner what "all" is.
+  - Toasts: "Sound of spin 4 (kick) copied to spin 7." / "Spin 4 copied to spin 7."
 - **Copy a sound from one item to another: drag with the right button** (owner decision, Dec 2026; every
   app where items are tied to sounds). The menu alone does not work when the items cannot be told apart
   (800 identical boxes), so the gesture is the same in every app: press the right button on an item
@@ -435,9 +448,11 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   **dotted blue line** (`#2563eb`, 1.5 px, dashes 2 / 3) from the item's edge to the pointer, and every item
   that will get the sound **ringed in blue** (2 px, light blue fill). On release over an item it gets the
   source's **sound** (sample, region, reverse: what `sound ▸` and the Region set, not its place, volume or
-  pitch) and a toast says it: "Sound of spin 4 (kick) copied to spin 7." **Selection rule**: dropped on a
+  pitch) and a toast says it; **with `Shift`, all of it** (`copy all`, above): "Sound of spin 4 (kick) copied to spin 7." **Selection rule**: dropped on a
   **selected** item, every selected item but the source gets it ("... copied to 5 items."); dropped on an
   item that is not selected, that item alone. The press selects nothing (the selection may be the target).
+  **A small label next to the pointer** says what will happen, "copy sound" or "copy all": it changes as `Shift` is pressed or released during the
+  drag, and what counts is what it says at the release. From an item without a sample it always says "copy all".
   Dropped on empty space or on the source, `Esc`, or a lost mouse-up (no button down for a few timer
   ticks): nothing. Where the items have names or numbers, the menu adds `copy sound to ▸` with them (to
   that one item). First in SpinDrum (`FieldComponent`: `Drag::Sound`, `Model::soundTargets` / `copySound`).
