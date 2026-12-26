@@ -241,6 +241,10 @@ int main (int, char** argv)
         seg.setState (true); check (! seg.isMixed() && seg.getState(), "SegmentedToggle: the same state again ends mixed");
         ixi::ui::Badge badge; badge.set ("ALL PADS", ixi::ui::Badge::Tone::neutral); const int small = badge.getIdealWidth();
         badge.set ("ALL PADS", ixi::ui::Badge::Tone::all); check (badge.getIdealWidth() > small, "Badge: ALL is a little bigger");
+        {
+            ixi::ui::IxiLookAndFeel menuLook;
+            check (menuLook.findColour (juce::PopupMenu::headerTextColourId).getBrightness() < 0.3f, "Menus: the header is seen on white");
+        }
         {   // Panel and Full Screen: icons without text
             struct Bar : juce::Component { void paint (juce::Graphics& g) override { g.fillAll (juce::Colours::white); } } bar;
             ixi::ui::StyledButton help ("Help"), panel, full;
