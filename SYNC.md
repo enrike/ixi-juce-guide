@@ -6,73 +6,74 @@ The rules are in `README.md` §1, "Stay in sync"; the full list of shared featur
 `main` = merged · `branch` = built, not merged · **NO** = missing · `old copy` = has it, with an outdated copy of the template · `-` = does not apply ·
 `own` = differs with the owner's yes (see the app's `docs/DECISIONS.md`) · `?` = not checked.
 
-Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Circles, SHELL, GrainBox and rows 7, 13 and 15: 25 Dec). Work that is only in a session, not on GitHub yet, is not here. SonicPen is **set aside for now** (owner, 25 Dec): no notices, and its column does not count as behind.
+Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen, SHELL, GrainBox and rows 7, 13 and 15: 25 Dec). Work that is only in a session, not on GitHub yet, is not here. SonicPen is **set aside for now** (owner, 25 Dec): no notices, and its column does not count as behind.
 
-| # | Date | What | Guide | Slicer | Lauki | SpinDrum | GrainBox | StockSynth | SHELL | Circles | SonicPen |
+| # | Date | What | Guide | Slicer | Lauki | SpinDrum | GrainBox | StockSynth | SHELL | Clinamen | SonicPen |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 24 Dec | SAMPLING: Gain per source | §6 | main | main | main | branch | branch | main | main | aside |
-| 2 | 24 Dec | Full screen (V, F11) | §3 | main | main | main | branch | branch | main | main | aside |
+| 1 | 24 Dec | SAMPLING: Gain per source | §6 | main | main | main | main | branch | main | main | aside |
+| 2 | 24 Dec | Full screen (V, F11) | §3 | main | main | main | main | branch | main | main | aside |
 | 3 | 24 Dec | Item cards act on the selected items, or on all | §3 | - | main | main | - | branch | main | main | aside |
-| 4 | 24 Dec | SAMPLING, SESSIONS and SETTINGS fold; two cards | §3 | main | main | main | branch | branch | main | main | aside |
+| 4 | 24 Dec | SAMPLING, SESSIONS and SETTINGS fold; two cards | §3 | main | main | main | main | branch | main | main | aside |
 | 5 | 24 Dec | The item card shows the colour of the item | §3 | - | main | own | - | - | main | main | aside |
-| 6 | 24 Dec | Sliders in a row 1 px apart | §3 | main | **NO** | main | branch | branch | main | main | aside |
-| 7 | 24 Dec | Background image | §3 | main | **NO** | main | branch | branch | main | main | aside |
-| 8 | 24 Dec | One session code: `SessionStore.h`, `SessionRow.h` | §5 | main | main | main | branch | branch | main | - | aside |
-| 9 | 24 Dec | Four presets | §5 | main | main | main | branch | **NO** | main | main | aside |
-| 10 | 24 Dec | "The common line comes first" in `CLAUDE.md`; "Guide:" in STATUS | §1 | main | main | main | branch | branch | main | main | aside |
-| 11 | 24 Dec | `tsan-build.sh` that finds the JUCE programs | - | - | - | main | branch | branch | main | - | aside |
-| 12 | 24 Dec | Sliders move pixel by pixel | §3 | main | **NO** | main | branch | branch | main | main | aside |
-| 13 | 24 Dec | Seven more scales, real Pelog | §3 | main | **NO** | main | branch | **NO** | main | main | aside |
-| 14 | 24 Dec | The background image is linked, not copied | §3 | main | **NO** | main | branch | branch | main | own | aside |
-| 15 | 25 Dec | Errors in red, 5 s | §3 | main | **NO** | main | branch | **NO** | main | main | aside |
+| 6 | 24 Dec | Sliders in a row 1 px apart | §3 | main | **NO** | main | main | branch | main | main | aside |
+| 7 | 24 Dec | Background image | §3 | main | **NO** | main | main | branch | main | main | aside |
+| 8 | 24 Dec | One session code: `SessionStore.h`, `SessionRow.h` | §5 | main | main | main | main | branch | main | - | aside |
+| 9 | 24 Dec | Four presets | §5 | main | main | main | main | **NO** | main | main | aside |
+| 10 | 24 Dec | "The common line comes first" in `CLAUDE.md`; "Guide:" in STATUS | §1 | main | main | main | main | branch | main | main | aside |
+| 11 | 24 Dec | `tsan-build.sh` that finds the JUCE programs | - | - | - | main | main | branch | main | - | aside |
+| 12 | 24 Dec | Sliders move pixel by pixel | §3 | main | **NO** | main | main | branch | main | main | aside |
+| 13 | 24 Dec | Seven more scales, real Pelog | §3 | main | **NO** | main | main | **NO** | main | main | aside |
+| 14 | 24 Dec | The background image is linked, not copied | §3 | main | **NO** | main | main | branch | main | own | aside |
+| 15 | 25 Dec | Errors in red, 5 s | §3 | main | **NO** | main | main | **NO** | main | main | aside |
 | 16 | 25 Dec | Pitch Range: two round thumbs | §3 | main | **NO** | main | - | branch | main | main | aside |
-| 17 | 25 Dec | A click on the side panel gives the keyboard to no menu | §10 | main | ? | main | branch | ? | main | main | aside |
-| 18 | 25 Dec | `BackImage.h`: the thin lines of a score weigh the same | §3 | main | **NO** | main | branch | **NO** | main | main | aside |
-| 19 | 25 Dec | After Esc the shortcuts go on working | §10 | - | **NO** | branch | branch | **NO** | main | - | aside |
+| 17 | 25 Dec | A click on the side panel gives the keyboard to no menu | §10 | main | ? | main | main | ? | main | main | aside |
+| 18 | 25 Dec | `BackImage.h`: the thin lines of a score weigh the same | §3 | main | **NO** | main | main | **NO** | main | main | aside |
+| 19 | 25 Dec | After Esc the shortcuts go on working | §10 | - | **NO** | branch | main | **NO** | main | - | aside |
 | 20 | 25 Dec | Region says "Select a pad" when none is selected (`RegionEditor.h`) | §3 | - | **NO** | branch | - | ? | - | main | aside |
 
-19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Circles: for its port to JUCE.
+19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has its own; to be looked at.
+Clinamen is the new name of Circles (owner, 26 Dec); its repository is still `enrike/Circles`.
 17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
 
-**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum and SHELL are done; Circles (its port to JUCE, in a new session) and GrainBox now, then Lauki and StockSynth. Only the app whose turn it is gets notices.
+**One app at a time, two at the most** (owner, 25 Dec): Slicer, SHELL and GrainBox are done, SpinDrum has rows 19 and 20 on a branch; Clinamen (still in its web version, then its port to JUCE) now, then Lauki and StockSynth. Only the app whose turn it is gets notices.
 
 ## To think about
 
 Noted by the owner, **not decided**: no app builds any of this yet.
 
 - **Global detune** (25 Dec) in every app where more than one object sounds. No app has it. What exists is per pad, and random: Lauki up to
-  ±12 st, Circles up to ±100 cents, after the Grid (first tried up to ±12 st and before the Grid: "not what the owner meant"). To decide: does
+  ±12 st, Clinamen up to ±100 cents, after the Grid (first tried up to ±12 st and before the Grid: "not what the owner meant"). To decide: does
   each object get its own small deviation, or do all move together (a transposition)? Its range, and its place in the panel.
 - **`reset to default`** (25 Dec): what does it refer to, and is there a better way? Today it is the last row of SETTINGS but does more than
-  that card: it puts every parameter of the app back, also those of other cards and the master volume, and in Lauki, Circles and Slicer the objects too (pad layout,
+  that card: it puts every parameter of the app back, also those of other cards and the master volume, and in Lauki, Clinamen and Slicer the objects too (pad layout,
   layers). It goes back to the values the app is born with, not to those of the current session. Options: (a) `reset settings`, only what
   the SETTINGS card shows; (b) no button, since `new session` starts from scratch; (c) back to the session as it was loaded, which picking
   the current session again already does.
-- **The sound sources of Circles in other apps** (25 Dec, through the SpinDrum session): Sample, Lines, Spectral, Breath, Pluck, Klang. In
+- **The sound sources of Clinamen in other apps** (25 Dec, through the SpinDrum session): Sample, Lines, Spectral, Breath, Pluck, Klang. In
   SpinDrum, and in which others do they make sense? SpinDrum's first thoughts, not the owner's: Pluck and Klang fit it (one blow per hit);
   Lauki and StockSynth next; Slicer, SHELL and GrainBox less, they work on a recorded sound. If several get them: one DSP file in `templates/`.
-- **Solo** (25 Dec, proposed by the Circles session): a switch in the item's card, under Mute | Lock: only the selected items sound, and it follows the
+- **Solo** (25 Dec, proposed by the Clinamen session): a switch in the item's card, under Mute | Lock: only the selected items sound, and it follows the
   selection; with none selected, all sound. Mute wins over it, and it is not saved. The owner, on the other apps: SHELL maybe; Lauki, it does not make
-  much sense there; the rest, doubtful. So for now it is Circles' own, not a common feature. Code: Circles `main` d37eb6a, `web/index.html` (`unheard`, `syncSolo`).
-- **A ring when the note changes** (25 Dec, proposed by the Circles session; it says the owner approved it in Circles): for items that travel along the
+  much sense there; the rest, doubtful. So for now it is Clinamen' own, not a common feature. Code: Clinamen `main` d37eb6a, `web/index.html` (`unheard`, `syncSolo`).
+- **A ring when the note changes** (25 Dec, proposed by the Clinamen session; it says the owner approved it in Clinamen): for items that travel along the
   pitch axis, with Grid on Scale or Harmonic. Two things that go together: the note changes when the item touches the line of another note, and holds until
   the next one (not the nearest note, which changes half way between two lines); and there a ring opens in the item's colour, 420 ms, clearer the louder it
   sounds. It could fit SHELL (recorded movements), but may change how its saved sessions sound; not Lauki, its pads do not travel; SpinDrum and GrainBox: to
-  be looked at (the guide session's thoughts, not the owner's). Code: Circles `main` d37eb6a, `web/index.html` (`travelPitch`, `showNote`).
+  be looked at (the guide session's thoughts, not the owner's). Code: Clinamen `main` d37eb6a, `web/index.html` (`travelPitch`, `showNote`).
 - **Night mode** (owner, 25 Dec): an option that makes the whole app dark: top bar, panel, menus, Help and field, in every app. Today only the field can
   be dark, with its background colour. The colours are in `templates/look/IxiUiKit.h`, so it would start there. To decide: where the option goes, whether
   it follows the system, whether it is kept in the session or in the app, and what happens to a background colour that the user chose.
-- **Cards of the side panel that can be moved, and all of them fold** (26 Dec, from Circles, where its session says the owner tried moving them and likes
+- **Cards of the side panel that can be moved, and all of them fold** (26 Dec, from Clinamen, where its session says the owner tried moving them and likes
   it): a small bar at the top centre of each card; drag it to move the card, double-click to fold it. Closed, a card still tells what matters. The order is kept
   with the app's state, not in the sessions; `reset to default` brings it back. SAMPLING, SESSIONS, SETTINGS at the end (§3) would be only the default order.
-  Suggested: Circles first, in its port to JUCE; then the bar, the drag and the saved order go once to `templates/`, and each app takes them when its panel
-  is being worked on. Code: Circles `card-order` 09ea060, `web/index.html` (`foldCards`, `orderCards`, `placeCard`); reasons in its `docs/DECISIONS.md`.
-- **The apps link the common code instead of copying it** (26 Dec, from the Circles session): each app pins one version of the files that are identical
+  Suggested: Clinamen first, in its port to JUCE; then the bar, the drag and the saved order go once to `templates/`, and each app takes them when its panel
+  is being worked on. Code: Clinamen `card-order` 09ea060, `web/index.html` (`foldCards`, `orderCards`, `placeCard`); reasons in its `docs/DECISIONS.md`.
+- **The apps link the common code instead of copying it** (26 Dec, from the Clinamen session): each app pins one version of the files that are identical
   everywhere; updating is moving the pin, and nobody changes a common file inside one app by mistake. The adapted files (`StandaloneApp.cpp`, `CLAUDE.md`,
   CI, `asan-build.sh`) stay copies, and SYNC.md is still needed for behaviour. Ways: a git submodule (clones and CI must ask for it), or CMake's FetchContent, as
-  JUCE already comes (the guide session's thought). Neither tried. To decide: this repo or a small one with only the code. Not before Circles is in JUCE and the
+  JUCE already comes (the guide session's thought). Neither tried. To decide: this repo or a small one with only the code. Not before Clinamen is in JUCE and the
   others are up to date.
 
 ## Notes for an app's turn
@@ -97,5 +98,5 @@ One per app. When an app moves to a new session, the new one tells the guide ses
 | GrainBox | `session_01UHj6KejqEJoYWaCCBxqMcb` |
 | StockSynth | `session_01UHj6KdWtajrJsCfzCHjCEq` |
 | SHELL | `session_01UHj6KbuRc4y8ugakLYxr4A` |
-| Circles | `session_01UHj6KdoLnUUqYJMXvDZ7vh` |
+| Clinamen | `session_01UHj6KdoLnUUqYJMXvDZ7vh` |
 | SonicPen | none, set aside. When the owner takes it up again, its session starts with this table and fills in its column (the repo is private) |
