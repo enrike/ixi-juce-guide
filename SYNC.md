@@ -43,8 +43,8 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 31 | 26 Dec | Full build of the release branch before the tag; `concurrency` for each kind of run (`ci/build.yml`, `CLAUDE.md`) | §8, §7 | **NO** | **NO** | **NO** | **NO** | main | **NO** | main | aside |
 | 32 | 26 Dec | A recording ends when the sample rate changes; the pending state also when it is given on the message thread (`TimedMessageLock.h`) | §6 | **NO** | **NO** | **NO** | **NO** | main | **NO** | main | aside |
 | 33 | 26 Dec | macOS: the AU is signed too (`ci/macos-sign.sh`, from Lauki) | §7 | - | main | **NO** | **NO** | main | **NO** | main | aside |
-| 34 | 27 Dec | Pitch Range: dragging between the thumbs moves the whole range (`RangeSlider`, `look/IxiUiKit.h`) | §3 | **NO** | **NO** | **NO** | - | main | **NO** | **NO** | aside |
-| 35 | 27 Dec | Linux: the sound card is the default one of the system until the user chooses (`standalone/SystemSoundCard.h`) | §4 | **NO** | **NO** | **NO** | **NO** | main | **NO** | **NO** | aside |
+| 34 | 27 Dec | Pitch Range: dragging between the thumbs moves the whole range (`RangeSlider`, `look/IxiUiKit.h`) | §3 | **NO** | **NO** | **NO** | - | main | **NO** | main | aside |
+| 35 | 27 Dec | Linux: the sound card is the default one of the system until the user chooses (`standalone/SystemSoundCard.h`) | §4 | **NO** | **NO** | **NO** | **NO** | main | **NO** | branch | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has no region editor.
@@ -55,8 +55,8 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 26: Lauki has it (4c5d7fb): `brickslow`, 1.93 s, FLAC, 260 KB, chosen by the owner, who confirmed that it may be distributed. Then each app with its next version. Sounds there are, in `plugin/tests/data/`: SpinDrum `Rided0.wav`, GrainBox `amiu.aif` and `hole.aif`, SHELL `newset0_0..7.wav` (2.2 MB), none in Slicer and Lauki. StockSynth: `music_box`, chosen by the owner, who confirmed to its session that it may be distributed. For the others the owner has not confirmed yet which ones, nor that.
 27: seen in the code of the six apps. Rare: the host has to save in the instant in which a state that it has just given is being applied. With the next version of each app.
 29: the same line is in the `SampleRecorder.cpp` of Slicer, Lauki, SpinDrum, GrainBox and StockSynth. SHELL records in its engine and does not have it: only the held `R`, which none of the six guards. Clinamen has the fix in its port.
-30: Clinamen has taken the common one (owner, 27 Dec), without the reading in dB nor the fix for switching it off, both later. 31: with the next version of each app.
-34: Slicer has a Pitch Range of its own (`PitchRangeComponent`) and Clinamen a `RangeSlider` in `PanelCards.h`: the gesture goes there, or they take the common one.
+30: Clinamen has all of it since v0.1.0. 31: with the next version of each app.
+34: Slicer has a Pitch Range of its own (`PitchRangeComponent`): the gesture goes there, or it takes the common one.
 35: not the file of 1615ebf, whose microphone could be wrong: the call has a third argument, the inputs that the app declares. Reproduced and tried with two false cards and a false microphone in PipeWire 1.0.5, in a small Standalone made with the templates; and by the owner in StockSynth (told by its session). Each app takes `StandaloneApp.cpp` with its own changes in it.
 32: read in the code of the six apps: none ends its recording in `prepareToPlay`. SHELL samples in its engine: for it, Rec WAV; the rest is to be looked at. Clinamen does it (`robustness_tests.cpp`). 33: only matters with an Apple certificate, or for the ad-hoc signature.
 StockSynth (27 Dec): `main` ff38da3, in line with 60355c8, every row done; its session says that the owner tried everything and that the full build passed. No version out of it yet (0.3.0 proposed). Its new session is preparing 0.3.0 (`release-0.3.0`).
@@ -66,7 +66,7 @@ Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its r
 17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
 
-**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done but for row 26, Lauki with it; Clinamen is in JUCE, in its `main` since 27 Dec (c156851), with no version out yet; StockSynth now. Only the app whose turn it is gets notices.
+**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done but for row 26, Lauki with it; Clinamen is in JUCE, v0.1.0 out on 27 Dec (1739120), row 35 in `next-0.1.1`, not merged; StockSynth has every row, 0.3.0 being prepared; Slicer is next. Only the app whose turn it is gets notices.
 
 ## To think about
 
