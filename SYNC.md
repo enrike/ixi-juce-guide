@@ -67,7 +67,7 @@ Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its r
 17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
 
-**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done but for row 26, Lauki with it; Clinamen is in JUCE, v0.1.1 out on 27 Dec, with every row; StockSynth has every row, v0.3.0 out on 27 Dec (cc160f7); Slicer has every row in its `main` (503358d), tried by the owner (told by its session), and v0.4.2 is ready to tag (4a392e9). Only there: the pitch spread of the Grey node is a detune, a tone at most. Only the app whose turn it is gets notices.
+**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done but for row 26, Lauki with it; Clinamen is in JUCE, v0.1.1 out on 27 Dec, with every row; StockSynth has every row, v0.3.0 out on 27 Dec (cc160f7); Slicer has every row in its `main` (503358d), tried by the owner (told by its session), and the owner has made the tag v0.4.2 (4a392e9, 27 Dec). Only there: the pitch spread of the Grey node is a detune, a tone at most. Only the app whose turn it is gets notices.
 
 ## To think about
 
