@@ -44,6 +44,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 32 | 26 Dec | A recording ends when the sample rate changes; the pending state also when it is given on the message thread (`TimedMessageLock.h`) | §6 | **NO** | **NO** | **NO** | **NO** | branch | **NO** | main | aside |
 | 33 | 26 Dec | macOS: the AU is signed too (`ci/macos-sign.sh`, from Lauki) | §7 | - | main | **NO** | **NO** | branch | **NO** | main | aside |
 | 34 | 27 Dec | Pitch Range: dragging between the thumbs moves the whole range (`RangeSlider`, `look/IxiUiKit.h`) | §3 | **NO** | **NO** | **NO** | - | branch | **NO** | **NO** | aside |
+| 35 | 27 Dec | Linux: the sound card is the default one of the system until the user chooses (`standalone/SystemSoundCard.h`) | §4 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has no region editor.
@@ -56,6 +57,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 29: the same line is in the `SampleRecorder.cpp` of Slicer, Lauki, SpinDrum, GrainBox and StockSynth. SHELL records in its engine and does not have it: only the held `R`, which none of the six guards. Clinamen has the fix in its port.
 30: Clinamen has taken the common one (owner, 27 Dec), without the reading in dB nor the fix for switching it off, both later. 31: with the next version of each app.
 34: Slicer has a Pitch Range of its own (`PitchRangeComponent`) and Clinamen a `RangeSlider` in `PanelCards.h`: the gesture goes there, or they take the common one.
+35: reproduced and tried with two false cards in PipeWire 1.0.5, in a small Standalone made with the templates; not in an ixi app nor with real cards. Each app takes `StandaloneApp.cpp` with its own changes in it.
 32: read in the code of the six apps: none ends its recording in `prepareToPlay`. SHELL samples in its engine: for it, Rec WAV; the rest is to be looked at. Clinamen does it (`robustness_tests.cpp`). 33: only matters with an Apple certificate, or for the ad-hoc signature.
 StockSynth (27 Dec): everything is in `limiter-reading` 4ae615a, not merged, in line with b979edd; row 26 waits for the owner. Tried by the owner: the limiter ("ok el limitador"), Pan from microphone (only there, stays), the presets. Not yet: Lock, and Pitch Range that moves whole.
 Master box, 6 px short (found in Clinamen, 26 Dec; seen in the code of all the JUCE bars but Slicer's, not looked at there): seven things in it need six gaps and two sides, `8 * 6`, and `TopBar::resized` has
