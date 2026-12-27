@@ -43,6 +43,7 @@
   in every ixi app (JUCE's artefact folders + LICENSE + README; install notes in the README). The UI shows "v" + that version next to the title (`<APP>_VERSION`, set
   from CMake), same in every ixi app.
 - macOS packages are unsigned until the Apple secrets exist (`docs/macos-signing.md`): say so in the Release notes.
+- When you tell the owner to create a tag, give in that same message the whole description of the Release, in English, in one block ready to paste.
 - These sessions cannot create tags or Releases (403), so the owner creates the tag from their computer:
   `git fetch origin && git tag vX.Y.Z origin/main && git push origin vX.Y.Z` (or on GitHub: *Releases → Draft a new
   release → new tag on `main`*; the workflow then uploads the packages to that Release with `--clobber`
