@@ -1023,7 +1023,8 @@ python-xlib XTEST; crops with ImageMagick.
     slider shrinks.
 - **In VST3 the host sees 2080 parameters more**, "MIDI CC 1|0" and so on: JUCE's way of receiving controllers. A test that moves every parameter sends CC 120 / 123 and
   the app stops, only in VST3. `templates/tests/host_tests.cpp` leaves them out (Clinamen, Dec 2026).
-- **Three cheap tests that found NaN in an engine** (Clinamen, Dec 2026): `prepareToPlay` with 0 Hz, a parameter that is NaN, and a float WAV with values like 1e30.
+- **Three cheap tests that found NaN in an engine** (Clinamen, Dec 2026): `prepareToPlay` with 0 Hz, a parameter that is NaN (in StockSynth
+  one in Vol left the engine silent for ever: a glide that takes it in never comes back), and a float WAV with values like 1e30.
 - **Two files with the same name, from two folders, dropped together**: if the library replaces by name, the second one takes away the first and the item is left with an id
   that is gone (a crash in Clinamen). Replace by the whole path and keep the id, as SpinDrum, GrainBox and StockSynth do, and test it.
 - **"+0.0" on arm64** (first macOS build of Clinamen, Dec 2026): a value that should be 0 may come as 1e-17, and `v > 0 ? "+" : ""` writes a sign. Round first, then take the
