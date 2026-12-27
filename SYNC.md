@@ -30,29 +30,29 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 18 | 25 Dec | `BackImage.h`: the thin lines of a score weigh the same | §3 | main | main | main | main | main | main | main | aside |
 | 19 | 25 Dec | After Esc the shortcuts go on working | §10 | - | main | main | main | main | main | main | aside |
 | 20 | 25 Dec | Region says "Select a pad" when none is selected (`RegionEditor.h`) | §3 | - | main | main | - | - | - | main | aside |
-| 21 | 26 Dec | Esc never stops the sound: cancels, closes, leaves or clears the selection | §3 | ? | main | main | main | main | main | main | aside |
+| 21 | 26 Dec | Esc never stops the sound: cancels, closes, leaves or clears the selection | §3 | main | main | main | main | main | main | main | aside |
 | 22 | 26 Dec | Panel and Full Screen: only the icon (`setPanelButton`, `setFullScreenButton` in `IxiUiKit.h`) | §3 | main | main | main | main | main | main | main | aside |
 | 23 | 26 Dec | Play / Stop in the top bar, in every app | §3 | main | main | main | main | main | main | main | aside |
 | 24 | 26 Dec | Item menu: `copy all to`, `stop` / `play`, delete in rose, lower case; right-drag with Shift copies all, with a label | §3 | - | main | main | main | main | main | main | aside |
 | 25 | 26 Dec | The right button opens the item menu in every app; double-click mutes where the right button did | §3 | - | main | main | main | main | main | main | aside |
-| 26 | 26 Dec | A sound inside every app, for the first time it is opened | §4 | branch | main | **NO** | **NO** | main | **NO** | main | aside |
-| 27 | 26 Dec | Plugin state: the pending one is kept until it is applied (`snippets/TimedMessageLock.h`) | §6 | branch | **NO** | **NO** | **NO** | main | **NO** | main | aside |
+| 26 | 26 Dec | A sound inside every app, for the first time it is opened | §4 | main | main | **NO** | **NO** | main | **NO** | main | aside |
+| 27 | 26 Dec | Plugin state: the pending one is kept until it is applied (`snippets/TimedMessageLock.h`) | §6 | main | **NO** | **NO** | **NO** | main | **NO** | main | aside |
 | 28 | 26 Dec | The mouse wheel over a slider scrolls the panel and never changes a value: `wheelOnlyScrolls` (`look/IxiUiKit.h`) | §3 | main | **NO** | **NO** | **NO** | main | **NO** | main | aside |
-| 29 | 26 Dec | SAMPLING: from Waiting to Recording by `compare_exchange_strong`; `R` held counts once | §6 | branch | **NO** | **NO** | **NO** | main | **NO** | main | aside |
+| 29 | 26 Dec | SAMPLING: from Waiting to Recording by `compare_exchange_strong`; `R` held counts once | §6 | main | **NO** | **NO** | **NO** | main | **NO** | main | aside |
 | 30 | 26 Dec | A limiter at the output, with its switch in SETTINGS and how much it takes off (`source/Limiter.h`) | §6 | main | **NO** | **NO** | **NO** | main | **NO** | main | aside |
-| 31 | 26 Dec | Full build of the release branch before the tag; `concurrency` for each kind of run (`ci/build.yml`, `CLAUDE.md`) | §8, §7 | branch | **NO** | **NO** | **NO** | main | **NO** | main | aside |
-| 32 | 26 Dec | A recording ends when the sample rate changes; the pending state also when it is given on the message thread (`TimedMessageLock.h`) | §6 | branch | **NO** | **NO** | **NO** | main | **NO** | main | aside |
+| 31 | 26 Dec | Full build of the release branch before the tag; `concurrency` for each kind of run (`ci/build.yml`, `CLAUDE.md`) | §8, §7 | main | **NO** | **NO** | **NO** | main | **NO** | main | aside |
+| 32 | 26 Dec | A recording ends when the sample rate changes; the pending state also when it is given on the message thread (`TimedMessageLock.h`) | §6 | main | **NO** | **NO** | **NO** | main | **NO** | main | aside |
 | 33 | 26 Dec | macOS: the AU is signed too (`ci/macos-sign.sh`, from Lauki) | §7 | - | main | **NO** | **NO** | main | **NO** | main | aside |
 | 34 | 27 Dec | Pitch Range: dragging between the thumbs moves the whole range (`RangeSlider`, `look/IxiUiKit.h`) | §3 | main | **NO** | **NO** | - | main | **NO** | main | aside |
 | 35 | 27 Dec | Linux: the sound card is the default one of the system until the user chooses (`standalone/SystemSoundCard.h`) | §4 | main | **NO** | **NO** | **NO** | main | **NO** | branch | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has no region editor.
-21: read in the code. Slicer's Esc already stops nothing; it is to clear the selection of boxes too (owner, 27 Dec). Now: SpinDrum, GrainBox, SHELL, Clinamen.
+21: read in the code. Slicer's Esc already stops nothing; since 27 Dec it clears the selection of boxes too (owner). Now: SpinDrum, GrainBox, SHELL, Clinamen.
 22: no hurry: it goes with the next change of each app (SpinDrum, GrainBox, SHELL and Clinamen: with row 21).
 24: Lauki has no `copy ... to` in its menu: its pads show neither name nor number on the field; the right-drag copies. StockSynth neither, for the same reason; the right-drag copies the sound only.
 25: with row 24, which goes for GrainBox and StockSynth too, in what applies. 24 and 25: not for Slicer (owner, 27 Dec), whose right button goes on muting.
-26: Lauki has it (4c5d7fb): `brickslow`, 1.93 s, FLAC, 260 KB, chosen by the owner, who confirmed that it may be distributed. Then each app with its next version. Sounds there are, in `plugin/tests/data/`: SpinDrum `Rided0.wav`, GrainBox `amiu.aif` and `hole.aif`, SHELL `newset0_0..7.wav` (2.2 MB), none in Lauki; Slicer has `snake` inside. StockSynth: `music_box`, chosen by the owner, who confirmed to its session that it may be distributed. For the others the owner has not confirmed yet which ones, nor that.
+26: Lauki has it (4c5d7fb): `brickslow`, 1.93 s, FLAC, 260 KB, chosen by the owner, who confirmed that it may be distributed. Then each app with its next version. Sounds there are, in `plugin/tests/data/`: SpinDrum `Rided0.wav`, GrainBox `amiu.aif` and `hole.aif`, SHELL `newset0_0..7.wav` (2.2 MB), none in Lauki; Slicer: `snake`, 12.83 s stereo, 719 KB, chosen by the owner, who confirmed to its session that it may be distributed. StockSynth: `music_box`, chosen by the owner, who confirmed to its session that it may be distributed. For the others the owner has not confirmed yet which ones, nor that.
 27: seen in the code of the six apps. Rare: the host has to save in the instant in which a state that it has just given is being applied. With the next version of each app.
 29: the same line is in the `SampleRecorder.cpp` of Slicer, Lauki, SpinDrum, GrainBox and StockSynth. SHELL records in its engine and does not have it: only the held `R`, which none of the six guards. Clinamen has the fix in its port.
 30: Clinamen has all of it since v0.1.0. 31: with the next version of each app.
@@ -66,7 +66,7 @@ Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its r
 17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
 
-**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done but for row 26, Lauki with it; Clinamen is in JUCE, v0.1.0 out on 27 Dec (1739120), row 35 in `next-0.1.1`, not merged; StockSynth has every row, v0.3.0 out on 27 Dec (cc160f7); Slicer now: rows 22, 28, 30, 34 and 35 in its `main` (6e7da78), tried by the owner (told by its session); the inside rows and the built-in sound (`snake`, 12.8 s stereo, 719 KB, chosen by the owner, who confirmed to its session that it may be distributed) in `common-batch-2`, not merged, for the owner to try. Only there: the pitch spread of the Grey node is a detune, a tone at most. Only the app whose turn it is gets notices.
+**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done but for row 26, Lauki with it; Clinamen is in JUCE, v0.1.0 out on 27 Dec (1739120), row 35 in `next-0.1.1`, not merged; StockSynth has every row, v0.3.0 out on 27 Dec (cc160f7); Slicer has every row in its `main` (503358d), tried by the owner (told by its session), with no version out of it yet (v0.4.2). Only there: the pitch spread of the Grey node is a detune, a tone at most. Only the app whose turn it is gets notices.
 
 ## To think about
 

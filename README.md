@@ -676,6 +676,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     version, or another app, treats it as a missing file: check that it says so and does not fail.
   - Presets are the same as before: they play the sound that there is (§5), which the first time is this one.
   - Not in apps with synthesis (Clinamen, SonicPen). The first app that does it proposes the common code for `templates/`.
+  - To try it where the app has already been used (Linux): with an empty home, which leaves the user's settings alone (Slicer): `HOME=$(mktemp -d) ./<App>`.
 - **JACK on Linux** (every app, from Lauki v0.3.0): `JUCE_JACK=1` on Linux only
   (`if(UNIX AND NOT APPLE) target_compile_definitions(<App> PUBLIC JUCE_JACK=1)`). JUCE loads libjack at
   run time, so there is no new run-time dependency; the headers come from `libjack-jackd2-dev` (CI apt list).
