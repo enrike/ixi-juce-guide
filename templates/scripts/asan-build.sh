@@ -9,6 +9,8 @@
 # copy of juce_audio_processors.cpp is compiled again without the bool check, the plugin keeps every check.
 # The only C files are JUCE's bundled third-party libraries: libjpeg shifts negative values left (jidctint.c, jfdctint.c;
 # harmless), reached when a test reads or writes a JPG. They are built without UBSan's shift check; every C++ file keeps it.
+# An app with a FLAC inside (the built-in sound) also meets it in JUCE's FLAC decoder, compiled as C++ (juce_FlacAudioFormat.cpp; harmless). In StockSynth's
+# CMakeLists.txt, on Linux, only that file loses the check: set_source_files_properties (<juce_audio_formats.cpp> PROPERTIES COMPILE_OPTIONS -fno-sanitize=shift).
 set -e
 SRC=$(cd "$(dirname "$0")/.." && pwd)
 BUILD=${1:-build-asan}
