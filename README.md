@@ -441,7 +441,8 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   The sound may end, or start, while the menu is open: `stop` / `play` acts only if the state is still the one that the menu showed (Lauki).
   Menus of a part of an item follow the same words: short, lower case, no explanations in brackets (SHELL's vertex: `reset`, `start movement`,
   `stop movement`).
-  **Every app has it, however short** (owner, 26 Dec 2026): the right button never does anything else. GrainBox, StockSynth and Slicer muted at
+  **Every app has it, however short** (owner, 26 Dec 2026), but Slicer (owner, 27 Dec 2026): its layers share one sample, so there the right button goes on muting,
+  as the double-click. In the others the right button never does anything else. GrainBox, StockSynth and Slicer muted at
   once with it: now `mute` / `unmute` is the first item, and a **double-click** on the item mutes it quickly (as Slicer already did). At least:
   - Slicer (a layer; the sample is one for all): `mute`, `random direction`; `stop` / `play`.
   - StockSynth (a box or the selected ones): `mute`, `reverse sound`, `import sound…`, `sound ▸` where each box has its own; `stop` / `play`.

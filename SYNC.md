@@ -33,8 +33,8 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 21 | 26 Dec | Esc never stops the sound: cancels, closes, leaves or clears the selection | §3 | ? | main | main | main | main | main | main | aside |
 | 22 | 26 Dec | Panel and Full Screen: only the icon (`setPanelButton`, `setFullScreenButton` in `IxiUiKit.h`) | §3 | main | main | main | main | main | main | main | aside |
 | 23 | 26 Dec | Play / Stop in the top bar, in every app | §3 | main | main | main | main | main | main | main | aside |
-| 24 | 26 Dec | Item menu: `copy all to`, `stop` / `play`, delete in rose, lower case; right-drag with Shift copies all, with a label | §3 | **NO** | main | main | main | main | main | main | aside |
-| 25 | 26 Dec | The right button opens the item menu in every app; double-click mutes where the right button did | §3 | **NO** | main | main | main | main | main | main | aside |
+| 24 | 26 Dec | Item menu: `copy all to`, `stop` / `play`, delete in rose, lower case; right-drag with Shift copies all, with a label | §3 | - | main | main | main | main | main | main | aside |
+| 25 | 26 Dec | The right button opens the item menu in every app; double-click mutes where the right button did | §3 | - | main | main | main | main | main | main | aside |
 | 26 | 26 Dec | A sound inside every app, for the first time it is opened | §4 | **NO** | main | **NO** | **NO** | main | **NO** | main | aside |
 | 27 | 26 Dec | Plugin state: the pending one is kept until it is applied (`snippets/TimedMessageLock.h`) | §6 | **NO** | **NO** | **NO** | **NO** | main | **NO** | main | aside |
 | 28 | 26 Dec | The mouse wheel over a slider scrolls the panel and never changes a value: `wheelOnlyScrolls` (`look/IxiUiKit.h`) | §3 | main | **NO** | **NO** | **NO** | main | **NO** | main | aside |
@@ -51,7 +51,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 21: read in the code. Slicer's Esc already stops nothing; whether it has a selection to clear, to be looked at in its turn. Now: SpinDrum, GrainBox, SHELL, Clinamen.
 22: no hurry: it goes with the next change of each app (SpinDrum, GrainBox, SHELL and Clinamen: with row 21).
 24: Lauki has no `copy ... to` in its menu: its pads show neither name nor number on the field; the right-drag copies. StockSynth neither, for the same reason; the right-drag copies the sound only.
-25: with row 24, which goes for GrainBox, StockSynth and Slicer too, in what applies.
+25: with row 24, which goes for GrainBox and StockSynth too, in what applies. 24 and 25: not for Slicer (owner, 27 Dec), whose right button goes on muting.
 26: Lauki has it (4c5d7fb): `brickslow`, 1.93 s, FLAC, 260 KB, chosen by the owner, who confirmed that it may be distributed. Then each app with its next version. Sounds there are, in `plugin/tests/data/`: SpinDrum `Rided0.wav`, GrainBox `amiu.aif` and `hole.aif`, SHELL `newset0_0..7.wav` (2.2 MB), none in Slicer and Lauki. StockSynth: `music_box`, chosen by the owner, who confirmed to its session that it may be distributed. For the others the owner has not confirmed yet which ones, nor that.
 27: seen in the code of the six apps. Rare: the host has to save in the instant in which a state that it has just given is being applied. With the next version of each app.
 29: the same line is in the `SampleRecorder.cpp` of Slicer, Lauki, SpinDrum, GrainBox and StockSynth. SHELL records in its engine and does not have it: only the held `R`, which none of the six guards. Clinamen has the fix in its port.
@@ -66,7 +66,7 @@ Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its r
 17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
 
-**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done but for row 26, Lauki with it; Clinamen is in JUCE, v0.1.0 out on 27 Dec (1739120), row 35 in `next-0.1.1`, not merged; StockSynth has every row, v0.3.0 out on 27 Dec (cc160f7); Slicer now: rows 22, 28, 30, 34 and 35 in its `main` (6e7da78), tried by the owner (told by its session); then the inside rows, the item menu and the built-in sound. Only there: the pitch spread of the Grey node is a detune, a tone at most. Only the app whose turn it is gets notices.
+**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done but for row 26, Lauki with it; Clinamen is in JUCE, v0.1.0 out on 27 Dec (1739120), row 35 in `next-0.1.1`, not merged; StockSynth has every row, v0.3.0 out on 27 Dec (cc160f7); Slicer now: rows 22, 28, 30, 34 and 35 in its `main` (6e7da78), tried by the owner (told by its session); then the inside rows and the built-in sound. Only there: the pitch spread of the Grey node is a detune, a tone at most. Only the app whose turn it is gets notices.
 
 ## To think about
 
