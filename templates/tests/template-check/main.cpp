@@ -453,6 +453,15 @@ int main (int, char** argv)
             for (size_t i = (size_t) (rate * 4); i < s.size(); ++i) if (s[i] < 0.3f) { lo = juce::jmin (lo, s[i]); hi = juce::jmax (hi, s[i]); }
             check (hi / lo < 1.26f, ("limiter " + hz + "between peaks the volume moves less than 2 dB: " + juce::String (juce::Decibels::gainToDecibels (hi / lo), 2)).toRawUTF8());
         }
+        {
+            ixi::Limiter p; p.prepare (rate);
+            std::vector<float> s ((size_t) rate * 6, 3.0f);   // 9.5 dB over for 5 s, then switched off
+            const size_t off = (size_t) rate * 5;
+            p.process (s.data(), nullptr, (int) off);
+            p.on = false;
+            p.process (s.data() + off, nullptr, (int) (s.size() - off));
+            check (s[off - 1] < 1.01f && s.back() > 3.0f * 0.891f, ("limiter " + hz + "switched off, the volume is back within 1 s").toRawUTF8());
+        }
         std::vector<float> z ((size_t) late + 1, 0.0f); lim.process (z.data(), nullptr, (int) z.size());
         check (lim.empty(), ("limiter " + hz + "empty after its 3 ms").toRawUTF8());
     }

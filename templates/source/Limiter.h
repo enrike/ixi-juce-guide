@@ -70,7 +70,7 @@ public:
             at[e] = t;
             const double m = v[(size_t) head];
             // `usual`: the gain needed of late. A short peak hardly lowers it, many do; it comes back slowly. `gain` comes back fast, but only up to it
-            usual += m < usual ? (m - usual) * down : (1.0 - usual) * slow;
+            usual += m < usual ? (m - usual) * down : (1.0 - usual) * (active ? slow : fast);   // switched off: nothing to hold back, so not slowly
             const double to = std::min (m, usual);
             gain = m < gain ? m : to > gain ? gain + (to - gain) * fast : gain;
             if (m >= 1.0 && usual > 0.999 && gain > 0.999) gain = usual = 1.0;                      // all the way back (the last step is 0.01 dB), or it would never be the same sound again

@@ -806,6 +806,7 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
     own reading that has to take the default.
   - **It must not pump** (owner, by ear, in StockSynth, 26 Dec 2026; the first version recovered at one speed, 400 ms). Now it comes back fast from a single peak and slowly
     while there are many. With 16 loops far over 0 dBFS the volume moves about half as much as before. Far over, it always moves a little: the cure is a lower Vol.
+    Switched off, the volume is back in about half a second (it took several; owner, in StockSynth, 27 Dec 2026).
   - An app that stops computing when nothing sounds goes on until `empty()`.
 - Parameters through `AudioProcessorValueTreeState`; changes from the UI with
   `beginChangeGesture / setValueNotifyingHost / endChangeGesture`. Layout/positions that move by
