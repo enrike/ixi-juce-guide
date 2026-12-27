@@ -304,7 +304,8 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     hidden row does not count. In a web page: `.row:has(> input[type=range]) + .row:has(> input[type=range]) { margin-top:-4px }`.
   - **The mouse wheel never changes a value** (owner, 26 Dec 2026): over a slider, of the panel or of the top bar, it scrolls the panel under it, if there is one. By default
     JUCE moves the slider, so scrolling down the panel changed values by accident. `ixi::ui::wheelOnlyScrolls (*this)` at the end of the editor's constructor
-    (`look/IxiUiKit.h`). The wheel over the field stays as each app has it (SHELL).
+    (`look/IxiUiKit.h`); also in the constructor of what is made later, such as a `juce::ColourSelector` in a call-out (Slicer). The wheel over the field stays as
+    each app has it (SHELL).
   - **Sliders move pixel by pixel** (owner, 24 Dec 2026): each pixel of the track gives its own value, with no jumps, for the thumb and for what is heard.
     So the step is no larger than the range divided by the length of the track in pixels, at the widest the panel can be; when in doubt, continuous
     (`setRange (min, max, 0.0)`, in the web `step="any"`). The host parameter must not round more coarsely than the slider (the interval of its `NormalisableRange`).
@@ -551,6 +552,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     every pad also *sounds* on the grid wherever it is. Off and Cents leave the pitch as positioned.
   - **Dragging between the two thumbs of Pitch Range moves the whole range** up or down with its width unchanged, as the region of a sound (owner, 27 Dec 2026):
     `ixi::ui::RangeSlider` (`look/IxiUiKit.h`) in place of the `juce::Slider`. It stops whole at the ends; a click there moves nothing; the pointer is a hand.
+    A range that can be upside down (min over max, Slicer) keeps a component of its own, with the same behaviour.
     With the thumbs together there is nothing between them: Shift + drag a thumb does the same (JUCE's own). Say it in the tooltip and in the Help.
   - **Pitch Range**: min and max in semitones (-36 to +36, default ±12; double-click resets), shown as
     `-12 to +12 st`.
@@ -687,7 +689,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     **The microphone too** (found by Clinamen): JACK's list of sources also has what the computer plays and the app's own ALSA client, which JUCE opens before the move to JACK;
     that one was saved and at the next start did not exist. Only devices with `capture_` ports count; with none, no input.
     Code: `templates/standalone/SystemSoundCard.h`, called in `createPluginHolder` (`StandaloneApp.cpp`).
-  - Test with two false cards: PipeWire, `pipewire-jack` and WirePlumber (without its bluetooth part, which wants logind) under `dbus-run-session`, two
+  - Test with two false cards: PipeWire, `pipewire-jack` and WirePlumber (without its bluetooth part, which wants logind; 0.4 exits if `bluetooth.lua.d` is empty: leave an empty `.lua` in it) under `dbus-run-session`, two
     `support.null-audio-sink` nodes, and `pw-metadata 0 default.configured.audio.sink '{ "name": "usb" }' Spa:String:JSON` (without the type it does nothing).
   - JUCE registers one JACK port per channel of the device (e.g. `in_1..in_4` with a 4-input card); the
     extra ones stay idle (owner decision: no JUCE patch).

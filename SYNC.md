@@ -31,20 +31,20 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 19 | 25 Dec | After Esc the shortcuts go on working | §10 | - | main | main | main | main | main | main | aside |
 | 20 | 25 Dec | Region says "Select a pad" when none is selected (`RegionEditor.h`) | §3 | - | main | main | - | - | - | main | aside |
 | 21 | 26 Dec | Esc never stops the sound: cancels, closes, leaves or clears the selection | §3 | ? | main | main | main | main | main | main | aside |
-| 22 | 26 Dec | Panel and Full Screen: only the icon (`setPanelButton`, `setFullScreenButton` in `IxiUiKit.h`) | §3 | **NO** | main | main | main | main | main | main | aside |
+| 22 | 26 Dec | Panel and Full Screen: only the icon (`setPanelButton`, `setFullScreenButton` in `IxiUiKit.h`) | §3 | branch | main | main | main | main | main | main | aside |
 | 23 | 26 Dec | Play / Stop in the top bar, in every app | §3 | main | main | main | main | main | main | main | aside |
 | 24 | 26 Dec | Item menu: `copy all to`, `stop` / `play`, delete in rose, lower case; right-drag with Shift copies all, with a label | §3 | **NO** | main | main | main | main | main | main | aside |
 | 25 | 26 Dec | The right button opens the item menu in every app; double-click mutes where the right button did | §3 | **NO** | main | main | main | main | main | main | aside |
 | 26 | 26 Dec | A sound inside every app, for the first time it is opened | §4 | **NO** | main | **NO** | **NO** | main | **NO** | main | aside |
 | 27 | 26 Dec | Plugin state: the pending one is kept until it is applied (`snippets/TimedMessageLock.h`) | §6 | **NO** | **NO** | **NO** | **NO** | main | **NO** | main | aside |
-| 28 | 26 Dec | The mouse wheel over a slider scrolls the panel and never changes a value: `wheelOnlyScrolls` (`look/IxiUiKit.h`) | §3 | **NO** | **NO** | **NO** | **NO** | main | **NO** | main | aside |
+| 28 | 26 Dec | The mouse wheel over a slider scrolls the panel and never changes a value: `wheelOnlyScrolls` (`look/IxiUiKit.h`) | §3 | branch | **NO** | **NO** | **NO** | main | **NO** | main | aside |
 | 29 | 26 Dec | SAMPLING: from Waiting to Recording by `compare_exchange_strong`; `R` held counts once | §6 | **NO** | **NO** | **NO** | **NO** | main | **NO** | main | aside |
-| 30 | 26 Dec | A limiter at the output, with its switch in SETTINGS and how much it takes off (`source/Limiter.h`) | §6 | **NO** | **NO** | **NO** | **NO** | main | **NO** | main | aside |
+| 30 | 26 Dec | A limiter at the output, with its switch in SETTINGS and how much it takes off (`source/Limiter.h`) | §6 | branch | **NO** | **NO** | **NO** | main | **NO** | main | aside |
 | 31 | 26 Dec | Full build of the release branch before the tag; `concurrency` for each kind of run (`ci/build.yml`, `CLAUDE.md`) | §8, §7 | **NO** | **NO** | **NO** | **NO** | main | **NO** | main | aside |
 | 32 | 26 Dec | A recording ends when the sample rate changes; the pending state also when it is given on the message thread (`TimedMessageLock.h`) | §6 | **NO** | **NO** | **NO** | **NO** | main | **NO** | main | aside |
 | 33 | 26 Dec | macOS: the AU is signed too (`ci/macos-sign.sh`, from Lauki) | §7 | - | main | **NO** | **NO** | main | **NO** | main | aside |
-| 34 | 27 Dec | Pitch Range: dragging between the thumbs moves the whole range (`RangeSlider`, `look/IxiUiKit.h`) | §3 | **NO** | **NO** | **NO** | - | main | **NO** | main | aside |
-| 35 | 27 Dec | Linux: the sound card is the default one of the system until the user chooses (`standalone/SystemSoundCard.h`) | §4 | **NO** | **NO** | **NO** | **NO** | main | **NO** | branch | aside |
+| 34 | 27 Dec | Pitch Range: dragging between the thumbs moves the whole range (`RangeSlider`, `look/IxiUiKit.h`) | §3 | branch | **NO** | **NO** | - | main | **NO** | main | aside |
+| 35 | 27 Dec | Linux: the sound card is the default one of the system until the user chooses (`standalone/SystemSoundCard.h`) | §4 | branch | **NO** | **NO** | **NO** | main | **NO** | branch | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has no region editor.
@@ -66,7 +66,7 @@ Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its r
 17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
 
-**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done but for row 26, Lauki with it; Clinamen is in JUCE, v0.1.0 out on 27 Dec (1739120), row 35 in `next-0.1.1`, not merged; StockSynth has every row, 0.3.0 being prepared; Slicer is next. Only the app whose turn it is gets notices.
+**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done but for row 26, Lauki with it; Clinamen is in JUCE, v0.1.0 out on 27 Dec (1739120), row 35 in `next-0.1.1`, not merged; StockSynth has every row, 0.3.0 being prepared; Slicer now: rows 22, 28, 30, 34 and 35 in `common-batch-1` 6de4afc, not merged, for the owner to try. Only the app whose turn it is gets notices.
 
 ## To think about
 
