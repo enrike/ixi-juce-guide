@@ -807,7 +807,6 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   - **It must not pump** (owner, by ear, in StockSynth, 26 Dec 2026; the first version recovered at one speed, 400 ms). Now it comes back fast from a single peak and slowly
     while there are many. With 16 loops far over 0 dBFS the volume moves about half as much as before. Far over, it always moves a little: the cure is a lower Vol.
   - An app that stops computing when nothing sounds goes on until `empty()`.
-  - Clinamen keeps its own (-1 dBFS, always on; owner, by ear) until it is looked at.
 - Parameters through `AudioProcessorValueTreeState`; changes from the UI with
   `beginChangeGesture / setValueNotifyingHost / endChangeGesture`. Layout/positions that move by
   themselves are state, not parameters.
@@ -1009,7 +1008,8 @@ python-xlib XTEST; crops with ImageMagick.
 
 - **Tests that passed on Linux and failed in the tag build** (Lauki 0.4.0, Dec 2026; branch builds run no tests):
   - *Windows*: processors as local variables overflowed the stack (13 of 200 KB in one function; Windows gives 1 MB). `std::make_unique`, and
-    `-Werror=frame-larger-than=200000` for the test file with GCC and Clang (Lauki's `CMakeLists.txt`).
+    `-Werror=frame-larger-than=200000` for the test file with GCC and Clang (Lauki's `CMakeLists.txt`). If a
+    test needs them there, `/STACK` in its link options (Clinamen's engine tests).
   - *macOS*: a plain word searched in a session's JSON (`fold`) was found in a path of `/var/folders`. Search for the key with its quotes.
   - *Any, now and then*: a control that a timer updates was read before its tick. Call the tick first.
   - *Top bar*: text is wider on macOS and Windows. Test it some pixels narrower than the smallest window (Lauki: 730 for 760); with no room, "Vol" goes and then its
@@ -1019,6 +1019,8 @@ python-xlib XTEST; crops with ImageMagick.
 - **Three cheap tests that found NaN in an engine** (Clinamen, Dec 2026): `prepareToPlay` with 0 Hz, a parameter that is NaN, and a float WAV with values like 1e30.
 - **Two files with the same name, from two folders, dropped together**: if the library replaces by name, the second one takes away the first and the item is left with an id
   that is gone (a crash in Clinamen). Replace by the whole path and keep the id, as SpinDrum, GrainBox and StockSynth do, and test it.
+- **"+0.0" on arm64** (first macOS build of Clinamen, Dec 2026): a value that should be 0 may come as 1e-17, and `v > 0 ? "+" : ""` writes a sign. Round first, then take the
+  sign from the rounded number. The same expression is in the readouts of the other apps; whether it shows there has not been looked at.
 - **The host test opens the plugin's editor**: run `ctest` (or the host test) under
   `scripts/run-gui-tests.sh`; without an X display it crashes in JUCE's `XEmbedComponent` right after
   "editor created". (GrainBox.)
