@@ -549,6 +549,9 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     sessions. A longer list moves the automation of `Scale` recorded in a DAW (the host keeps it as 0..1): say it in the Release notes.
   - In Lauki the grid is where a *dragged* pad lands (pitch only, never pan); with Scale and Harmonic
     every pad also *sounds* on the grid wherever it is. Off and Cents leave the pitch as positioned.
+  - **Dragging between the two thumbs of Pitch Range moves the whole range** up or down with its width unchanged, as the region of a sound (owner, 27 Dec 2026):
+    `ixi::ui::RangeSlider` (`look/IxiUiKit.h`) in place of the `juce::Slider`. It stops whole at the ends; a click there moves nothing; the pointer is a hand.
+    With the thumbs together there is nothing between them: Shift + drag a thumb does the same (JUCE's own). Say it in the tooltip and in the Help.
   - **Pitch Range**: min and max in semitones (-36 to +36, default ±12; double-click resets), shown as
     `-12 to +12 st`.
   - Drawing (`G` shows / hides it): a dashed line on every semitone (0 st stronger), the ruler of ticks
@@ -806,6 +809,10 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
     own reading that has to take the default.
   - **It must not pump** (owner, by ear, in StockSynth, 26 Dec 2026; the first version recovered at one speed, 400 ms). Now it comes back fast from a single peak and slowly
     while there are many. With 16 loops far over 0 dBFS the volume moves about half as much as before. Far over, it always moves a little: the cure is a lower Vol.
+    Switched off, the volume is back in about half a second (it took several; owner, in StockSynth, 27 Dec 2026).
+  - **It says when it works** (owner, in StockSynth, 27 Dec 2026): the meters come after it and never go over 0 dB, so nothing else tells. While it turns the output down by
+    0.1 dB or more, an amber `Badge` (`Tone::warn`) next to the name `Limiter` in SETTINGS says how much, "-9.8 dB": `takeReductionDb()` at each tick of the panel, and the
+    most of the last second, so that it can be read. The tooltip and the Help say what it is and that a lower Vol makes it go.
   - An app that stops computing when nothing sounds goes on until `empty()`.
 - Parameters through `AudioProcessorValueTreeState`; changes from the UI with
   `beginChangeGesture / setValueNotifyingHost / endChangeGesture`. Layout/positions that move by

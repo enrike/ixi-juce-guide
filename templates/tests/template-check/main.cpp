@@ -412,6 +412,29 @@ int main (int, char** argv)
         check (! ixi::BackImage::load (bad).ok() && ! ixi::BackImage::unpack ("x").ok(), "BackImage: damaged files are refused");
     }
     juce::LookAndFeel::setDefaultLookAndFeel (nullptr);
+    {
+        ixi::ui::IxiLookAndFeel lf; ixi::ui::RangeSlider s; s.setLookAndFeel (&lf);
+        s.setSize (300, 22); s.setRange (-36, 36, 1); s.setMinAndMaxValues (-12, 12, juce::dontSendNotification);
+        int changes = 0, starts = 0, ends = 0;
+        s.onValueChange = [&] { ++changes; }; s.onDragStart = [&] { ++starts; }; s.onDragEnd = [&] { ++ends; };
+        auto drag = [&s] (double fromValue, float dx)
+        {
+            const auto now = juce::Time::getCurrentTime(); const juce::Point<float> a (s.getPositionOfValue (fromValue), 11.0f);
+            auto ev = [&] (juce::Point<float> p) { return juce::MouseEvent (juce::Desktop::getInstance().getMainMouseSource(), p, juce::ModifierKeys::leftButtonModifier,
+                                                                            0.5f, 0.0f, 0.0f, 0.0f, 0.0f, &s, &s, now, a, now, 1, true); };
+            s.mouseDown (ev (a)); for (int i = 1; i <= 20; ++i) s.mouseDrag (ev ({ a.x + dx * (float) i / 20.0f, 11.0f })); s.mouseUp (ev ({ a.x + dx, 11.0f }));
+        };
+        const float semi = s.getPositionOfValue (1) - s.getPositionOfValue (0);
+        drag (3, semi * 5);
+        check (juce::exactlyEqual (s.getMinValue(), -7.0) && juce::exactlyEqual (s.getMaxValue(), 17.0) && changes == 5 && starts == 1 && ends == 1, "Pitch Range: dragging between the thumbs moves both");
+        drag (3, 1000);
+        check (juce::exactlyEqual (s.getMinValue(), 12.0) && juce::exactlyEqual (s.getMaxValue(), 36.0), "Pitch Range: it stops whole at the end");
+        drag (20, 0);
+        check (juce::exactlyEqual (s.getMinValue(), 12.0) && juce::exactlyEqual (s.getMaxValue(), 36.0), "Pitch Range: a click between the thumbs moves none");
+        drag (12, -semi * 4);
+        check (juce::exactlyEqual (s.getMinValue(), 8.0) && juce::exactlyEqual (s.getMaxValue(), 36.0), "Pitch Range: a thumb moves alone");
+        s.setLookAndFeel (nullptr);
+    }
     for (const double rate : { 44100.0, 48000.0, 96000.0 })
     {
         const int late = ixi::Limiter::latency (rate), len = (int) rate * 2;
@@ -452,6 +475,19 @@ int main (int, char** argv)
             float lo = 1.0f, hi = 0.0f;
             for (size_t i = (size_t) (rate * 4); i < s.size(); ++i) if (s[i] < 0.3f) { lo = juce::jmin (lo, s[i]); hi = juce::jmax (hi, s[i]); }
             check (hi / lo < 1.26f, ("limiter " + hz + "between peaks the volume moves less than 2 dB: " + juce::String (juce::Decibels::gainToDecibels (hi / lo), 2)).toRawUTF8());
+        }
+        {
+            ixi::Limiter p; p.prepare (rate);
+            std::vector<float> s ((size_t) rate * 6, 3.0f);   // 9.5 dB over for 5 s, then switched off
+            const size_t off = (size_t) rate * 5;
+            p.process (s.data(), nullptr, (int) off);
+            p.on = false;
+            p.process (s.data() + off, nullptr, (int) (s.size() - off));
+            check (s[off - 1] < 1.01f && s.back() > 3.0f * 0.891f, ("limiter " + hz + "switched off, the volume is back within 1 s").toRawUTF8());
+            const float most = p.takeReductionDb();
+            std::vector<float> calm (4800, 0.1f);   // for a limiter of its own: what the other one gives back still has its last loud 3 ms
+            ixi::Limiter q; q.prepare (rate); q.process (calm.data(), nullptr, (int) calm.size());
+            check (std::abs (most + 9.54f) < 0.1f && juce::exactlyEqual (q.takeReductionDb(), 0.0f), ("limiter " + hz + "it says how much it takes off, and 0 when nothing").toRawUTF8());
         }
         std::vector<float> z ((size_t) late + 1, 0.0f); lim.process (z.data(), nullptr, (int) z.size());
         check (lim.empty(), ("limiter " + hz + "empty after its 3 ms").toRawUTF8());
