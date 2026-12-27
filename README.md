@@ -684,6 +684,8 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - **The card is the default one of the system, at every start, until the user chooses another** in Audio/MIDI Settings (owner, 27 Dec 2026; in StockSynth it opened the
     laptop's card and not the USB one). PipeWire gives its default device first in the list. Before, the one of the first start was saved as if the user had chosen it, for
     ever. Now the app saves apart what it sets by itself (`audioSetupByApp`) and changes it only while the setup is still that one. An install of before keeps its card.
+    **The microphone too** (found by Clinamen): JACK's list of sources also has what the computer plays and the app's own ALSA client, which JUCE opens before the move to JACK;
+    that one was saved and at the next start did not exist. Only devices with `capture_` ports count; with none, no input.
     Code: `templates/standalone/SystemSoundCard.h`, called in `createPluginHolder` (`StandaloneApp.cpp`).
   - Test with two false cards: PipeWire, `pipewire-jack` and WirePlumber (without its bluetooth part, which wants logind) under `dbus-run-session`, two
     `support.null-audio-sink` nodes, and `pw-metadata 0 default.configured.audio.sink '{ "name": "usb" }' Spa:String:JSON` (without the type it does nothing).
