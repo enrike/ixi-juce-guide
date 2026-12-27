@@ -953,7 +953,7 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   macOS opening notes to the Release (§8), so they are never pasted by hand.
 - macOS: universal binary checked with `lipo`; optional signing with repository secrets (ad-hoc
   signature if there are none — Lauki `packaging/macos-sign.sh`, `docs/macos-signing.md`).
-- macOS runners are sometimes cancelled for lack of capacity: "Re-run failed jobs".
+- macOS runners are sometimes cancelled for lack of capacity: "Re-run failed jobs" (Clinamen: "cancelled" after 15 minutes without having started, "not acquired by Runner").
 
 ---
 
@@ -977,6 +977,9 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   (`gh api -X POST repos/<owner>/<repo>/actions/runs/<run>/cancel`), merge what was missing, and the
   user moves the tag: `git push origin :refs/tags/vX.Y.Z && git tag -d vX.Y.Z`, then tag again on
   `main`. Check that the tag points at the new `main` before watching the build.
+- **The text of the Release comes with the request for the tag** (owner, 27 Dec 2026): whoever tells the user to create a tag, the app's session or the guide's, gives in
+  that same message the description in English, whole and in one block ready to paste (what is new for somebody who uses the app, what was fixed, what may change in
+  old projects), without waiting to be asked. The macOS note is added by the workflow.
 - The **user creates the tag** (sessions cannot): on the web ("Draft a new release" → new tag on
   `main` → Publish) or `git fetch origin && git tag vX.Y.Z origin/main && git push origin vX.Y.Z`.
   CI builds the three platforms and attaches the zips.
