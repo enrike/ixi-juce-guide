@@ -41,15 +41,15 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 29 | 26 Dec | SAMPLING: from Waiting to Recording by `compare_exchange_strong`; `R` held counts once | §6 | **NO** | **NO** | **NO** | **NO** | branch | **NO** | main | aside |
 | 30 | 26 Dec | A limiter at the output, with its switch in SETTINGS and how much it takes off (`source/Limiter.h`) | §6 | **NO** | **NO** | **NO** | **NO** | branch | **NO** | main | aside |
 | 31 | 26 Dec | Full build of the release branch before the tag; `concurrency` for each kind of run (`ci/build.yml`, `CLAUDE.md`) | §8, §7 | **NO** | **NO** | **NO** | **NO** | branch | **NO** | main | aside |
-| 32 | 26 Dec | A recording ends when the sample rate changes; the pending state also when it is given on the message thread (`TimedMessageLock.h`) | §6 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | main | aside |
-| 33 | 26 Dec | macOS: the AU is signed too (`ci/macos-sign.sh`, from Lauki) | §7 | - | main | **NO** | **NO** | **NO** | **NO** | main | aside |
-| 34 | 27 Dec | Pitch Range: dragging between the thumbs moves the whole range (`RangeSlider`, `look/IxiUiKit.h`) | §3 | **NO** | **NO** | **NO** | - | **NO** | **NO** | **NO** | aside |
+| 32 | 26 Dec | A recording ends when the sample rate changes; the pending state also when it is given on the message thread (`TimedMessageLock.h`) | §6 | **NO** | **NO** | **NO** | **NO** | branch | **NO** | main | aside |
+| 33 | 26 Dec | macOS: the AU is signed too (`ci/macos-sign.sh`, from Lauki) | §7 | - | main | **NO** | **NO** | branch | **NO** | main | aside |
+| 34 | 27 Dec | Pitch Range: dragging between the thumbs moves the whole range (`RangeSlider`, `look/IxiUiKit.h`) | §3 | **NO** | **NO** | **NO** | - | branch | **NO** | **NO** | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has no region editor.
 21: read in the code. Slicer's Esc already stops nothing; whether it has a selection to clear, to be looked at in its turn. Now: SpinDrum, GrainBox, SHELL, Clinamen.
 22: no hurry: it goes with the next change of each app (SpinDrum, GrainBox, SHELL and Clinamen: with row 21).
-24: Lauki has no `copy ... to` in its menu: its pads show neither name nor number on the field; the right-drag copies. StockSynth neither, for the same reason; whether it copies by dragging, to be agreed with the owner in its session.
+24: Lauki has no `copy ... to` in its menu: its pads show neither name nor number on the field; the right-drag copies. StockSynth neither, for the same reason; the right-drag copies the sound only.
 25: with row 24, which goes for GrainBox, StockSynth and Slicer too, in what applies.
 26: Lauki has it (4c5d7fb): `brickslow`, 1.93 s, FLAC, 260 KB, chosen by the owner, who confirmed that it may be distributed. Then each app with its next version. Sounds there are, in `plugin/tests/data/`: SpinDrum `Rided0.wav`, GrainBox `amiu.aif` and `hole.aif`, SHELL `newset0_0..7.wav` (2.2 MB), StockSynth `music_box.wav`; none in Slicer and Lauki. The owner has not confirmed yet which ones, nor that they may be distributed.
 27: seen in the code of the six apps. Rare: the host has to save in the instant in which a state that it has just given is being applied. With the next version of each app.
@@ -57,7 +57,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 30: Clinamen has taken the common one (owner, 27 Dec), without the reading in dB nor the fix for switching it off, both later. 31: with the next version of each app.
 34: Slicer has a Pitch Range of its own (`PitchRangeComponent`) and Clinamen a `RangeSlider` in `PanelCards.h`: the gesture goes there, or they take the common one.
 32: read in the code of the six apps: none ends its recording in `prepareToPlay`. SHELL samples in its engine: for it, Rec WAV; the rest is to be looked at. Clinamen does it (`robustness_tests.cpp`). 33: only matters with an Apple certificate, or for the ad-hoc signature.
-StockSynth, part 1 (26 Dec): `next-version-6` eff6e42, and row 9 in `session-presets` 92d7a14, on top of it. Tried by the owner on 26 Dec: all right but the limiter, that pumped. `Limiter.h` has changed (ecd9ad7); to be listened to again, and the wheel to be tried in a low window.
+StockSynth (27 Dec): everything is in `limiter-reading` 4ae615a, not merged, in line with b979edd; row 26 waits for the owner. Tried by the owner: the limiter ("ok el limitador"), Pan from microphone (only there, stays), the presets. Not yet: Lock, and Pitch Range that moves whole.
 Master box, 6 px short (found in Clinamen, 26 Dec; seen in the code of all the JUCE bars but Slicer's, not looked at there): seven things in it need six gaps and two sides, `8 * 6`, and `TopBar::resized` has
 `7 * 6`, so the value of Vol touches the right edge. With the next change of each app.
 Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its repository (before, `enrike/Circles`: GitHub redirects). Its `web/` is closed at 213b879, the reference for the port to JUCE.
