@@ -679,11 +679,14 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   run time, so there is no new run-time dependency; the headers come from `libjack-jackd2-dev` (CI apt list).
   With jackd or PipeWire's `pipewire-jack` the app is **one client** in qpwgraph / Helvum / Carla (ALSA
   through PipeWire shows up as two nodes, capture and playback).
-  - **Once per machine** (flag `jackChecked` in the settings file, so also over an audio setup saved by an
-    older version): if a JACK server answers, switch to JACK and save it at once
-    (`saveAudioDeviceState()`, in case the run does not quit cleanly). No server: ALSA as before. A device
-    chosen later in Audio/MIDI Settings is saved and always wins. Code: `createPluginHolder` /
-    `preferJack` in `templates/standalone/StandaloneApp.cpp`. `scanForDevices()` never starts a server.
+  - **The first time on a machine** (flag `jackChecked` in the settings file, so also over an audio setup saved by an older version): if a JACK server answers, switch to
+    JACK and save it at once, in case the run does not quit cleanly. No server: ALSA as before. `scanForDevices()` never starts a server.
+  - **The card is the default one of the system, at every start, until the user chooses another** in Audio/MIDI Settings (owner, 27 Dec 2026; in StockSynth it opened the
+    laptop's card and not the USB one). PipeWire gives its default device first in the list. Before, the one of the first start was saved as if the user had chosen it, for
+    ever. Now the app saves apart what it sets by itself (`audioSetupByApp`) and changes it only while the setup is still that one. An install of before keeps its card.
+    Code: `templates/standalone/SystemSoundCard.h`, called in `createPluginHolder` (`StandaloneApp.cpp`).
+  - Test with two false cards: PipeWire, `pipewire-jack` and WirePlumber (without its bluetooth part, which wants logind) under `dbus-run-session`, two
+    `support.null-audio-sink` nodes, and `pw-metadata 0 default.configured.audio.sink '{ "name": "usb" }' Spa:String:JSON` (without the type it does nothing).
   - JUCE registers one JACK port per channel of the device (e.g. `in_1..in_4` with a 4-input card); the
     extra ones stay idle (owner decision: no JUCE patch).
   - Apps with inputs that never reach the output (Lauki: input only feeds sampling) keep the input
