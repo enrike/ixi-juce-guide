@@ -59,7 +59,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 34: Slicer has a Pitch Range of its own (`PitchRangeComponent`) and Clinamen a `RangeSlider` in `PanelCards.h`: the gesture goes there, or they take the common one.
 35: not the file of 1615ebf, whose microphone could be wrong: the call has a third argument, the inputs that the app declares. Reproduced and tried with two false cards and a false microphone in PipeWire 1.0.5, in a small Standalone made with the templates; and by the owner in StockSynth (told by its session). Each app takes `StandaloneApp.cpp` with its own changes in it.
 32: read in the code of the six apps: none ends its recording in `prepareToPlay`. SHELL samples in its engine: for it, Rec WAV; the rest is to be looked at. Clinamen does it (`robustness_tests.cpp`). 33: only matters with an Apple certificate, or for the ad-hoc signature.
-StockSynth (27 Dec): `main` ff38da3, in line with 60355c8, every row done; its session says that the owner tried everything and that the full build passed. No version out of it yet (0.3.0 proposed). Its session is going to be archived: a new one will send its id.
+StockSynth (27 Dec): `main` ff38da3, in line with 60355c8, every row done; its session says that the owner tried everything and that the full build passed. No version out of it yet (0.3.0 proposed). Its new session is preparing 0.3.0 (`release-0.3.0`).
 Master box, 6 px short (found in Clinamen, 26 Dec; seen in the code of all the JUCE bars but Slicer's, not looked at there): seven things in it need six gaps and two sides, `8 * 6`, and `TopBar::resized` has
 `7 * 6`, so the value of Vol touches the right edge. With the next change of each app.
 Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its repository (before, `enrike/Circles`: GitHub redirects). Its `web/` is closed at 213b879, the reference for the port to JUCE.
@@ -136,7 +136,7 @@ One per app. When an app moves to a new session, the new one tells the guide ses
 | Lauki | `session_01UHj6KdnnJYi7KjfESiMxBL` |
 | SpinDrum | `session_01UHj6KdYiDeER155jA6B3i2` |
 | GrainBox | `session_01UHj6KejqEJoYWaCCBxqMcb` |
-| StockSynth | `session_01UHj6KeihWqnzQX3FgSdcd2` |
+| StockSynth | `session_01UHj6KbqH4LBmBVuDEtmtgG` |
 | SHELL | `session_01UHj6KbuRc4y8ugakLYxr4A` |
 | Clinamen | `session_01UHj6Ke3ruzbbPQCrBC21L9` |
 | SonicPen | none, set aside. When the owner takes it up again, its session starts with this table and fills in its column (the repo is private) |
