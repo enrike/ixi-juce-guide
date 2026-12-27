@@ -810,6 +810,9 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   - **It must not pump** (owner, by ear, in StockSynth, 26 Dec 2026; the first version recovered at one speed, 400 ms). Now it comes back fast from a single peak and slowly
     while there are many. With 16 loops far over 0 dBFS the volume moves about half as much as before. Far over, it always moves a little: the cure is a lower Vol.
     Switched off, the volume is back in about half a second (it took several; owner, in StockSynth, 27 Dec 2026).
+  - **It says when it works** (owner, in StockSynth, 27 Dec 2026): the meters come after it and never go over 0 dB, so nothing else tells. While it turns the output down by
+    0.1 dB or more, an amber `Badge` (`Tone::warn`) next to the name `Limiter` in SETTINGS says how much, "-9.8 dB": `takeReductionDb()` at each tick of the panel, and the
+    most of the last second, so that it can be read. The tooltip and the Help say what it is and that a lower Vol makes it go.
   - An app that stops computing when nothing sounds goes on until `empty()`.
 - Parameters through `AudioProcessorValueTreeState`; changes from the UI with
   `beginChangeGesture / setValueNotifyingHost / endChangeGesture`. Layout/positions that move by

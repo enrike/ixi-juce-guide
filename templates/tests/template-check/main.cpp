@@ -484,6 +484,10 @@ int main (int, char** argv)
             p.on = false;
             p.process (s.data() + off, nullptr, (int) (s.size() - off));
             check (s[off - 1] < 1.01f && s.back() > 3.0f * 0.891f, ("limiter " + hz + "switched off, the volume is back within 1 s").toRawUTF8());
+            const float most = p.takeReductionDb();
+            std::vector<float> calm (4800, 0.1f); p.process (calm.data(), nullptr, (int) calm.size()); p.takeReductionDb();
+            ixi::Limiter q; q.prepare (rate); q.process (calm.data(), nullptr, (int) calm.size());
+            check (std::abs (most + 9.54f) < 0.1f && juce::exactlyEqual (q.takeReductionDb(), 0.0f), ("limiter " + hz + "it says how much it takes off, and 0 when nothing").toRawUTF8());
         }
         std::vector<float> z ((size_t) late + 1, 0.0f); lim.process (z.data(), nullptr, (int) z.size());
         check (lim.empty(), ("limiter " + hz + "empty after its 3 ms").toRawUTF8());

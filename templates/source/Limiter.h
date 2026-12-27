@@ -23,6 +23,9 @@ public:
 
     std::atomic<bool> on { true };           // the switch in SETTINGS; from any thread
 
+    /** For the interface: how much it has turned the output down since the last call, at the most, in dB: 0 or less. Any thread, but only one reader. */
+    float takeReductionDb() noexcept { return 20.0f * std::log10 (std::max (1.0e-6f, lowest.exchange (1.0f, std::memory_order_relaxed))); }
+
     /** How many samples there are in the 3 ms. The sound comes out one less than this late: latency(). */
     static int window (double sampleRate) { return std::max (8, (int) std::floor (0.003 * sampleRate + 0.5)); }
     static int latency (double sampleRate) { return window (sampleRate) - 1; }
@@ -56,6 +59,7 @@ public:
     {
         if (l.empty()) return;   // prepare() has not run yet
         const bool active = on.load (std::memory_order_relaxed);
+        float low = 1.0f;
         for (int i = 0; i < n; ++i, ++t)
         {
             const auto k = (size_t) (t % N), o = (size_t) ((t + 1) % N);     // o: the oldest sample, N - 1 back
@@ -80,17 +84,20 @@ public:
             sum += g[k];
             if (untouched >= N) sum = N;                                     // no rounding left from before
             const double a = sum / N;
+            low = std::min (low, (float) a);
             l[k] = inL;
             r[k] = inR;
             L[i] = (float) (l[o] * a);
             if (R != nullptr) R[i] = (float) (r[o] * a);
         }
+        for (float was = lowest.load (std::memory_order_relaxed); low < was && ! lowest.compare_exchange_weak (was, low, std::memory_order_relaxed);) {}
     }
 
 private:
     int N = 8, head = 0, size = 0, quiet = 8, untouched = 8;
     long long t = 0;
     double gain = 1, usual = 1, sum = 8, fast = 0, down = 0, slow = 0;
+    std::atomic<float> lowest { 1.0f };
     std::vector<float> l, r, g, v;      // the 3 ms; the last gains; the queue of the lowest one needed, with when (at)
     std::vector<long long> at;
 };
