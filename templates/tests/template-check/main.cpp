@@ -412,6 +412,29 @@ int main (int, char** argv)
         check (! ixi::BackImage::load (bad).ok() && ! ixi::BackImage::unpack ("x").ok(), "BackImage: damaged files are refused");
     }
     juce::LookAndFeel::setDefaultLookAndFeel (nullptr);
+    {
+        ixi::ui::IxiLookAndFeel lf; ixi::ui::RangeSlider s; s.setLookAndFeel (&lf);
+        s.setSize (300, 22); s.setRange (-36, 36, 1); s.setMinAndMaxValues (-12, 12, juce::dontSendNotification);
+        int changes = 0, starts = 0, ends = 0;
+        s.onValueChange = [&] { ++changes; }; s.onDragStart = [&] { ++starts; }; s.onDragEnd = [&] { ++ends; };
+        auto drag = [&s] (double fromValue, float dx)
+        {
+            const auto now = juce::Time::getCurrentTime(); const juce::Point<float> a (s.getPositionOfValue (fromValue), 11.0f);
+            auto ev = [&] (juce::Point<float> p) { return juce::MouseEvent (juce::Desktop::getInstance().getMainMouseSource(), p, juce::ModifierKeys::leftButtonModifier,
+                                                                            0.5f, 0.0f, 0.0f, 0.0f, 0.0f, &s, &s, now, a, now, 1, true); };
+            s.mouseDown (ev (a)); for (int i = 1; i <= 20; ++i) s.mouseDrag (ev ({ a.x + dx * (float) i / 20.0f, 11.0f })); s.mouseUp (ev ({ a.x + dx, 11.0f }));
+        };
+        const float semi = s.getPositionOfValue (1) - s.getPositionOfValue (0);
+        drag (3, semi * 5);
+        check (juce::exactlyEqual (s.getMinValue(), -7.0) && juce::exactlyEqual (s.getMaxValue(), 17.0) && changes == 5 && starts == 1 && ends == 1, "Pitch Range: dragging between the thumbs moves both");
+        drag (3, 1000);
+        check (juce::exactlyEqual (s.getMinValue(), 12.0) && juce::exactlyEqual (s.getMaxValue(), 36.0), "Pitch Range: it stops whole at the end");
+        drag (20, 0);
+        check (juce::exactlyEqual (s.getMinValue(), 12.0) && juce::exactlyEqual (s.getMaxValue(), 36.0), "Pitch Range: a click between the thumbs moves none");
+        drag (12, -semi * 4);
+        check (juce::exactlyEqual (s.getMinValue(), 8.0) && juce::exactlyEqual (s.getMaxValue(), 36.0), "Pitch Range: a thumb moves alone");
+        s.setLookAndFeel (nullptr);
+    }
     for (const double rate : { 44100.0, 48000.0, 96000.0 })
     {
         const int late = ixi::Limiter::latency (rate), len = (int) rate * 2;

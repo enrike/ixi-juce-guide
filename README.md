@@ -549,6 +549,9 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     sessions. A longer list moves the automation of `Scale` recorded in a DAW (the host keeps it as 0..1): say it in the Release notes.
   - In Lauki the grid is where a *dragged* pad lands (pitch only, never pan); with Scale and Harmonic
     every pad also *sounds* on the grid wherever it is. Off and Cents leave the pitch as positioned.
+  - **Dragging between the two thumbs of Pitch Range moves the whole range** up or down with its width unchanged, as the region of a sound (owner, 27 Dec 2026):
+    `ixi::ui::RangeSlider` (`look/IxiUiKit.h`) in place of the `juce::Slider`. It stops whole at the ends; a click there moves nothing; the pointer is a hand.
+    With the thumbs together there is nothing between them: Shift + drag a thumb does the same (JUCE's own). Say it in the tooltip and in the Help.
   - **Pitch Range**: min and max in semitones (-36 to +36, default ±12; double-click resets), shown as
     `-12 to +12 st`.
   - Drawing (`G` shows / hides it): a dashed line on every semitone (0 st stronger), the ruler of ticks
