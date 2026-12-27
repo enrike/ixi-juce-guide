@@ -59,14 +59,14 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 34: Slicer has a Pitch Range of its own (`PitchRangeComponent`): the gesture goes there, or it takes the common one.
 35: not the file of 1615ebf, whose microphone could be wrong: the call has a third argument, the inputs that the app declares. Reproduced and tried with two false cards and a false microphone in PipeWire 1.0.5, in a small Standalone made with the templates; and by the owner in StockSynth (told by its session). Each app takes `StandaloneApp.cpp` with its own changes in it.
 32: read in the code of the six apps: none ends its recording in `prepareToPlay`. SHELL samples in its engine: for it, Rec WAV; the rest is to be looked at. Clinamen does it (`robustness_tests.cpp`). 33: only matters with an Apple certificate, or for the ad-hoc signature.
-StockSynth (27 Dec): `main` ff38da3, in line with 60355c8, every row done; its session says that the owner tried everything and that the full build passed. No version out of it yet (0.3.0 proposed). Its new session is preparing 0.3.0 (`release-0.3.0`).
+StockSynth (27 Dec): v0.3.0 is out (`main` cc160f7), in line with b525031, every row done and tried by the owner (told by its session).
 Master box, 6 px short (found in Clinamen, 26 Dec; seen in the code of all the JUCE bars but Slicer's, not looked at there): seven things in it need six gaps and two sides, `8 * 6`, and `TopBar::resized` has
 `7 * 6`, so the value of Vol touches the right edge. With the next change of each app.
 Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its repository (before, `enrike/Circles`: GitHub redirects). Its `web/` is closed at 213b879, the reference for the port to JUCE.
 17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
 
-**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done but for row 26, Lauki with it; Clinamen is in JUCE, v0.1.0 out on 27 Dec (1739120), row 35 in `next-0.1.1`, not merged; StockSynth has every row, 0.3.0 being prepared; Slicer now: rows 22, 28, 30, 34 and 35 in `common-batch-1` 6de4afc, not merged, for the owner to try. Only the app whose turn it is gets notices.
+**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done but for row 26, Lauki with it; Clinamen is in JUCE, v0.1.0 out on 27 Dec (1739120), row 35 in `next-0.1.1`, not merged; StockSynth has every row, v0.3.0 out on 27 Dec (cc160f7); Slicer now: rows 22, 28, 30, 34 and 35 in `common-batch-1` 6de4afc, not merged, for the owner to try. Only the app whose turn it is gets notices.
 
 ## To think about
 
