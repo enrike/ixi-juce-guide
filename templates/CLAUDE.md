@@ -24,6 +24,7 @@
 - **In line with the guide** (guide §1, `SYNC.md`): before starting anything and before asking for a merge, update the guide's clone and run its
   `templates/scripts/check-guide.sh` here. What is in the guide's `main` already has the owner's yes: build it on a branch without asking again (still ask
   before pushing and merging). A new session first sends its id to the guide session. Keep "Guide: <commit>" in `docs/STATUS.md`.
+- Tell the user when to raise the session's effort (engine, large panel work, a fault hard to find) and when to lower it again (all the rest: medium). Their quota is limited.
 - When the session's context gets too long (long conversation, many builds and logs, earlier parts summarised),
   tell the owner, bring `docs/STATUS.md` up to date, commit it, and offer a prompt for a fresh session (guide §1).
 

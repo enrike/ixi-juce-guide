@@ -11,6 +11,11 @@
 //   resized():            for each card setOpen (name, ...); height = cards.layOut (8, 6, getWidth() - 16);
 //   paint():              cards.paint (g);        paintOverChildren(): cards.paintOver (g);
 //   Esc, in the editor:   if (cards.cancelDrag()) return true;       reset to default: cards.setOrder ({});
+// To keep in mind (Lauki, the first one that used it):
+//   - cancelDrag() also when the app goes to full screen, which hides the panel, and when another state is loaded.
+//   - setOrder() lays out only if the order is another. A state that comes with the window open and changes only what is open: the app lays out.
+//   - Over the title line of a card that did not fold before, the badges and labels must let the click through to it, or it does not open there.
+//   - `new session` keeps the order, `reset to default` does not: mind it if they share a function.
 #pragma once
 
 #include <JuceHeader.h>
