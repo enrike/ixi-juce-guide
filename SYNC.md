@@ -48,7 +48,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 36 | 27 Dec | The text of the Release is given with the request for the tag (`CLAUDE.md`) | §8 | **NO** | branch | main | main | **NO** | main | **NO** | aside |
 | 37 | 29 Dec | Sessions: Save suggests a name where there is no Documents folder (Linux); x on a file with the name of a preset brings the preset back (`SessionStore.h`) | §4 | **NO** | branch | **NO** | main | **NO** | main | **NO** | aside |
 | 38 | 29 Dec | The keys go on working when `R` switches off the Source menu that was just used (`enableMenu`); the limiter never lets anything over 0 dB, also with a broken file (`Limiter.h`) | §10, §6 | **NO** | branch | **NO** | main | **NO** | main | **NO** | aside |
-| 39 | 29 Dec | The amber label of the limiter goes off in silence, instead of staying some 15 s after many peaks (`Limiter.h`) | §6 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | aside |
+| 39 | 29 Dec | The amber label of the limiter goes off in silence, instead of staying some 15 s after many peaks (`Limiter.h`) | §6 | **NO** | **NO** | **NO** | branch | **NO** | **NO** | **NO** | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has no region editor.
