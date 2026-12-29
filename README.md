@@ -72,6 +72,9 @@ The working rules for this are in §1, "Stay in sync".
   and more likely to forget agreed details. Then Claude tells the user, without waiting to be asked, brings
   `docs/STATUS.md` (and `docs/DECISIONS.md`) up to date and commits it, and offers a short prompt to start a
   fresh session that continues from there. It does not stop or start a session by itself.
+- **Tell the owner when to raise the session's effort, and when to lower it again** (owner, 29 Dec 2026; their quota is limited). Medium for copying what is in the guide,
+  small changes, documents and releases. High only for a delicate piece of work: the sound engine, a large part of the panel done again, a fault that does not let itself
+  be found. Say it before that work begins, and as soon as it is over. Only the owner changes it.
 - **Only the guide session edits this guide** (owner, 24 Dec 2026), `templates/` included, so that changes do not cross:
   - It is one Claude session, now `session_01UHj6KeN8Fkw14wf1H3qfT4`. If the user moves the job to another one, that one changes the id here.
   - The other sessions only read this repo: no branches, commits, pull requests or merges here, even for a typo. They tell the user
