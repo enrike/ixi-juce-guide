@@ -87,6 +87,15 @@ int main (int, char** argv)
         juce::ValueTree s3 ("State"); r.toState (s3);
         ixi::SessionStore u ("Slicer"); addTwo (u); u.fromState (s3);
         check (! u.sessions["1 Calm.json"].preset && u.sessions["1 Calm.json"].file.getFileName() == "1 Calm.json", "the user's file with a preset's name wins");
+        const auto idx = [] (ixi::SessionStore& where, const char* key) { int i = 0; for (auto& [k, e] : where.sessions) { if (k == key) return i; ++i; } return -1; };
+        check (u.remove (idx (u, "1 Calm.json")).contains ("file is kept") && u.sessions["1 Calm.json"].preset, "x on the user's file with a preset's name: the preset comes back");
+        check (u.remove (idx (u, "1 Calm.json")).startsWith ("Removed the preset") && u.sessions.count ("1 Calm.json") == 0, "and x on the preset takes it off");
+        juce::ValueTree s4 ("STATE"); u.sessions["1 Calm.json"] = { out.getChildFile ("1 Calm.json"), mk ("Slicer") }; u.remove (idx (u, "1 Calm.json")); u.toState (s4);
+        ixi::SessionStore w ("Slicer"); addTwo (w); w.fromState (s4);
+        check (w.sessions.count ("1 Calm.json") == 0, "a preset removed before stays removed when the user's file goes");
+        juce::File gone = out.getChildFile ("no such folder"), there = out;
+        ixi::SessionStore::useFolderThatExists (gone); ixi::SessionStore::useFolderThatExists (there);
+        check (gone == juce::File::getSpecialLocation (juce::File::userHomeDirectory) && there == out, "dialogs: a folder that is not there becomes the home folder");
        #if ! JUCE_DEBUG   // addPreset asserts on these
         const juce::String other (R"({"app":"Lauki","boxes":[]})"), withSamples (R"({"app":"Slicer","boxes":[],"samples":[]})");
         check (! r.addPreset ("x.json", other.toRawUTF8(), (int) other.getNumBytesAsUTF8())

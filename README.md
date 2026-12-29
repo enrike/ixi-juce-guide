@@ -812,6 +812,8 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
     it on, so only those that went over 0 dBFS sound different.
   - `setLatencySamples (ixi::Limiter::latency (sampleRate))` in `prepareToPlay`. The delay is the same with it off: the switch makes no click and the host does not have
     to compensate again. Tests that compare the output with a time or a sample must count it.
+  - An app that places its sounds by the host's song position: in Ardour 8.4 they come 3 ms after the beat (measured by SpinDrum's session), because Ardour gives a
+    plugin the position of its output, not of its input. Left as it is: 3 ms are not heard, and other hosts may do it otherwise.
   - "Absent = on" needs nothing in the plugin's state: in JUCE 9.0.6 `APVTS::replaceState` puts a parameter that the old state does not have at its default (read in its
     code and tried, 26 Dec 2026; this guide said the opposite for some hours). Setting it by hand, as StockSynth and Clinamen do, does no harm. In a session it is the app's
     own reading that has to take the default.
