@@ -69,7 +69,7 @@ Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its r
 17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
 
-**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done but for row 26, Lauki with it; Clinamen is in JUCE, v0.1.1 out on 27 Dec, with every row; StockSynth has every row, v0.3.0 out on 27 Dec (cc160f7); Slicer has every row in its `main` (503358d), tried by the owner (told by its session), and the owner has made the tag v0.4.2 (4a392e9, 27 Dec). SpinDrum has v0.4.0 out on 29 Dec (a3d779d), with rows 1 to 36, and `plasma` inside (1.54 s, stereo), the owner's own, who confirmed to its session that it may be distributed. SHELL now (29 Dec): rows 27 to 37 in its `main` (ded174b), tried by the owner (told by its session), with no version yet; what the app is waits for the owner, who will decide after using that build. There too: its loops no longer run ahead of the beat (README §6). Only in Slicer: the pitch spread of the Grey node is a detune, a tone at most. Only the app whose turn it is gets notices.
+**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done but for row 26, Lauki with it; Clinamen is in JUCE, v0.1.1 out on 27 Dec, with every row; StockSynth has every row, v0.3.0 out on 27 Dec (cc160f7); Slicer has every row in its `main` (503358d), tried by the owner (told by its session), and the owner has made the tag v0.4.2 (4a392e9, 27 Dec). SpinDrum has v0.4.0 out on 29 Dec (a3d779d), with rows 1 to 36, and `plasma` inside (1.54 s, stereo), the owner's own, who confirmed to its session that it may be distributed. SHELL now (29 Dec): rows 27 to 37 in its `main` (ded174b), tried by the owner (told by its session), with no version yet; it stays a live sampler (owner). There too: its loops no longer run ahead of the beat (README §6). Only in Slicer: the pitch spread of the Grey node is a detune, a tone at most. Only the app whose turn it is gets notices.
 
 ## To think about
 
@@ -123,9 +123,8 @@ Noted by the owner, **not decided**: no app builds any of this yet.
 
 ## Notes for an app's turn
 
-- SHELL: before its first version the owner wants to decide what it is (26 Dec, said in its session): a sound can be imported, but there is no menu to choose it nor a card for
-  the imported ones. Options that its session gave: (1) only the live sampler; (2) as Lauki, objects with sounds; (3) between both: the eight shapes and the sampler stay, plus a
-  short list of imported sounds and `sound ▸` in each shape; a shape with a chosen sound is skipped by the sampler. Its session and the guide's would go for (3). Not decided.
+- SHELL is a live sampler (owner, 29 Dec): no list of imported sounds and no `sound ▸`. Import only fills the buffer of a shape. To ask the owner: the sound or sounds inside
+  the app (row 26). Then its first version, v0.1.0.
 - StockSynth: in its own `docs/STATUS.md`, "Owner's notes to think about" (`next-version-6`, 7ccf0ea; 25 Dec). One of them is common: pan and pitch lock as in
   Lauki, for the guide. Do it after Lauki's own change (point 7 of its notes), so that it is copied once.
 
