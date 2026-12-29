@@ -356,6 +356,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - JUCE (first in SpinDrum: `Model::cardSpins`, `setGainDb`; `InspectorContent::syncFromModel`), with `templates/look/IxiUiKit.h`:
     - Badge: `Badge::Tone::all`. Its width changes with the text: set the bounds again after `set`.
     - Switch: `SegmentedToggle::setMixed()` when the items differ, `setState` when they agree.
+    - A slider that acts on several items reads its value once, before the loop: the first change refreshes the panel, and the next items got the old value (SHELL's Rotation).
     - Delete: a `ConfirmButton` with `asks` (true when none is selected) and `minGapMs = 600`. Call `disarm()` when an item gets selected,
       so that "Sure?" never stays over a different target.
     - Volume: do not use JUCE's double-click value, it would go through the relative move; override `mouseDoubleClick`.
@@ -814,6 +815,8 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
     to compensate again. Tests that compare the output with a time or a sample must count it.
   - An app that places its sounds by the host's song position: in Ardour 8.4 they come 3 ms after the beat (measured by SpinDrum's session), because Ardour gives a
     plugin the position of its output, not of its input. Left as it is: 3 ms are not heard, and other hosts may do it otherwise.
+  - An app that records its own output on the beat (SHELL): the output is 3 ms late, so a slot that starts on the beat would hold 3 ms of what came before. There the
+    sampler gets everything that late, the input and the beat too, and a sound that starts late starts that many samples in (`ShellEngine`, `startAhead`).
   - "Absent = on" needs nothing in the plugin's state: in JUCE 9.0.6 `APVTS::replaceState` puts a parameter that the old state does not have at its default (read in its
     code and tried, 26 Dec 2026; this guide said the opposite for some hours). Setting it by hand, as StockSynth and Clinamen do, does no harm. In a session it is the app's
     own reading that has to take the default.
@@ -831,6 +834,13 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   automation, session), it jumps in with a short crossfade (Slicer: after 40 ms out, 5 ms fade out
   + 5 ms fade in; Lauki: checks every 32-sample sub-block, 2 ms fade). Region edits relocate at
   once on mouse-up.
+- **Detune of an object is random and changes** (owner, 29 Dec 2026: "all as Clinamen and Lauki"): up to ±100 cents, after the pitch grid, drawn again at every start, every blow and
+  every pass of a loop, applied at once; what sounds without a break wanders slowly (Clinamen: Lines, Spectral, Breath). Not one draw that stays (tried in SHELL).
+  Not in every app (owner): Slicer has its own, a fixed one between its first and last layer (the Grey node, sideways), and GrainBox its random rate per box; both stay.
+  Not asked for in SpinDrum. StockSynth may get one (SYNC.md, "To think about").
+- **A loop that must keep time lasts exactly its length on every pass** (owner, 29 Dec 2026, in SHELL): the crossfade takes no time from it. The next pass starts at the exact
+  point and the one that ends fades out under it, over the samples that come after its end; where there are none, read back as in a mirror. A crossfade before the loop
+  point makes each pass shorter: with 5 ms, 0.1 s in 20 passes. Test it over 100 passes or more. Code: SHELL `dsp/ShellEngine.cpp`.
 - Stop with a short fade-out (30 ms), never a hard cut.
 - Master gain (smoothed, tau 15 ms): the per-sample loop only while the gain moves; once settled
   (|target − current| < 1e-6, then current = target) one `FloatVectorOperations::multiply` per output
@@ -1026,6 +1036,7 @@ python-xlib XTEST; crops with ImageMagick.
 
 ## 10. Pitfalls already hit (JUCE / platforms)
 
+- `juce::String (x, 0)` is not "no decimals": with 0 JUCE writes the number in the C++ default format, with its decimals. Use `juce::String (juce::roundToInt (x))` (SHELL).
 - **Tests that passed on Linux and failed in the tag build** (Lauki 0.4.0, Dec 2026; branch builds run no tests):
   - *Windows*: processors as local variables overflowed the stack (13 of 200 KB in one function; Windows gives 1 MB). `std::make_unique`, and
     `-Werror=frame-larger-than=200000` for the test file with GCC and Clang (Lauki's `CMakeLists.txt`). If a
