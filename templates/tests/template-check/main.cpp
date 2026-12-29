@@ -9,6 +9,7 @@
 #include "snippets/TimedMessageLock.h"
 #include "standalone/MaximiseButton.h"
 #include "standalone/FullScreen.h"
+#include "ui/CardStack.h"
 #include "ui/RegionEditor.h"
 #include "ui/Toast.h"
 #include <iostream>
@@ -443,6 +444,84 @@ int main (int, char** argv)
         drag (12, -semi * 4);
         check (juce::exactlyEqual (s.getMinValue(), 8.0) && juce::exactlyEqual (s.getMaxValue(), 36.0), "Pitch Range: a thumb moves alone");
         s.setLookAndFeel (nullptr);
+    }
+    {
+        // a panel in one component, with four cards of which the last three fold to their title line
+        struct Panel : juce::Component
+        {
+            Panel()
+            {
+                for (int i = 0; i < 4; ++i)
+                {
+                    auto& t = titles[(size_t) i]; auto& b = bodies[(size_t) i];
+                    addAndMakeVisible (t); addAndMakeVisible (b); b.setButtonText (juce::String ("body of ") + names[i]);
+                    cards.add (names[i], { &b }, [this, i, &t, &b] (juce::Rectangle<int> r)
+                    {
+                        t.setBounds (r.withHeight (ixi::ui::FoldHead::kHeight));
+                        b.setBounds (r.getX() + 10, r.getY() + 28, r.getWidth() - 20, 60 + 20 * i);
+                        cards.separator (b.getBottom() + 4);
+                        return b.getBottom() + 10;
+                    });
+                }
+                cards.onHeight = [this] { lay(); };
+                cards.onOrder = [this] { ++orders; saved = cards.getOrder(); };
+                cards.onFold = [this] (const juce::String& n) { cards.setOpen (n, ! cards.isOpen (n)); lay(); };
+                lay();
+            }
+            void lay() { ++lays; setSize (300, cards.layOut (8, 6, 284)); }
+            void paint (juce::Graphics& g) override { g.fillAll (ixi::ui::panel); cards.paint (g); }
+            void paintOverChildren (juce::Graphics& g) override { cards.paintOver (g); }
+            const char* names[4] = { "pad", "smp", "sess", "set" };
+            std::array<ixi::ui::FoldHead, 4> titles { ixi::ui::FoldHead ("Pad"), ixi::ui::FoldHead ("Sampling"), ixi::ui::FoldHead ("Sessions"), ixi::ui::FoldHead ("Settings") };
+            std::array<ixi::ui::StyledButton, 4> bodies;
+            ixi::ui::CardStack cards { *this };
+            juce::StringArray saved;
+            int orders = 0, lays = 0;
+        } p;
+        auto& c = p.cards;
+        juce::Viewport view; view.setViewedComponent (&p, false); view.setSize (310, 200);
+        auto shown = [&c] { return c.getShown().joinIntoString (" "); };
+        auto event = [&c] (const char* which, float y, int clicks, bool left)
+        {
+            auto* g = c.getGrip (which); const auto now = juce::Time::getCurrentTime();
+            return juce::MouseEvent (juce::Desktop::getInstance().getMainMouseSource(), { 36.0f, y }, left ? juce::ModifierKeys::leftButtonModifier : juce::ModifierKeys::rightButtonModifier,
+                                     0.5f, 0.0f, 0.0f, 0.0f, 0.0f, g, g, now, { 36.0f, 9.0f }, now, clicks, true);
+        };
+        int pointer = 0; c.pointerY = [&pointer] { return pointer; };
+        auto take = [&] (const char* which, int to, bool left = true) { pointer = to; c.getGrip (which)->mouseDown (event (which, 9.0f, 1, left)); c.getGrip (which)->mouseDrag (event (which, 40.0f, 1, left)); };
+        auto drop = [&] (const char* which) { c.getGrip (which)->mouseUp (event (which, 40.0f, 1, true)); };
+        check (shown() == "pad smp sess set" && c.getOrder().isEmpty() && c.getBounds ("smp").getY() == c.getBounds ("pad").getBottom() + 6 && p.getHeight() == c.getBounds ("set").getBottom() + 6,
+               "cards: at first, the order of the app, one under the other");
+        take ("set", 2);
+        {
+            const auto f = out.getChildFile ("cards_drag.png"); f.deleteFile(); juce::FileOutputStream os (f);
+            juce::PNGImageFormat().writeImageToStream (p.createComponentSnapshot (p.getLocalBounds(), true, 2.0f), os);
+        }
+        drop ("set");
+        check (shown() == "set pad smp sess" && p.saved.joinIntoString (" ") == shown() && p.orders == 1 && c.getBounds ("set").getY() == 6 && p.titles[3].getY() == 6, "cards: SETTINGS dragged to the top, and the app is told");
+        take ("set", 100000); drop ("set");
+        check (shown() == "pad smp sess set" && p.saved.isEmpty() && view.getViewPositionY() > 0, "cards: back to the end, where the panel scrolls; the order of the app is saved as none");
+        view.setViewPosition (0, 0);
+        take ("smp", c.getBounds ("smp").getY() + 5); drop ("smp");
+        take ("smp", 2, false); drop ("smp");
+        check (shown() == "pad smp sess set" && p.orders == 2, "cards: dropped in its place, or with the right button, nothing moves");
+        take ("smp", 2);
+        const bool cancelled = c.cancelDrag() && ! c.cancelDrag();
+        c.getGrip ("smp")->mouseDrag (event ("smp", 60.0f, 1, true)); drop ("smp");
+        check (cancelled && shown() == "pad smp sess set" && p.orders == 2, "cards: Esc lets it go, and the same drag does not take it again");
+        const int tall = p.getHeight();
+        c.getGrip ("sess")->mouseDoubleClick (event ("sess", 9.0f, 2, true));
+        check (! c.isOpen ("sess") && c.getBounds ("sess").getHeight() == ixi::ui::FoldHead::kClosed && p.bodies[2].getBounds().isEmpty() && p.titles[2].getHeight() > 0 && p.getHeight() < tall,
+               "cards: a double-click on the bar closes the card, only the title line stays");
+        c.getGrip ("sess")->mouseDoubleClick (event ("sess", 9.0f, 2, true));
+        check (c.isOpen ("sess") && p.getHeight() == tall && ! p.bodies[2].getBounds().isEmpty(), "cards: and opens it again");
+        c.setOrder ({ "set", "gone", "pad", "set" });
+        check (shown() == "set pad smp sess", "cards: a saved order with a name that is gone, one twice and two that it does not know");
+        const int before = p.lays;
+        c.setOrder ({ "set", "pad", "smp", "sess" });
+        check (p.lays == before, "cards: the same order lays nothing out again");
+        c.setOrder ({});
+        check (shown() == "pad smp sess set" && c.getOrder().isEmpty() && p.orders == 2, "cards: reset to default, the order of the app");
     }
     for (const double rate : { 44100.0, 48000.0, 96000.0 })
     {

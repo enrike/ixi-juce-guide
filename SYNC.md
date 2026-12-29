@@ -49,6 +49,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 37 | 29 Dec | Sessions: Save suggests a name where there is no Documents folder (Linux); x on a file with the name of a preset brings the preset back (`SessionStore.h`) | §4 | **NO** | branch | **NO** | main | **NO** | main | **NO** | aside |
 | 38 | 29 Dec | The keys go on working when `R` switches off the Source menu that was just used (`enableMenu`); the limiter never lets anything over 0 dB, also with a broken file (`Limiter.h`) | §10, §6 | **NO** | branch | **NO** | main | **NO** | main | **NO** | aside |
 | 39 | 29 Dec | The amber label of the limiter goes off in silence, instead of staying some 15 s after many peaks (`Limiter.h`) | §6 | **NO** | **NO** | **NO** | main | **NO** | **NO** | **NO** | aside |
+| 40 | 29 Dec | The cards of the panel are dragged by a small bar, and all of them fold; the order is remembered (`ui/CardStack.h`) | §3 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | main | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has no region editor.
@@ -65,6 +66,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 37: both found by SpinDrum, which has the first one in its `PluginEditor.cpp`. No hurry: with the next change of each app. With kdialog (KDE) JUCE suggests no name for a new file.
 38: found by GrainBox, which has its own of both. The Source menu is in SpinDrum, StockSynth, Slicer, Lauki and Clinamen too (`setEnabled` in their code; not tried there). `enableMenu` tried with real keys in GrainBox (told by its session). With the next change of each app. In SHELL it was the scale menu, off when the grid is not Scale. And `asan-build.sh`: `set -eo pipefail`, or a test that failed left the script with exit 0 (found by SHELL): copy the line.
 39: found by Lauki. Only `Limiter.h` to copy; the sound is the same. No hurry.
+40: one app first, Lauki, for the owner to try; then the others one by one, after the versions that are on their way. Clinamen has its own code, with the same behaviour.
 32: read in the code of the six apps: none ends its recording in `prepareToPlay`. SHELL samples in its engine: for it, Rec WAV; the rest is to be looked at. Clinamen does it (`robustness_tests.cpp`). 33: only matters with an Apple certificate, or for the ad-hoc signature.
 StockSynth (27 Dec): v0.3.0 is out (`main` cc160f7), in line with b525031, every row done and tried by the owner (told by its session).
 Master box, 6 px short (found in Clinamen, 26 Dec; seen in the code of all the JUCE bars but Slicer's, not looked at there): seven things in it need six gaps and two sides, `8 * 6`, and `TopBar::resized` has
@@ -106,11 +108,6 @@ Noted by the owner, **not decided**: no app builds any of this yet.
 - **Night mode** (owner, 25 Dec): an option that makes the whole app dark: top bar, panel, menus, Help and field, in every app. Today only the field can
   be dark, with its background colour. The colours are in `templates/look/IxiUiKit.h`, so it would start there. To decide: where the option goes, whether
   it follows the system, whether it is kept in the session or in the app, and what happens to a background colour that the user chose.
-- **Cards of the side panel that can be moved, and all of them fold** (26 Dec, from Clinamen). **The owner wants it in every app** (29 Dec, told by Lauki's session: "lo de arrastrar las
-  tarjetas en todos"). When the app opens for the first time, its own cards at the top and the general ones below. To do: the template, then app by app. A small bar at the top centre of each card; drag it to move the card, double-click to fold it. Closed, a card still tells what matters. The order is kept
-  with the app's state, not in the sessions; `reset to default` brings it back. SAMPLING, SESSIONS, SETTINGS at the end (§3) is the default order.
-  Done in JUCE in Clinamen (`main`, 27 Dec; `ui/CardStack.h` / `.cpp` for the bar, the drag and the order, `ui/PanelCards.cpp` for its cards). Then the bar, the drag and the saved order go once to `templates/`, and each app takes them when its panel
-  is being worked on. Code: Clinamen `card-order` 09ea060, `web/index.html` (`foldCards`, `orderCards`, `placeCard`); reasons in its `docs/DECISIONS.md`.
 - **The apps link the common code instead of copying it** (26 Dec, from the Clinamen session): each app pins one version of the files that are identical
   everywhere; updating is moving the pin, and nobody changes a common file inside one app by mistake. The adapted files (`StandaloneApp.cpp`, `CLAUDE.md`,
   CI, `asan-build.sh`) stay copies, and SYNC.md is still needed for behaviour. Ways: a git submodule (clones and CI must ask for it), or CMake's FetchContent, as
