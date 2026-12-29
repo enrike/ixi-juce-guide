@@ -76,7 +76,8 @@ Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its r
 Noted by the owner, **not decided**: no app builds any of this yet.
 
 - **Global detune** (25 Dec) in every app where more than one object sounds. No app has it. What exists is per pad, and random: Lauki up to
-  ±12 st, Clinamen up to ±100 cents, after the Grid (first tried up to ±12 st and before the Grid: "not what the owner meant"). To decide: does
+  ±12 st, Clinamen up to ±100 cents, after the Grid (first tried up to ±12 st and before the Grid: "not what the owner meant"). SHELL up to ±100 cents, drawn
+  once when the slider is moved and the same in every loop (owner, 29 Dec: preferred there to Lauki's, another at every repetition). To decide: does
   each object get its own small deviation, or do all move together (a transposition)? Its range, and its place in the panel.
 - **`reset to default`** (25 Dec): what does it refer to, and is there a better way? Today it is the last row of SETTINGS but does more than
   that card: it puts every parameter of the app back, also those of other cards and the master volume, and in Lauki, Clinamen and Slicer the objects too (pad layout,

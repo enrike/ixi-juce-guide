@@ -356,6 +356,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - JUCE (first in SpinDrum: `Model::cardSpins`, `setGainDb`; `InspectorContent::syncFromModel`), with `templates/look/IxiUiKit.h`:
     - Badge: `Badge::Tone::all`. Its width changes with the text: set the bounds again after `set`.
     - Switch: `SegmentedToggle::setMixed()` when the items differ, `setState` when they agree.
+    - A slider that acts on several items reads its value once, before the loop: the first change refreshes the panel, and the next items got the old value (SHELL's Rotation).
     - Delete: a `ConfirmButton` with `asks` (true when none is selected) and `minGapMs = 600`. Call `disarm()` when an item gets selected,
       so that "Sure?" never stays over a different target.
     - Volume: do not use JUCE's double-click value, it would go through the relative move; override `mouseDoubleClick`.
@@ -1031,6 +1032,7 @@ python-xlib XTEST; crops with ImageMagick.
 
 ## 10. Pitfalls already hit (JUCE / platforms)
 
+- `juce::String (x, 0)` is not "no decimals": with 0 JUCE writes the number in the C++ default format, with its decimals. Use `juce::String (juce::roundToInt (x))` (SHELL).
 - **Tests that passed on Linux and failed in the tag build** (Lauki 0.4.0, Dec 2026; branch builds run no tests):
   - *Windows*: processors as local variables overflowed the stack (13 of 200 KB in one function; Windows gives 1 MB). `std::make_unique`, and
     `-Werror=frame-larger-than=200000` for the test file with GCC and Clang (Lauki's `CMakeLists.txt`). If a
