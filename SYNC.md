@@ -36,17 +36,17 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 24 | 26 Dec | Item menu: `copy all to`, `stop` / `play`, delete in rose, lower case; right-drag with Shift copies all, with a label | §3 | - | main | main | main | main | main | main | aside |
 | 25 | 26 Dec | The right button opens the item menu in every app; double-click mutes where the right button did | §3 | - | main | main | main | main | main | main | aside |
 | 26 | 26 Dec | A sound inside every app, for the first time it is opened | §4 | main | main | main | **NO** | main | **NO** | main | aside |
-| 27 | 26 Dec | Plugin state: the pending one is kept until it is applied (`snippets/TimedMessageLock.h`) | §6 | main | **NO** | main | **NO** | main | branch | main | aside |
-| 28 | 26 Dec | The mouse wheel over a slider scrolls the panel and never changes a value: `wheelOnlyScrolls` (`look/IxiUiKit.h`) | §3 | main | **NO** | main | **NO** | main | branch | main | aside |
-| 29 | 26 Dec | SAMPLING: from Waiting to Recording by `compare_exchange_strong`; `R` held counts once | §6 | main | **NO** | main | **NO** | main | branch | main | aside |
-| 30 | 26 Dec | A limiter at the output, with its switch in SETTINGS and how much it takes off (`source/Limiter.h`) | §6 | main | **NO** | main | **NO** | main | branch | main | aside |
-| 31 | 26 Dec | Full build of the release branch before the tag; `concurrency` for each kind of run (`ci/build.yml`, `CLAUDE.md`) | §8, §7 | main | **NO** | main | **NO** | main | branch | main | aside |
-| 32 | 26 Dec | A recording ends when the sample rate changes; the pending state also when it is given on the message thread (`TimedMessageLock.h`) | §6 | main | **NO** | main | **NO** | main | branch | main | aside |
-| 33 | 26 Dec | macOS: the AU is signed too (`ci/macos-sign.sh`, from Lauki) | §7 | - | main | main | **NO** | main | branch | main | aside |
-| 34 | 27 Dec | Pitch Range: dragging between the thumbs moves the whole range (`RangeSlider`, `look/IxiUiKit.h`) | §3 | main | **NO** | main | - | main | branch | main | aside |
-| 35 | 27 Dec | Linux: the sound card is the default one of the system until the user chooses (`standalone/SystemSoundCard.h`) | §4 | main | **NO** | main | **NO** | main | branch | main | aside |
-| 36 | 27 Dec | The text of the Release is given with the request for the tag (`CLAUDE.md`) | §8 | **NO** | **NO** | main | **NO** | **NO** | branch | **NO** | aside |
-| 37 | 29 Dec | Sessions: Save suggests a name where there is no Documents folder (Linux); x on a file with the name of a preset brings the preset back (`SessionStore.h`) | §4 | **NO** | **NO** | **NO** | **NO** | **NO** | branch | **NO** | aside |
+| 27 | 26 Dec | Plugin state: the pending one is kept until it is applied (`snippets/TimedMessageLock.h`) | §6 | main | **NO** | main | **NO** | main | main | main | aside |
+| 28 | 26 Dec | The mouse wheel over a slider scrolls the panel and never changes a value: `wheelOnlyScrolls` (`look/IxiUiKit.h`) | §3 | main | **NO** | main | **NO** | main | main | main | aside |
+| 29 | 26 Dec | SAMPLING: from Waiting to Recording by `compare_exchange_strong`; `R` held counts once | §6 | main | **NO** | main | **NO** | main | main | main | aside |
+| 30 | 26 Dec | A limiter at the output, with its switch in SETTINGS and how much it takes off (`source/Limiter.h`) | §6 | main | **NO** | main | **NO** | main | main | main | aside |
+| 31 | 26 Dec | Full build of the release branch before the tag; `concurrency` for each kind of run (`ci/build.yml`, `CLAUDE.md`) | §8, §7 | main | **NO** | main | **NO** | main | main | main | aside |
+| 32 | 26 Dec | A recording ends when the sample rate changes; the pending state also when it is given on the message thread (`TimedMessageLock.h`) | §6 | main | **NO** | main | **NO** | main | main | main | aside |
+| 33 | 26 Dec | macOS: the AU is signed too (`ci/macos-sign.sh`, from Lauki) | §7 | - | main | main | **NO** | main | main | main | aside |
+| 34 | 27 Dec | Pitch Range: dragging between the thumbs moves the whole range (`RangeSlider`, `look/IxiUiKit.h`) | §3 | main | **NO** | main | - | main | main | main | aside |
+| 35 | 27 Dec | Linux: the sound card is the default one of the system until the user chooses (`standalone/SystemSoundCard.h`) | §4 | main | **NO** | main | **NO** | main | main | main | aside |
+| 36 | 27 Dec | The text of the Release is given with the request for the tag (`CLAUDE.md`) | §8 | **NO** | **NO** | main | **NO** | **NO** | main | **NO** | aside |
+| 37 | 29 Dec | Sessions: Save suggests a name where there is no Documents folder (Linux); x on a file with the name of a preset brings the preset back (`SessionStore.h`) | §4 | **NO** | **NO** | **NO** | **NO** | **NO** | main | **NO** | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has no region editor.
@@ -69,7 +69,7 @@ Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its r
 17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
 
-**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done but for row 26, Lauki with it; Clinamen is in JUCE, v0.1.1 out on 27 Dec, with every row; StockSynth has every row, v0.3.0 out on 27 Dec (cc160f7); Slicer has every row in its `main` (503358d), tried by the owner (told by its session), and the owner has made the tag v0.4.2 (4a392e9, 27 Dec). SpinDrum has v0.4.0 out on 29 Dec (a3d779d), with rows 1 to 36, and `plasma` inside (1.54 s, stereo), the owner's own, who confirmed to its session that it may be distributed. SHELL now (29 Dec): the common rows but 26 in `guide-commons` 36325ac, not merged, for the owner to try; what the app is waits for the owner, who will decide after using that build. There too: its loops no longer run ahead of the beat (README §6). Only in Slicer: the pitch spread of the Grey node is a detune, a tone at most. Only the app whose turn it is gets notices.
+**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done but for row 26, Lauki with it; Clinamen is in JUCE, v0.1.1 out on 27 Dec, with every row; StockSynth has every row, v0.3.0 out on 27 Dec (cc160f7); Slicer has every row in its `main` (503358d), tried by the owner (told by its session), and the owner has made the tag v0.4.2 (4a392e9, 27 Dec). SpinDrum has v0.4.0 out on 29 Dec (a3d779d), with rows 1 to 36, and `plasma` inside (1.54 s, stereo), the owner's own, who confirmed to its session that it may be distributed. SHELL now (29 Dec): rows 27 to 37 in its `main` (ded174b), tried by the owner (told by its session), with no version yet; what the app is waits for the owner, who will decide after using that build. There too: its loops no longer run ahead of the beat (README §6). Only in Slicer: the pitch spread of the Grey node is a detune, a tone at most. Only the app whose turn it is gets notices.
 
 ## To think about
 
