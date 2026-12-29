@@ -814,6 +814,8 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
     to compensate again. Tests that compare the output with a time or a sample must count it.
   - An app that places its sounds by the host's song position: in Ardour 8.4 they come 3 ms after the beat (measured by SpinDrum's session), because Ardour gives a
     plugin the position of its output, not of its input. Left as it is: 3 ms are not heard, and other hosts may do it otherwise.
+  - An app that records its own output on the beat (SHELL): the output is 3 ms late, so a slot that starts on the beat would hold 3 ms of what came before. There the
+    sampler gets everything that late, the input and the beat too, and a sound that starts late starts that many samples in (`ShellEngine`, `startAhead`).
   - "Absent = on" needs nothing in the plugin's state: in JUCE 9.0.6 `APVTS::replaceState` puts a parameter that the old state does not have at its default (read in its
     code and tried, 26 Dec 2026; this guide said the opposite for some hours). Setting it by hand, as StockSynth and Clinamen do, does no harm. In a session it is the app's
     own reading that has to take the default.
