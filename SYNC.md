@@ -47,7 +47,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 35 | 27 Dec | Linux: the sound card is the default one of the system until the user chooses (`standalone/SystemSoundCard.h`) | §4 | main | **NO** | main | main | main | main | main | aside |
 | 36 | 27 Dec | The text of the Release is given with the request for the tag (`CLAUDE.md`) | §8 | **NO** | **NO** | main | main | **NO** | main | **NO** | aside |
 | 37 | 29 Dec | Sessions: Save suggests a name where there is no Documents folder (Linux); x on a file with the name of a preset brings the preset back (`SessionStore.h`) | §4 | **NO** | **NO** | **NO** | main | **NO** | main | **NO** | aside |
-| 38 | 29 Dec | The keys go on working when `R` switches off the Source menu that was just used (`enableMenu`); the limiter never lets anything over 0 dB, also with a broken file (`Limiter.h`) | §10, §6 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | aside |
+| 38 | 29 Dec | The keys go on working when `R` switches off the Source menu that was just used (`enableMenu`); the limiter never lets anything over 0 dB, also with a broken file (`Limiter.h`) | §10, §6 | **NO** | **NO** | **NO** | branch | **NO** | **NO** | **NO** | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has no region editor.
@@ -62,7 +62,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 34: Slicer has a Pitch Range of its own (`PitchRangeComponent`): the gesture goes there, or it takes the common one.
 35: not the file of 1615ebf, whose microphone could be wrong: the call has a third argument, the inputs that the app declares. Reproduced and tried with two false cards and a false microphone in PipeWire 1.0.5, in a small Standalone made with the templates; and by the owner in StockSynth (told by its session). Each app takes `StandaloneApp.cpp` with its own changes in it.
 37: both found by SpinDrum, which has the first one in its `PluginEditor.cpp`. No hurry: with the next change of each app. With kdialog (KDE) JUCE suggests no name for a new file.
-38: found by GrainBox, which has its own of both. The Source menu is in SpinDrum, StockSynth, Slicer, Lauki and Clinamen too (`setEnabled` in their code; not tried there). With the next change of each app.
+38: found by GrainBox, which has its own of both. The Source menu is in SpinDrum, StockSynth, Slicer, Lauki and Clinamen too (`setEnabled` in their code; not tried there). `enableMenu` tried with real keys in GrainBox (`guide-row-38` c3eab0c, told by its session). With the next change of each app.
 32: read in the code of the six apps: none ends its recording in `prepareToPlay`. SHELL samples in its engine: for it, Rec WAV; the rest is to be looked at. Clinamen does it (`robustness_tests.cpp`). 33: only matters with an Apple certificate, or for the ad-hoc signature.
 StockSynth (27 Dec): v0.3.0 is out (`main` cc160f7), in line with b525031, every row done and tried by the owner (told by its session).
 Master box, 6 px short (found in Clinamen, 26 Dec; seen in the code of all the JUCE bars but Slicer's, not looked at there): seven things in it need six gaps and two sides, `8 * 6`, and `TopBar::resized` has
