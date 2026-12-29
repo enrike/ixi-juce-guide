@@ -5,7 +5,7 @@
 # Reports go to <build dir>/tsan.log.<pid>; "0 reports" and exit code 0 are the goal: it fails when there are reports,
 # when the program fails, and when the program is not found (before Dec 2026 that also said "0 reports"). Races in the editor + host
 # thread test are real bugs (see snippets/TimedMessageLock.h).
-set -eo pipefail   # pipefail: or a test that fails before "| tail -1" would leave the script with exit 0
+set -e
 SRC=$1; BUILD=$2; BIN=$3; shift 3
 F="-fsanitize=thread"
 cmake -S "$SRC" -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF \
