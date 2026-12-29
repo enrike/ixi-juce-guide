@@ -75,6 +75,8 @@ Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its r
 
 Noted by the owner, **not decided**: no app builds any of this yet.
 
+- **Detune in StockSynth** (owner, 29 Dec: "could be nice"), per box, 0 at first: another one at every pass of Loop. To see there: what it does in Stutter, which starts the
+  sample 15 times a second. With its next version. Not SpinDrum (owner: it may not add much).
 - **Global detune** (25 Dec) in every app where more than one object sounds. No app has it. What exists is per pad, and random: Lauki up to
   ±12 st, Clinamen up to ±100 cents, after the Grid (first tried up to ±12 st and before the Grid: "not what the owner meant"). SHELL up to
   ±100 cents. All the same way (owner, 29 Dec): drawn again at every start and every pass of a loop (README §6). To decide: does

@@ -836,6 +836,8 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   once on mouse-up.
 - **Detune of an object is random and changes** (owner, 29 Dec 2026: "all as Clinamen and Lauki"): up to ±100 cents, after the pitch grid, drawn again at every start, every blow and
   every pass of a loop, applied at once; what sounds without a break wanders slowly (Clinamen: Lines, Spectral, Breath). Not one draw that stays (tried in SHELL).
+  Not in every app (owner): Slicer has its own, a fixed one between its first and last layer (the Grey node, sideways), and GrainBox its random rate per box; both stay.
+  Not asked for in SpinDrum. StockSynth may get one (SYNC.md, "To think about").
 - **A loop that must keep time lasts exactly its length on every pass** (owner, 29 Dec 2026, in SHELL): the crossfade takes no time from it. The next pass starts at the exact
   point and the one that ends fades out under it, over the samples that come after its end; where there are none, read back as in a mirror. A crossfade before the loop
   point makes each pass shorter: with 5 ms, 0.1 s in 20 passes. Test it over 100 passes or more. Code: SHELL `dsp/ShellEngine.cpp`.
