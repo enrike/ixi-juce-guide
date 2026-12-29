@@ -833,6 +833,9 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   automation, session), it jumps in with a short crossfade (Slicer: after 40 ms out, 5 ms fade out
   + 5 ms fade in; Lauki: checks every 32-sample sub-block, 2 ms fade). Region edits relocate at
   once on mouse-up.
+- **A loop that must keep time lasts exactly its length on every pass** (owner, 29 Dec 2026, in SHELL): the crossfade takes no time from it. The next pass starts at the exact
+  point and the one that ends fades out under it, over the samples that come after its end; where there are none, read back as in a mirror. A crossfade before the loop
+  point makes each pass shorter: with 5 ms, 0.1 s in 20 passes. Test it over 100 passes or more. Code: SHELL `dsp/ShellEngine.cpp`, `guide-commons` 36325ac.
 - Stop with a short fade-out (30 ms), never a hard cut.
 - Master gain (smoothed, tau 15 ms): the per-sample loop only while the gain moves; once settled
   (|target − current| < 1e-6, then current = target) one `FloatVectorOperations::multiply` per output
