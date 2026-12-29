@@ -900,7 +900,7 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
     changed). If not, the file goes on with the rate of its header, and from there on it plays at another pitch (Clinamen, Dec 2026).
   - `R` held repeats: only the first press counts, as with Space and V, or it starts and stops again and again.
   Not in SHELL (owner, 29 Dec 2026: "it makes no sense in this app"): there sampling starts on the beat and goes on round the slots. And what keeps a sound from being
-  sampled over is called **Protect**, with a small shield: Lock and the padlock, in every app, hold the pan or the pitch.
+  sampled over is called **Protect**, with a small umbrella: Lock and the padlock, in every app, hold the pan or the pitch.
 - **Optional audio input** for sampling: a stereo input bus (mono accepted), enabled by default only
   in the Standalone; disabled by default in VST3/LV2 (the host may enable it; not every host feeds an
   instrument); an instrument AU (`aumu`) gets none. The input is **never sent to the output**, so the
