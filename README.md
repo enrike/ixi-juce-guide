@@ -266,6 +266,17 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     JUCE: `FoldHead` in `templates/look/IxiUiKit.h` (the title line: triangle, title, click; `alsoOn` for the meter and the badges over it);
     SpinDrum `ui/InspectorComponent.cpp` (`fold` in `resized`, `syncFolds`, `syncFoldBadges`). It does not take the keyboard focus: a click on a
     plain component of the panel would give it to the first menu, which then eats the arrow keys.
+- **Cards that move, and all of them fold** (owner, 29 Dec 2026: in every app; first in Clinamen, 25 Dec). The user puts the cards of the panel in the order they like.
+  - The order that the app starts with: its own cards at the top, the general ones (SAMPLING, SESSIONS, SETTINGS) below.
+  - A small **bar at the top centre** of each card, the same in all: drag it to move the card, double-click to open or close it. It can be caught from the gap above too.
+    A blue line shows where the card would fall, the panel scrolls at its ends, `Esc` cancels. The title line goes on opening and closing the card, and does not drag it.
+  - Every card folds, not only the last three. The first time, as before: SAMPLING and SESSIONS closed, the rest open. Closed, the title line still tells what matters
+    (Clinamen: PAD its number, colour and source; the cards that act on items, which ones).
+  - The order and what is open are kept with the app's own state, **not in the sessions**. `reset to default` brings the order back, and opens what is open the first time.
+  - Each card has a fixed name in the state, and an order is saved only if it is another than the app's: a later version may add or take away cards and no saved order breaks.
+  - Code: **`templates/ui/CardStack.h`**, for a panel that is one component with everything in `resized()`: the code that lays out each card goes, as it is, into a function,
+    and no card has to become a component. How to use it, at the top of the file. Clinamen has its own `ui/CardStack.h`, whose cards are components.
+    Things of the panel that are placed or painted by a card's position (a caption, a hit area) must take it from `getBounds (name)`, not from the index of the card.
 - **Full screen** (every app with a field; asked by the owner, Dec 2026; first in Clinamen, `setFull` in `web/index.html`): only the
   field is left, for playing live, projecting or recording video.
   - It hides the top bar and the side panel. Mouse, menus, shortcuts, Help and toasts go on working. The guides stay: they have their
@@ -433,7 +444,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
      several are selected;
   2. **the sound**, the same words in every app: `mute` / `unmute`, `reverse sound` (tick), `import sound…`,
      `sound ▸` (the library, the current one ticked), `copy sound to ▸` and `copy all to ▸` (below; only when the items can be
-     told apart by name or number); then the app's own sound items (Shell: `lock sound`, `effect ▸`);
+     told apart by name or number); then the app's own sound items (Shell: `protect`, `effect ▸`, `clear sound`);
   3. separator, **the app's own items** for that item (restart, squares ▸, stop movement, reset...), then
      `clone <item>` (a copy next to it, as Lauki's Clone pad: same sound and pitch, the copies selected) and
      `delete <item>` last, in rose in every app;
@@ -885,6 +896,8 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   - **When the sample rate changes, what is being recorded ends**, SAMPLING and Rec WAV, and it is told in red (`prepareToPlay` with another rate: the sound card was
     changed). If not, the file goes on with the rate of its header, and from there on it plays at another pitch (Clinamen, Dec 2026).
   - `R` held repeats: only the first press counts, as with Space and V, or it starts and stops again and again.
+  Not in SHELL (owner, 29 Dec 2026: "it makes no sense in this app"): there sampling starts on the beat and goes on round the slots. And what keeps a sound from being
+  sampled over is called **Protect**, with a small shield: Lock and the padlock, in every app, hold the pan or the pitch.
 - **Optional audio input** for sampling: a stereo input bus (mono accepted), enabled by default only
   in the Standalone; disabled by default in VST3/LV2 (the host may enable it; not every host feeds an
   instrument); an instrument AU (`aumu`) gets none. The input is **never sent to the output**, so the
