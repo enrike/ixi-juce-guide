@@ -494,6 +494,14 @@ int main (int, char** argv)
             p.process (s.data() + off, nullptr, (int) (s.size() - off));
             check (s[off - 1] < 1.01f && s.back() > 3.0f * 0.891f, ("limiter " + hz + "switched off, the volume is back within 1 s").toRawUTF8());
             const float most = p.takeReductionDb();
+            ixi::Limiter busy; busy.prepare (rate);
+            std::vector<float> loud ((size_t) rate * 2, 3.0f), hush ((size_t) rate, 0.0f), low ((size_t) rate / 10, 0.1f);
+            busy.process (loud.data(), nullptr, (int) loud.size());
+            std::vector<float> tail ((size_t) late + 1, 0.0f); busy.process (tail.data(), nullptr, late + 1); busy.takeReductionDb();   // what was still inside
+            busy.process (hush.data(), nullptr, (int) hush.size());
+            const bool silent = juce::exactlyEqual (busy.takeReductionDb(), 0.0f);
+            busy.process (low.data(), nullptr, (int) low.size());
+            check (silent && busy.takeReductionDb() < -0.5f, ("limiter " + hz + "after many peaks: nothing to say in silence, and again with sound").toRawUTF8());
             std::vector<float> calm (4800, 0.1f);   // for a limiter of its own: what the other one gives back still has its last loud 3 ms
             ixi::Limiter q; q.prepare (rate); q.process (calm.data(), nullptr, (int) calm.size());
             check (std::abs (most + 9.54f) < 0.1f && juce::exactlyEqual (q.takeReductionDb(), 0.0f), ("limiter " + hz + "it says how much it takes off, and 0 when nothing").toRawUTF8());
