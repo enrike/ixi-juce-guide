@@ -11,7 +11,7 @@
 # harmless), reached when a test reads or writes a JPG. They are built without UBSan's shift check; every C++ file keeps it.
 # An app with a FLAC inside (the built-in sound) also meets it in JUCE's FLAC decoder, compiled as C++ (juce_FlacAudioFormat.cpp; harmless). In StockSynth's
 # CMakeLists.txt, on Linux, only that file loses the check: set_source_files_properties (<juce_audio_formats.cpp> PROPERTIES COMPILE_OPTIONS -fno-sanitize=shift).
-set -e
+set -eo pipefail   # pipefail: or a test that fails before "| tail -1" would leave the script with exit 0
 SRC=$(cd "$(dirname "$0")/.." && pwd)
 BUILD=${1:-build-asan}
 F="-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined"
