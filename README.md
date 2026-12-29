@@ -1139,6 +1139,8 @@ python-xlib XTEST; crops with ImageMagick.
   with the focus, and JUCE then sends the keys to the window, not to the editor: arrows, Space and letters do nothing until the next click.
   Use `grabKeyboardFocus()` on the editor instead; it takes the focus out of a text box too. Tried with real keys in a small JUCE 9.0.6 window
   (Linux; not in a DAW). Test with real keys: click an item, `Esc`, an arrow; then the same from a text box.
+- **A menu switched off while it has the keyboard takes the shortcuts with it** (GrainBox, seen with real keys): choose Source in its menu, press `R`; SAMPLING switches that menu
+  off, and no key works, not even `R` to stop, until a click on the field. `ixi::ui::enableMenu (menu, on)` (IxiUiKit.h) in place of `setEnabled`: the editor takes the keyboard first.
 
 ---
 

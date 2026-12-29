@@ -35,18 +35,19 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 23 | 26 Dec | Play / Stop in the top bar, in every app | §3 | main | main | main | main | main | main | main | aside |
 | 24 | 26 Dec | Item menu: `copy all to`, `stop` / `play`, delete in rose, lower case; right-drag with Shift copies all, with a label | §3 | - | main | main | main | main | main | main | aside |
 | 25 | 26 Dec | The right button opens the item menu in every app; double-click mutes where the right button did | §3 | - | main | main | main | main | main | main | aside |
-| 26 | 26 Dec | A sound inside every app, for the first time it is opened | §4 | main | main | main | **NO** | main | **NO** | main | aside |
-| 27 | 26 Dec | Plugin state: the pending one is kept until it is applied (`snippets/TimedMessageLock.h`) | §6 | main | **NO** | main | **NO** | main | main | main | aside |
-| 28 | 26 Dec | The mouse wheel over a slider scrolls the panel and never changes a value: `wheelOnlyScrolls` (`look/IxiUiKit.h`) | §3 | main | **NO** | main | **NO** | main | main | main | aside |
-| 29 | 26 Dec | SAMPLING: from Waiting to Recording by `compare_exchange_strong`; `R` held counts once | §6 | main | **NO** | main | **NO** | main | main | main | aside |
-| 30 | 26 Dec | A limiter at the output, with its switch in SETTINGS and how much it takes off (`source/Limiter.h`) | §6 | main | **NO** | main | **NO** | main | main | main | aside |
-| 31 | 26 Dec | Full build of the release branch before the tag; `concurrency` for each kind of run (`ci/build.yml`, `CLAUDE.md`) | §8, §7 | main | **NO** | main | **NO** | main | main | main | aside |
-| 32 | 26 Dec | A recording ends when the sample rate changes; the pending state also when it is given on the message thread (`TimedMessageLock.h`) | §6 | main | **NO** | main | **NO** | main | main | main | aside |
-| 33 | 26 Dec | macOS: the AU is signed too (`ci/macos-sign.sh`, from Lauki) | §7 | - | main | main | **NO** | main | main | main | aside |
+| 26 | 26 Dec | A sound inside every app, for the first time it is opened | §4 | main | main | main | main | main | branch | main | aside |
+| 27 | 26 Dec | Plugin state: the pending one is kept until it is applied (`snippets/TimedMessageLock.h`) | §6 | main | **NO** | main | main | main | main | main | aside |
+| 28 | 26 Dec | The mouse wheel over a slider scrolls the panel and never changes a value: `wheelOnlyScrolls` (`look/IxiUiKit.h`) | §3 | main | **NO** | main | main | main | main | main | aside |
+| 29 | 26 Dec | SAMPLING: from Waiting to Recording by `compare_exchange_strong`; `R` held counts once | §6 | main | **NO** | main | main | main | main | main | aside |
+| 30 | 26 Dec | A limiter at the output, with its switch in SETTINGS and how much it takes off (`source/Limiter.h`) | §6 | main | **NO** | main | main | main | main | main | aside |
+| 31 | 26 Dec | Full build of the release branch before the tag; `concurrency` for each kind of run (`ci/build.yml`, `CLAUDE.md`) | §8, §7 | main | **NO** | main | main | main | main | main | aside |
+| 32 | 26 Dec | A recording ends when the sample rate changes; the pending state also when it is given on the message thread (`TimedMessageLock.h`) | §6 | main | **NO** | main | main | main | main | main | aside |
+| 33 | 26 Dec | macOS: the AU is signed too (`ci/macos-sign.sh`, from Lauki) | §7 | - | main | main | main | main | main | main | aside |
 | 34 | 27 Dec | Pitch Range: dragging between the thumbs moves the whole range (`RangeSlider`, `look/IxiUiKit.h`) | §3 | main | **NO** | main | - | main | main | main | aside |
-| 35 | 27 Dec | Linux: the sound card is the default one of the system until the user chooses (`standalone/SystemSoundCard.h`) | §4 | main | **NO** | main | **NO** | main | main | main | aside |
-| 36 | 27 Dec | The text of the Release is given with the request for the tag (`CLAUDE.md`) | §8 | **NO** | **NO** | main | **NO** | **NO** | main | **NO** | aside |
-| 37 | 29 Dec | Sessions: Save suggests a name where there is no Documents folder (Linux); x on a file with the name of a preset brings the preset back (`SessionStore.h`) | §4 | **NO** | **NO** | **NO** | **NO** | **NO** | main | **NO** | aside |
+| 35 | 27 Dec | Linux: the sound card is the default one of the system until the user chooses (`standalone/SystemSoundCard.h`) | §4 | main | **NO** | main | main | main | main | main | aside |
+| 36 | 27 Dec | The text of the Release is given with the request for the tag (`CLAUDE.md`) | §8 | **NO** | **NO** | main | main | **NO** | main | **NO** | aside |
+| 37 | 29 Dec | Sessions: Save suggests a name where there is no Documents folder (Linux); x on a file with the name of a preset brings the preset back (`SessionStore.h`) | §4 | **NO** | **NO** | **NO** | main | **NO** | main | **NO** | aside |
+| 38 | 29 Dec | The keys go on working when `R` switches off the Source menu that was just used (`enableMenu`); the limiter never lets anything over 0 dB, also with a broken file (`Limiter.h`) | §10, §6 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has no region editor.
@@ -61,6 +62,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 34: Slicer has a Pitch Range of its own (`PitchRangeComponent`): the gesture goes there, or it takes the common one.
 35: not the file of 1615ebf, whose microphone could be wrong: the call has a third argument, the inputs that the app declares. Reproduced and tried with two false cards and a false microphone in PipeWire 1.0.5, in a small Standalone made with the templates; and by the owner in StockSynth (told by its session). Each app takes `StandaloneApp.cpp` with its own changes in it.
 37: both found by SpinDrum, which has the first one in its `PluginEditor.cpp`. No hurry: with the next change of each app. With kdialog (KDE) JUCE suggests no name for a new file.
+38: found by GrainBox, which has its own of both. The Source menu is in SpinDrum, StockSynth, Slicer, Lauki and Clinamen too (`setEnabled` in their code; not tried there). With the next change of each app.
 32: read in the code of the six apps: none ends its recording in `prepareToPlay`. SHELL samples in its engine: for it, Rec WAV; the rest is to be looked at. Clinamen does it (`robustness_tests.cpp`). 33: only matters with an Apple certificate, or for the ad-hoc signature.
 StockSynth (27 Dec): v0.3.0 is out (`main` cc160f7), in line with b525031, every row done and tried by the owner (told by its session).
 Master box, 6 px short (found in Clinamen, 26 Dec; seen in the code of all the JUCE bars but Slicer's, not looked at there): seven things in it need six gaps and two sides, `8 * 6`, and `TopBar::resized` has
@@ -69,7 +71,7 @@ Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its r
 17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
 
-**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done but for row 26, Lauki with it; Clinamen is in JUCE, v0.1.1 out on 27 Dec, with every row; StockSynth has every row, v0.3.0 out on 27 Dec (cc160f7); Slicer has every row in its `main` (503358d), tried by the owner (told by its session), and the owner has made the tag v0.4.2 (4a392e9, 27 Dec). SpinDrum has v0.4.0 out on 29 Dec (a3d779d), with rows 1 to 36, and `plasma` inside (1.54 s, stereo), the owner's own, who confirmed to its session that it may be distributed. SHELL now (29 Dec): rows 27 to 37 in its `main` (ded174b), tried by the owner (told by its session), with no version yet; it stays a live sampler (owner). GrainBox now too (29 Dec): rows 26 to 37, and its sound to be asked to the owner. There too: its loops no longer run ahead of the beat (README §6). Only in Slicer: the pitch spread of the Grey node is a detune, a tone at most. Only the app whose turn it is gets notices.
+**One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done but for row 26, Lauki with it; Clinamen is in JUCE, v0.1.1 out on 27 Dec, with every row; StockSynth has every row, v0.3.0 out on 27 Dec (cc160f7); Slicer has every row in its `main` (503358d), tried by the owner (told by its session), and the owner has made the tag v0.4.2 (4a392e9, 27 Dec). SpinDrum has v0.4.0 out on 29 Dec (a3d779d), with rows 1 to 36, and `plasma` inside (1.54 s, stereo), the owner's own, who confirmed to its session that it may be distributed. SHELL now (29 Dec): rows 27 to 37 in its `main` (ded174b), tried by the owner (told by its session), with no version yet; it stays a live sampler (owner). In `first-sounds` e42d975, not merged, for the owner to try: Speed and Detune per shape, white squares, row 26 with the original's eight sounds (FLAC, 1.9 MB); the owner has still to say whether they may be distributed. GrainBox now too (29 Dec): rows 26 to 37 in its `main` (c02f44c, on the owner's word, told by its session), with no version yet; `amiu` inside, from the original (1.19 s, mono), the owner confirmed to its session that it may be distributed. There too: its loops no longer run ahead of the beat (README §6). Only in Slicer: the pitch spread of the Grey node is a detune, a tone at most. Only the app whose turn it is gets notices.
 
 ## To think about
 
@@ -126,8 +128,7 @@ Noted by the owner, **not decided**: no app builds any of this yet.
 
 ## Notes for an app's turn
 
-- SHELL is a live sampler (owner, 29 Dec): no list of imported sounds and no `sound ▸`. Import only fills the buffer of a shape. To ask the owner: the sound or sounds inside
-  the app (row 26). Then its first version, v0.1.0.
+- SHELL is a live sampler (owner, 29 Dec): no list of imported sounds and no `sound ▸`. Import only fills the buffer of a shape. Then its first version, v0.1.0.
 - StockSynth: in its own `docs/STATUS.md`, "Owner's notes to think about" (`next-version-6`, 7ccf0ea; 25 Dec). One of them is common: pan and pitch lock as in
   Lauki, for the guide. Do it after Lauki's own change (point 7 of its notes), so that it is copied once.
 

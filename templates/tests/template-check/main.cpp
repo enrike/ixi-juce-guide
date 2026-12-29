@@ -498,6 +498,16 @@ int main (int, char** argv)
             ixi::Limiter q; q.prepare (rate); q.process (calm.data(), nullptr, (int) calm.size());
             check (std::abs (most + 9.54f) < 0.1f && juce::exactlyEqual (q.takeReductionDb(), 0.0f), ("limiter " + hz + "it says how much it takes off, and 0 when nothing").toRawUTF8());
         }
+        {
+            // a broken file: absurd values, a NaN, an infinity. Never over 0 dBFS, nothing that is not a number, and then the sound comes back
+            ixi::Limiter p; p.prepare (rate);
+            std::vector<float> s ((size_t) rate * 30, 0.5f);
+            s[1000] = 1.0e30f; s[1001] = -3.0e38f; s[1010] = 12345.0f; s[5000] = std::numeric_limits<float>::quiet_NaN(); s[6000] = std::numeric_limits<float>::infinity();
+            p.process (s.data(), nullptr, (int) s.size());
+            bool fine = true;
+            for (float x : s) fine = fine && std::isfinite (x) && std::abs (x) <= 1.00001f;
+            check (fine && juce::exactlyEqual (s.back(), 0.5f), ("limiter " + hz + "absurd values, never over 0 dBFS (peak " + juce::String (peak (s), 6) + ")").toRawUTF8());
+        }
         std::vector<float> z ((size_t) late + 1, 0.0f); lim.process (z.data(), nullptr, (int) z.size());
         check (lim.empty(), ("limiter " + hz + "empty after its 3 ms").toRawUTF8());
     }
