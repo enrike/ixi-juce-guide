@@ -433,7 +433,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
      several are selected;
   2. **the sound**, the same words in every app: `mute` / `unmute`, `reverse sound` (tick), `import sound…`,
      `sound ▸` (the library, the current one ticked), `copy sound to ▸` and `copy all to ▸` (below; only when the items can be
-     told apart by name or number); then the app's own sound items (Shell: `lock sound`, `effect ▸`);
+     told apart by name or number); then the app's own sound items (Shell: `protect`, `effect ▸`, `clear sound`);
   3. separator, **the app's own items** for that item (restart, squares ▸, stop movement, reset...), then
      `clone <item>` (a copy next to it, as Lauki's Clone pad: same sound and pitch, the copies selected) and
      `delete <item>` last, in rose in every app;
@@ -885,6 +885,8 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   - **When the sample rate changes, what is being recorded ends**, SAMPLING and Rec WAV, and it is told in red (`prepareToPlay` with another rate: the sound card was
     changed). If not, the file goes on with the rate of its header, and from there on it plays at another pitch (Clinamen, Dec 2026).
   - `R` held repeats: only the first press counts, as with Space and V, or it starts and stops again and again.
+  Not in SHELL (owner, 29 Dec 2026: "it makes no sense in this app"): there sampling starts on the beat and goes on round the slots. And what keeps a sound from being
+  sampled over is called **Protect**, with a small shield: Lock and the padlock, in every app, hold the pan or the pitch.
 - **Optional audio input** for sampling: a stereo input bus (mono accepted), enabled by default only
   in the Standalone; disabled by default in VST3/LV2 (the host may enable it; not every host feeds an
   instrument); an instrument AU (`aumu`) gets none. The input is **never sent to the output**, so the
