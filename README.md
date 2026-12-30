@@ -1246,4 +1246,6 @@ behaviour as the apps, so the port only translates code:
 - Browser limits are written down in `docs/DECISIONS.md` (e.g. sessions keep only sample names; loaded
   samples are not kept between visits).
 - Test it with the pre-installed Chromium + Playwright (console errors, a screenshot, the meter moving).
+- **Web versions** of a finished app, for people who have not installed it: what is decided is at the top of `docs/WEB-EVALUATION.md`.
+  In all of them the limiter is always on and its switch is not shown (owner, 30 Dec); the apps keep theirs.
 
