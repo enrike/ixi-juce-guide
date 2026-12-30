@@ -6,7 +6,7 @@
 > Also decided (30 Dec): the C++ engine in WebAssembly wherever it is apart from JUCE, never written again by hand (only Slicer's is). One common shell for all the pages (Play, Vol, presets, sessions,
 > toasts, Help, colours), taken from Slicer's page when the second one is made. The pages keep what the owner finds important: Rec WAV, Grid and scales, box selection, axis lock, shortcuts;
 > and sessions too, as they are already written. So "What stays out", below, no longer holds for those. The limiter stays. Nothing that works is taken out of Slicer's page.
-> The built-in sound goes in a file of its own when a page is published (it is 93 % of Slicer's).
+> The built-in sound goes in a file of its own when a page is published (it is 93 % of Slicer's): the FLAC of the app, not an MP3, which may add silence at the ends of a loop.
 > Order proposed, not decided: Slicer and Clinamen tried on a real iPad and phone; then SpinDrum, with its C++ engine in WebAssembly and the skeleton of Slicer's page; then StockSynth and GrainBox;
 > Lauki and SHELL later.
 
