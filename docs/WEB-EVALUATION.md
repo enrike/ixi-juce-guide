@@ -3,6 +3,10 @@
 > **Since then (guide session, 30 Dec 2026).** The evaluation was made without seeing Slicer's page, which the owner then had made: branch `web-version` of its repo, `web/index.html`
 > and `docs/WEB.md`. It works in Chromium, so Slicer goes first with Clinamen, not last.
 > Decided by the owner: a web version may stay behind its app; the sounds that are inside the apps may go online; each page goes in its own section of the ixi site, and that is the last step.
+> Also decided (30 Dec): the C++ engine in WebAssembly wherever it is apart from JUCE, never written again by hand (only Slicer's is). One common shell for all the pages (Play, Vol, presets, sessions,
+> toasts, Help, colours), taken from Slicer's page when the second one is made. The pages keep what the owner finds important: Rec WAV, Grid and scales, box selection, axis lock, shortcuts;
+> and sessions too, as they are already written. So "What stays out", below, no longer holds for those. The limiter stays. Nothing that works is taken out of Slicer's page.
+> The built-in sound goes in a file of its own when a page is published (it is 93 % of Slicer's).
 > Order proposed, not decided: Slicer and Clinamen tried on a real iPad and phone; then SpinDrum, with its C++ engine in WebAssembly and the skeleton of Slicer's page; then StockSynth and GrainBox;
 > Lauki and SHELL later.
 
