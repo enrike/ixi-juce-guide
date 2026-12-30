@@ -101,11 +101,13 @@ Noted by the owner, **not decided**: no app builds any of this yet.
 - **The sound sources of Clinamen in other apps** (25 Dec, through the SpinDrum session): Sample, Lines, Spectral, Breath, Pluck, Klang. In
   SpinDrum, and in which others do they make sense? SpinDrum's first thoughts, not the owner's: Pluck and Klang fit it (one blow per hit);
   Lauki and StockSynth next; Slicer, SHELL and GrainBox less, they work on a recorded sound. If several get them: one DSP file in `templates/`.
-- **Solo** (25 Dec, proposed by the Clinamen session): a switch in the item's card, under Mute | Lock: only the selected items sound, and it follows the
+- **Isolate**, called Solo until 30 Dec (25 Dec, proposed by the Clinamen session): a switch in the item's card, under Mute | Lock: only the selected items sound, and it follows the
   selection; with none selected, all sound. Mute wins over it, and it is not saved. The owner, on the other apps: SHELL maybe; Lauki, it does not make
   much sense there; the rest, doubtful. SHELL has it too since 30 Dec (branch `metronome`, not merged yet).
   There the owner found it odd that a click on the empty field, with Solo on, let all sound again: in SHELL clearing the selection now changes nothing, the last ones selected
-  go on alone (told by its session). To decide: the same in Clinamen, which does it the old way. Code: Clinamen `main` d37eb6a, `web/index.html` (`unheard`, `syncSolo`).
+  go on alone (told by its session). **Decided** (owner, 30 Dec): the name on the screen is `Isolate`,
+  in Clinamen and SHELL, because it is not the Solo of a mixer (one switch that follows the selection); tooltip "Only the selected pads are heard" (in SHELL, shapes).
+  And Clinamen does as SHELL when the selection is cleared. SHELL: before v0.1.0. Clinamen: with its next change. Code: Clinamen `main` d37eb6a, `web/index.html` (`unheard`, `syncSolo`).
 - **A ring when the note changes** (25 Dec, proposed by the Clinamen session; it says the owner approved it in Clinamen): for items that travel along the
   pitch axis, with Grid on Scale or Harmonic. Two things that go together: the note changes when the item touches the line of another note, and holds until
   the next one (not the nearest note, which changes half way between two lines); and there a ring opens in the item's colour, 420 ms, clearer the louder it
