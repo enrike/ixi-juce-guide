@@ -85,8 +85,9 @@ Noted by the owner, **not decided**: no app builds any of this yet.
 - **Reading the samples without aliasing** (owner, 30 Dec, heard in SHELL). No app filters when a sound is read faster than it was recorded: Lauki, SpinDrum, GrainBox, StockSynth
   and SHELL read with cubic Hermite, Slicer and Clinamen with linear interpolation. Measured with those two at 48 kHz: at +7 st a 14 kHz tone also gives a false one at 2.9 kHz, 20 dB lower;
   at +24 st a 9 kHz tone comes back at 12 kHz at full level. At -12 st a 9 kHz tone has a false one at 19.5 kHz, at -34 dB (Hermite) or -21 dB (linear). Little with low sounds.
-  The guide session's thought: one common file in `templates/source/` (a windowed sinc whose cutoff follows the speed, so that it also works while a buffer is being recorded), its CPU
-  measured, and before / after audio for the owner's ear, as saved sessions would sound a little different. No app does it on its own. SHELL's v0.1.0 does not wait for it.
+  SHELL has it first (owner, 30 Dec): `dsp/CleanReader.h`, a file apart, a windowed sinc whose cutoff follows the speed, only when a sound is read faster; branch `metronome`, f71fed2, not
+  pushed yet. Its session measured: what does not fit, about -68 dB at +12 st; its engine with eight shapes at +12 st, from 1.8 % to 5.2 % of a core, at +36 st 15 %.
+  To decide, when the owner has heard it there: whether it goes to `templates/source/` and to the other apps, one at a time; until then no other app does it.
 - **Invert Pan in every JUCE app** (owner, 30 Dec), as Slicer has it: a switch that swaps left and right (session key `invertPan`, a host parameter). To decide: whether it is of the whole
   app, as there, or of each item; and its place in the panel.
 - **Web versions**, as demos of one release that may stay behind the app (owner, 30 Dec): `docs/WEB-EVALUATION.md`. No column in the table above, and the app sessions do nothing for them.
