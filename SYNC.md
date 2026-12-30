@@ -81,6 +81,9 @@ Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its r
 
 Noted by the owner, **not decided**: no app builds any of this yet.
 
+- **Invert Pan in every JUCE app** (owner, 30 Dec), as Slicer has it: a switch that swaps left and right (session key `invertPan`, a host parameter). To decide: whether it is of the whole
+  app, as there, or of each item; and its place in the panel.
+- **Web versions**, as demos of one release that may stay behind the app (owner, 30 Dec): `docs/WEB-EVALUATION.md`. No column in the table above, and the app sessions do nothing for them.
 - **Detune in StockSynth** (owner, 29 Dec: "could be nice"), per box, 0 at first: another one at every pass of Loop. To see there: what it does in Stutter, which starts the
   sample 15 times a second. With its next version. Not SpinDrum (owner: it may not add much).
 - **Global detune** (25 Dec) in every app where more than one object sounds. No app has it. What exists is per pad, and random: Lauki up to
