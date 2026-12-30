@@ -5,7 +5,9 @@
 #include "session/SessionStore.h"
 #include "session/SessionRow.h"
 #include "snippets/PitchGrid.h"
+#include "source/CleanReader.h"
 #include "source/Limiter.h"
+#include "source/LoopEnds.h"
 #include "snippets/TimedMessageLock.h"
 #include "standalone/MaximiseButton.h"
 #include "standalone/FullScreen.h"
@@ -597,6 +599,64 @@ int main (int, char** argv)
         }
         std::vector<float> z ((size_t) late + 1, 0.0f); lim.process (z.data(), nullptr, (int) z.size());
         check (lim.empty(), ("limiter " + hz + "empty after its 3 ms").toRawUTF8());
+    }
+    {
+        // reading faster than recorded: the tones that no longer fit are not heard, those that fit keep their level
+        static const ixi::CleanReader reader;
+        const double turn = juce::MathConstants<double>::twoPi;
+        auto level = [&] (double part, double rate)   // a tone at `part` of the sample rate, against its own level, in dB
+        {
+            const int n = 8192;
+            std::vector<float> in ((size_t) (n * rate) + 600);
+            for (size_t i = 0; i < in.size(); ++i) in[i] = (float) std::sin (turn * part * (double) i);
+            double sum = 0;
+            for (int i = 0; i < n; ++i)
+            {
+                float l = 0, r = 0;
+                reader.read (in.data(), in.data(), (int) in.size(), 300 + i * rate, rate, l, r, [] (int, float& x, float& y) { x = y = 0; });
+                sum += (double) l * l;
+            }
+            return 10.0 * std::log10 (2.0 * sum / n + 1.0e-20);
+        };
+        const double folds = juce::jmax (level (0.29, 2.0), level (0.2, 4.0), level (0.3, 8.0)), fits = level (0.18, 2.0);
+        check (folds < -55 && std::abs (fits) < 0.5, ("clean reader: what does not fit " + juce::String (folds, 1) + " dB, what fits " + juce::String (fits, 2) + " dB").toRawUTF8());
+        check (juce::exactlyEqual (ixi::CleanReader::mix (1.0), 0.0f) && juce::exactlyEqual (ixi::CleanReader::mix (-1.2), 1.0f), "clean reader: nothing at the original pitch, all of it from 1.1");
+
+        // past its end a sound goes on with its last period; in reverse, before its beginning
+        std::vector<float> tone (48137);
+        const double w = turn * 55.0 / 48000.0;
+        for (size_t i = 0; i < tone.size(); ++i) tone[i] = (float) std::sin (w * (double) i);
+        const int len = (int) tone.size();
+        ixi::LoopEnds ends; ends.make (tone.data(), tone.data(), len, 48000.0);
+        double off = 0;
+        for (int i = 0; i < 2400; ++i)
+            for (const int k : { len + i, -1 - i })
+            {
+                float l = 0, r = 0;
+                ends.sample (tone.data(), tone.data(), len, k, l, r);
+                off = juce::jmax (off, std::abs (l - std::sin (w * k)));
+            }
+        check (off < 0.05, ("loop ends: a low tone goes on as it was (" + juce::String (off, 3) + " off at the most)").toRawUTF8());
+        const int more = ends.stretch (tone.data(), tone.data(), len, 0, 40000, false, 48000.0);   // 45.83 periods: 145 samples to the next one
+        check (std::abs (more - 145) <= 2, ("loop ends: the pass is stretched to a whole number of waves (" + juce::String (more) + ")").toRawUTF8());
+
+        juce::Random random (7);
+        bool fine = true;
+        for (int k = 0; k < 600; ++k)
+        {
+            const int n = k % 2 == 0 ? random.nextInt (8) : random.nextInt (6000);
+            std::vector<float> any ((size_t) n);
+            for (auto& x : any) x = random.nextFloat() * 2.0f - 1.0f;
+            ixi::LoopEnds e;
+            if (k % 5 != 0) e.make (any.data(), any.data(), n, 48000.0);
+            for (const int at : { n, n + 1, n + random.nextInt (90000), -1, -2 - random.nextInt (90000) })
+            {
+                float l = 0, r = 0;
+                e.sample (any.data(), any.data(), n, at, l, r);
+                fine = fine && std::isfinite (l) && std::abs (l) <= 3.0f && juce::exactlyEqual (l, r);
+            }
+        }
+        check (fine, "loop ends: any length, any place");
     }
     std::cout << (fails == 0 ? "ALL TEMPLATE CHECKS PASSED" : "FAILED") << std::endl;
     return fails;

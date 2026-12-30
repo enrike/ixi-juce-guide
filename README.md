@@ -858,8 +858,14 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   Not in every app (owner): Slicer has its own, a fixed one between its first and last layer (the Grey node, sideways), and GrainBox its random rate per box; both stay.
   Not asked for in SpinDrum. StockSynth may get one (SYNC.md, "To think about").
 - **A loop that must keep time lasts exactly its length on every pass** (owner, 29 Dec 2026, in SHELL): the crossfade takes no time from it. The next pass starts at the exact
-  point and the one that ends fades out under it, over the samples that come after its end; where there are none, read back as in a mirror. A crossfade before the loop
+  point and the one that ends fades out under it, over the samples that come after its end; where there are none, the sound goes on with its own last period: `templates/source/LoopEnds.h` (SHELL). Not read back as in a
+  mirror: with a low tone that knocks (owner). Under some 33 Hz it does not find the period. A crossfade before the loop
   point makes each pass shorter: with 5 ms, 0.1 s in 20 passes. Test it over 100 passes or more. Code: SHELL `dsp/ShellEngine.cpp`.
+  `LoopEnds::stretch` (a pass reads up to 1.5 % more or less, so that a tone meets itself in step) is only SHELL's, with its switch `Smooth loops`.
+- **A recorded sound played faster is read without aliasing** (owner, 30 Dec 2026, heard in SHELL): `templates/source/CleanReader.h`. Cubic Hermite, not linear, up to the original
+  speed; between 1 and 1.1 times, `mix()` of both; from there only the clean one. The speed is the real one, with the file's sample rate against the device's. Example: SHELL's `readAt`.
+  Eight stereo voices take 5 % of a core at +12 st, 9 % at +24, 17 % at +36: with many voices or grains at once, measure it in the app and tell the owner before going on.
+  Saved sessions sound a little different when the pitch goes up: say so in the notes of the Release.
 - Stop with a short fade-out (30 ms), never a hard cut.
 - Master gain (smoothed, tau 15 ms): the per-sample loop only while the gain moves; once settled
   (|target − current| < 1e-6, then current = target) one `FloatVectorOperations::multiply` per output

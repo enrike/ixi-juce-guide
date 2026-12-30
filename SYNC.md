@@ -51,6 +51,8 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 39 | 29 Dec | The amber label of the limiter goes off in silence, instead of staying some 15 s after many peaks (`Limiter.h`) | §6 | main | main | **NO** | main | **NO** | **NO** | main | aside |
 | 40 | 29 Dec | The cards of the panel are dragged by a small bar, and all of them fold; the order is remembered (`ui/CardStack.h`) | §3 | main | main | **NO** | **NO** | **NO** | **NO** | main | aside |
 | 41 | 30 Dec | Every build to try is given with its direct download link and a short list of what to check, in one message (`CLAUDE.md`) | §1 | **NO** | main | **NO** | **NO** | **NO** | main | main | aside |
+| 42 | 30 Dec | Sounds played faster than recorded have no aliasing (`source/CleanReader.h`) | §6 | **NO** | **NO** | **NO** | **NO** | **NO** | main | **NO** | aside |
+| 43 | 30 Dec | No knock at the end of a loop with low sounds (`source/LoopEnds.h`) | §6 | - | **NO** | - | - | - | main | - | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has no region editor.
@@ -75,6 +77,8 @@ Master box, 6 px short (found in Clinamen, 26 Dec; seen in the code of all the J
 Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its repository (before, `enrike/Circles`: GitHub redirects). Its `web/` is closed at 213b879, the reference for the port to JUCE.
 17: found in SpinDrum; the apps marked "?" have to try it.
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
+42: no release only for this: with the next version of each app. Slicer and Clinamen also go from linear interpolation to cubic Hermite, which cleans the pitches under the original. Lauki and GrainBox: many voices or grains, measure the CPU first.
+43: read in the code: only Lauki reads back as in a mirror (`mirrored`). Not found in the others.
 
 **One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done but for row 26, Lauki with it; Clinamen is in JUCE, v0.1.1 out on 27 Dec, with every row; StockSynth has every row, v0.3.0 out on 27 Dec (cc160f7); Slicer has every row in its `main` (503358d), tried by the owner (told by its session), and the owner has made the tag v0.4.2 (4a392e9, 27 Dec). SpinDrum has v0.4.0 out on 29 Dec (a3d779d), with rows 1 to 36, and `plasma` inside (1.54 s, stereo), the owner's own, who confirmed to its session that it may be distributed. SHELL now (29 Dec): rows 27 to 37 in its `main` (ded174b), tried by the owner (told by its session), with no version yet; it stays a live sampler (owner). In its `main` too (513b49a, on the owner's word, told by its session): Speed and Detune per shape, white squares, row 26 with the original's eight sounds (FLAC, 1.9 MB); the owner confirmed to its session that they may be distributed. Row 38 too (5dbe879). In its `main` since ee38c30, tried by the owner (told by its session), all asked for by them there: Clear sound per shape, slots and shapes go round independently as in the original, Protect in place of Lock, no Start at. Next: row 39 with v0.1.0. Lauki has v0.5.0 out (9d9deff), with every row to 40, tried by the owner (told by its session); `CardStack.h` fitted as it is; also its Loop crossfade takes no time from the loop any more (measured there: 0.5 s short in 100 passes), so there it differs from the web. GrainBox now too (29 Dec): rows 26 to 39 in its `main` (84f2d54, on the owner's word, told by its session), with no version yet; `amiu` inside, from the original (1.19 s, mono), the owner confirmed to its session that it may be distributed. There too: its loops no longer run ahead of the beat (README §6). Only in Slicer: the pitch spread of the Grey node is a detune, a tone at most. Only the app whose turn it is gets notices.
 
@@ -82,16 +86,8 @@ Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its r
 
 Noted by the owner, **not decided**: no app builds any of this yet.
 
-- **Reading the samples without aliasing** (owner, 30 Dec, heard in SHELL). No app filters when a sound is read faster than it was recorded: Lauki, SpinDrum, GrainBox, StockSynth
-  and SHELL read with cubic Hermite, Slicer and Clinamen with linear interpolation. Measured with those two at 48 kHz: at +7 st a 14 kHz tone also gives a false one at 2.9 kHz, 20 dB lower;
-  at +24 st a 9 kHz tone comes back at 12 kHz at full level. At -12 st a 9 kHz tone has a false one at 19.5 kHz, at -34 dB (Hermite) or -21 dB (linear). Little with low sounds.
-  SHELL has it first (owner, 30 Dec): `dsp/CleanReader.h`, a file apart, a windowed sinc whose cutoff follows the speed, only when a sound is read faster; `main` 9aee275. Its session measured: what does not fit, about -68 dB at +12 st; its engine with eight shapes at +12 st, from 1.8 % to 5.2 % of a core, at +36 st 15 %.
-  Checked apart by the guide session: false tones 65 dB down or more from +7 st, no step in a glide through the original pitch, no fault with sounds of 2 samples up (ASan, 300 000 random
-  reads). Eight stereo voices: 4.7 % of a core at +12 st, 9 % at +24, 17 % at +36, so an app with many voices or grains at once must be measured first. Below the original pitch it does nothing.
-  The owner likes how it sounds there (30 Dec, told by its session). To decide: whether it goes to `templates/source/` and to the other apps, one at a time; until then no other app does it.
 - **Other sound code of SHELL that may serve the rest** (30 Dec, `main` 9aee275; the owner likes it in SHELL, not asked for the others):
-  - `dsp/LoopEnds.h`: past the end of a sound the pass of the loop that ends no longer reads back "as in a mirror" (§6), which knocks with low tones; the sound goes on with its own last
-    period. Lauki reads as a mirror. In the same file `stretch()`, the switch `Smooth loops` of SETTINGS, on at first: the pass reads up to 1.5 % more or less, so that a tone meets itself in step.
+  - `LoopEnds::stretch()`, the switch `Smooth loops` of SETTINGS, on at first: the pass reads up to 1.5 % more or less, so that a tone meets itself in step. Not in the others for now.
   - `dsp/Oversampler.h`: a saturation without aliasing, at four times the rate. Only for an app with a drive.
   - `ui/ClickOrDrag.h`: on something that moves by itself, a press under 0.25 s is always a click. For Clinamen, and any app whose items travel.
 - **SHELL's cards** (row 40; owner, told by its session): the SAMPLING card can be moved but does not fold.
