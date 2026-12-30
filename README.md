@@ -281,7 +281,8 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - The order and what is open are kept with the app's own state, **not in the sessions**. `reset to default` brings the order back, and opens what is open the first time.
   - Each card has a fixed name in the state, and an order is saved only if it is another than the app's: a later version may add or take away cards and no saved order breaks.
   - Code: **`templates/ui/CardStack.h`**, for a panel that is one component with everything in `resized()`: the code that lays out each card goes, as it is, into a function,
-    and no card has to become a component. How to use it, at the top of the file. Clinamen has its own `ui/CardStack.h`, whose cards are components.
+    and no card has to become a component. How to use it, at the top of the file. `onHeight` is called before `onOrder`: if the app's layout calls `setOrder` with the order it
+    keeps, it must take `getOrder()` first in `onHeight`, or the card jumps back (found in Slicer). Clinamen has its own `ui/CardStack.h`, whose cards are components.
     Things of the panel that are placed or painted by a card's position (a caption, a hit area) must take it from `getBounds (name)`, not from the index of the card.
 - **Full screen** (every app with a field; asked by the owner, Dec 2026; first in Clinamen, `setFull` in `web/index.html`): only the
   field is left, for playing live, projecting or recording video.
