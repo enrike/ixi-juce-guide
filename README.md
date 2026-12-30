@@ -1248,4 +1248,10 @@ behaviour as the apps, so the port only translates code:
 - Test it with the pre-installed Chromium + Playwright (console errors, a screenshot, the meter moving).
 - **Web versions** of a finished app, for people who have not installed it: what is decided is at the top of `docs/WEB-EVALUATION.md`.
   In all of them the limiter is always on and its switch is not shown (owner, 30 Dec); the apps keep theirs.
+  - **Welcome card** (owner, 30 Dec), over the field at every load, with the field in sight behind it. The same in every page; only the text of the app changes:
+    - `<App>` and the badge `web version`; then "A light version to try <App> in your browser. The free app and plugin do more: ..." with one or two things that
+      the app does and the page does not. Check each one in the app's code (a first text said that Slicer uses MIDI: it does not).
+    - Two steps at the most, the first things to touch. Not "Press Play": the button says it.
+    - A big **Play**, which starts the sound and closes the card, and two links: `Get the app` (its Releases page) and `Help`.
+    - Only one Play at a time: that of the top bar is hidden while the card is open. Space starts too, and closes it. No "do not show again".
 
