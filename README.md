@@ -59,6 +59,9 @@ The working rules for this are in §1, "Stay in sync".
   (`https://github.com/<owner>/<repo>/actions/runs/<run>/artifacts/<id>`, from
   `gh api repos/<owner>/<repo>/actions/runs/<run>/artifacts`) plus the run page. Artifact links
   need a GitHub login and expire after 90 days; release links are public.
+- **Every build given to the user comes with a list of what to check**, a Release too (owner, 30 Dec 2026: "dame siempre una lista de lo que hay que mirar cuando me mandes un
+  binario"). In the same message as the link: short, numbered, each line with what to do and what should happen. First what could not be tried in the session (sound card,
+  microphone, a DAW) and what only the owner's ear can decide. What they have already tried is not asked again.
 - After a UI change, show the user a **screenshot crop** of the affected area (rendered under
   Xvfb, see §9). When several crops are stacked, say so.
 - Explain what changed in plain words; say what was verified and what was not (e.g. "tests pass,
@@ -981,7 +984,8 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   macOS opening notes to the Release (§8), so they are never pasted by hand.
 - macOS: universal binary checked with `lipo`; optional signing with repository secrets (ad-hoc
   signature if there are none — Lauki `packaging/macos-sign.sh`, `docs/macos-signing.md`).
-- macOS runners are sometimes cancelled for lack of capacity: "Re-run failed jobs" (Clinamen: "cancelled" after 15 minutes without having started, "not acquired by Runner").
+- macOS runners are sometimes cancelled for lack of capacity: "Re-run failed jobs" (Clinamen: "cancelled" after 15 minutes without having started, "not acquired by Runner"). Lauki 0.5.0 needed
+  four attempts; `gh api -X POST repos/<owner>/<repo>/actions/runs/<run>/rerun-failed-jobs` repeats only what is missing. The Release has no packages until all three are built.
 
 ---
 
