@@ -163,6 +163,6 @@ One per app. When an app moves to a new session, the new one tells the guide ses
 | SpinDrum | `session_01UHj6KdYiDeER155jA6B3i2` |
 | GrainBox | `session_01UHj6KejqEJoYWaCCBxqMcb` |
 | StockSynth | `session_01UHj6KbqH4LBmBVuDEtmtgG` |
-| SHELL | `session_01UHj6KbuRc4y8ugakLYxr4A` |
+| SHELL | `session_01UHj6KdJKn2Pz6gWXjhV1LM` |
 | Clinamen | `session_01UHj6Ke3ruzbbPQCrBC21L9` |
 | SonicPen | none, set aside. When the owner takes it up again, its session starts with this table and fills in its column (the repo is private) |
