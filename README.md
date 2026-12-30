@@ -62,6 +62,7 @@ The working rules for this are in §1, "Stay in sync".
 - **Every build given to the user comes with a list of what to check**, a Release too (owner, 30 Dec 2026: "dame siempre una lista de lo que hay que mirar cuando me mandes un
   binario"). In the same message as the link: short, numbered, each line with what to do and what should happen. First what could not be tried in the session (sound card,
   microphone, a DAW) and what only the owner's ear can decide. What they have already tried is not asked again.
+  The link and the list always go together, also when the guide session, or any other, is the one that tells them of a build: a branch name or a run page is not enough.
 - After a UI change, show the user a **screenshot crop** of the affected area (rendered under
   Xvfb, see §9). When several crops are stacked, say so.
 - Explain what changed in plain words; say what was verified and what was not (e.g. "tests pass,
