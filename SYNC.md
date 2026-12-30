@@ -50,7 +50,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 38 | 29 Dec | The keys go on working when `R` switches off the Source menu that was just used (`enableMenu`); the limiter never lets anything over 0 dB, also with a broken file (`Limiter.h`) | §10, §6 | main | main | **NO** | main | **NO** | main | main | aside |
 | 39 | 29 Dec | The amber label of the limiter goes off in silence, instead of staying some 15 s after many peaks (`Limiter.h`) | §6 | main | main | **NO** | main | **NO** | **NO** | main | aside |
 | 40 | 29 Dec | The cards of the panel are dragged by a small bar, and all of them fold; the order is remembered (`ui/CardStack.h`) | §3 | main | main | **NO** | **NO** | **NO** | **NO** | main | aside |
-| 41 | 30 Dec | Every build to try is given with its direct download link and a short list of what to check, in one message (`CLAUDE.md`) | §1 | **NO** | main | **NO** | **NO** | **NO** | **NO** | main | aside |
+| 41 | 30 Dec | Every build to try is given with its direct download link and a short list of what to check, in one message (`CLAUDE.md`) | §1 | **NO** | main | **NO** | **NO** | **NO** | main | main | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has no region editor.
@@ -85,10 +85,16 @@ Noted by the owner, **not decided**: no app builds any of this yet.
 - **Reading the samples without aliasing** (owner, 30 Dec, heard in SHELL). No app filters when a sound is read faster than it was recorded: Lauki, SpinDrum, GrainBox, StockSynth
   and SHELL read with cubic Hermite, Slicer and Clinamen with linear interpolation. Measured with those two at 48 kHz: at +7 st a 14 kHz tone also gives a false one at 2.9 kHz, 20 dB lower;
   at +24 st a 9 kHz tone comes back at 12 kHz at full level. At -12 st a 9 kHz tone has a false one at 19.5 kHz, at -34 dB (Hermite) or -21 dB (linear). Little with low sounds.
-  SHELL has it first (owner, 30 Dec): `dsp/CleanReader.h`, a file apart, a windowed sinc whose cutoff follows the speed, only when a sound is read faster; branch `metronome`, f71fed2. Its session measured: what does not fit, about -68 dB at +12 st; its engine with eight shapes at +12 st, from 1.8 % to 5.2 % of a core, at +36 st 15 %.
+  SHELL has it first (owner, 30 Dec): `dsp/CleanReader.h`, a file apart, a windowed sinc whose cutoff follows the speed, only when a sound is read faster; `main` 9aee275. Its session measured: what does not fit, about -68 dB at +12 st; its engine with eight shapes at +12 st, from 1.8 % to 5.2 % of a core, at +36 st 15 %.
   Checked apart by the guide session: false tones 65 dB down or more from +7 st, no step in a glide through the original pitch, no fault with sounds of 2 samples up (ASan, 300 000 random
   reads). Eight stereo voices: 4.7 % of a core at +12 st, 9 % at +24, 17 % at +36, so an app with many voices or grains at once must be measured first. Below the original pitch it does nothing.
-  To decide, when the owner has heard it there: whether it goes to `templates/source/` and to the other apps, one at a time; until then no other app does it.
+  The owner likes how it sounds there (30 Dec, told by its session). To decide: whether it goes to `templates/source/` and to the other apps, one at a time; until then no other app does it.
+- **Other sound code of SHELL that may serve the rest** (30 Dec, `main` 9aee275; the owner likes it in SHELL, not asked for the others):
+  - `dsp/LoopEnds.h`: past the end of a sound the pass of the loop that ends no longer reads back "as in a mirror" (§6), which knocks with low tones; the sound goes on with its own last
+    period. Lauki reads as a mirror. In the same file `stretch()`, the switch `Smooth loops` of SETTINGS, on at first: the pass reads up to 1.5 % more or less, so that a tone meets itself in step.
+  - `dsp/Oversampler.h`: a saturation without aliasing, at four times the rate. Only for an app with a drive.
+  - `ui/ClickOrDrag.h`: on something that moves by itself, a press under 0.25 s is always a click. For Clinamen, and any app whose items travel.
+- **SHELL's cards** (row 40; owner, told by its session): the SAMPLING card can be moved but does not fold.
 - **Invert Pan in every JUCE app** (owner, 30 Dec), as Slicer has it: a switch that swaps left and right (session key `invertPan`, a host parameter). To decide: whether it is of the whole
   app, as there, or of each item; and its place in the panel.
 - **Web versions**, as demos of one release that may stay behind the app (owner, 30 Dec): `docs/WEB-EVALUATION.md`. No column in the table above, and the app sessions do nothing for them.
@@ -110,11 +116,11 @@ Noted by the owner, **not decided**: no app builds any of this yet.
   Lauki and StockSynth next; Slicer, SHELL and GrainBox less, they work on a recorded sound. If several get them: one DSP file in `templates/`.
 - **Isolate**, called Solo until 30 Dec (25 Dec, proposed by the Clinamen session): a switch in the item's card, under Mute | Lock: only the selected items sound, and it follows the
   selection; with none selected, all sound. Mute wins over it, and it is not saved. The owner, on the other apps: SHELL maybe; Lauki, it does not make
-  much sense there; the rest, doubtful. SHELL has it too since 30 Dec (branch `metronome`, not merged yet).
+  much sense there; the rest, doubtful. SHELL has it too since 30 Dec.
   There the owner found it odd that a click on the empty field, with Solo on, let all sound again: in SHELL clearing the selection now changes nothing, the last ones selected
   go on alone (told by its session). **Decided** (owner, 30 Dec): the name on the screen is `Isolate`,
   in Clinamen and SHELL, because it is not the Solo of a mixer (one switch that follows the selection); tooltip "Only the selected pads are heard" (in SHELL, shapes).
-  And Clinamen does as SHELL when the selection is cleared. SHELL: before v0.1.0. Clinamen: done, `main` d426673;
+  And Clinamen does as SHELL when the selection is cleared. Done in both: SHELL `main` 9aee275, Clinamen `main` d426673;
   its badge ISOLATE is longer than SOLO, so the badges of the card get narrower when they do not fit (`PadCard::placeHead`). Code: Clinamen `main` d37eb6a, `web/index.html` (`unheard`, `syncSolo`).
 - **A ring when the note changes** (25 Dec, proposed by the Clinamen session; it says the owner approved it in Clinamen): for items that travel along the
   pitch axis, with Grid on Scale or Harmonic. Two things that go together: the note changes when the item touches the line of another note, and holds until
