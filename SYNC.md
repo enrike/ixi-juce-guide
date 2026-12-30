@@ -50,6 +50,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 38 | 29 Dec | The keys go on working when `R` switches off the Source menu that was just used (`enableMenu`); the limiter never lets anything over 0 dB, also with a broken file (`Limiter.h`) | §10, §6 | main | main | **NO** | main | **NO** | main | **NO** | aside |
 | 39 | 29 Dec | The amber label of the limiter goes off in silence, instead of staying some 15 s after many peaks (`Limiter.h`) | §6 | main | main | **NO** | main | **NO** | **NO** | **NO** | aside |
 | 40 | 29 Dec | The cards of the panel are dragged by a small bar, and all of them fold; the order is remembered (`ui/CardStack.h`) | §3 | main | main | **NO** | **NO** | **NO** | **NO** | main | aside |
+| 41 | 30 Dec | Every build to try is given with its direct download link and a short list of what to check, in one message (`CLAUDE.md`) | §1 | **NO** | main | **NO** | **NO** | **NO** | **NO** | **NO** | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has no region editor.
@@ -100,9 +101,13 @@ Noted by the owner, **not decided**: no app builds any of this yet.
 - **The sound sources of Clinamen in other apps** (25 Dec, through the SpinDrum session): Sample, Lines, Spectral, Breath, Pluck, Klang. In
   SpinDrum, and in which others do they make sense? SpinDrum's first thoughts, not the owner's: Pluck and Klang fit it (one blow per hit);
   Lauki and StockSynth next; Slicer, SHELL and GrainBox less, they work on a recorded sound. If several get them: one DSP file in `templates/`.
-- **Solo** (25 Dec, proposed by the Clinamen session): a switch in the item's card, under Mute | Lock: only the selected items sound, and it follows the
+- **Isolate**, called Solo until 30 Dec (25 Dec, proposed by the Clinamen session): a switch in the item's card, under Mute | Lock: only the selected items sound, and it follows the
   selection; with none selected, all sound. Mute wins over it, and it is not saved. The owner, on the other apps: SHELL maybe; Lauki, it does not make
-  much sense there; the rest, doubtful. So for now it is Clinamen' own, not a common feature. Code: Clinamen `main` d37eb6a, `web/index.html` (`unheard`, `syncSolo`).
+  much sense there; the rest, doubtful. SHELL has it too since 30 Dec (branch `metronome`, not merged yet).
+  There the owner found it odd that a click on the empty field, with Solo on, let all sound again: in SHELL clearing the selection now changes nothing, the last ones selected
+  go on alone (told by its session). **Decided** (owner, 30 Dec): the name on the screen is `Isolate`,
+  in Clinamen and SHELL, because it is not the Solo of a mixer (one switch that follows the selection); tooltip "Only the selected pads are heard" (in SHELL, shapes).
+  And Clinamen does as SHELL when the selection is cleared. SHELL: before v0.1.0. Clinamen: with its next change. Code: Clinamen `main` d37eb6a, `web/index.html` (`unheard`, `syncSolo`).
 - **A ring when the note changes** (25 Dec, proposed by the Clinamen session; it says the owner approved it in Clinamen): for items that travel along the
   pitch axis, with Grid on Scale or Harmonic. Two things that go together: the note changes when the item touches the line of another note, and holds until
   the next one (not the nearest note, which changes half way between two lines); and there a ring opens in the item's colour, 420 ms, clearer the louder it

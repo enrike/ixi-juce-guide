@@ -9,7 +9,7 @@
   pluginval) runs only for a `v*` tag, on the release branch before it, or when the owner asks for it (manual run: `gh api -X POST
   repos/enrike/<repo>/actions/workflows/build.yml/dispatches -f ref=<branch>`). Cosmetic and minor changes are not
   pushed just to build them: build and test them here, show a screenshot crop, and let them go with the next batch
-  worth trying or with the merge. Give the owner the direct artifact link of the run when it finishes. With every build, a Release too,
+  worth trying or with the merge. Give the owner the direct artifact link of the run when it finishes and, in the same message (a Release too),
   a short numbered list of what to check: what to do and what should happen; first what could not be tried in the session.
 - Merge only when the owner asks for it, after testing: open and merge the PR with the REST API (`gh api
   repos/enrike/<repo>/pulls` and `.../pulls/<n>/merge`; `gh pr` uses GraphQL, which is blocked here), then update
