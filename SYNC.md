@@ -45,12 +45,12 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 33 | 26 Dec | macOS: the AU is signed too (`ci/macos-sign.sh`, from Lauki) | §7 | - | main | main | main | main | main | main | aside |
 | 34 | 27 Dec | Pitch Range: dragging between the thumbs moves the whole range (`RangeSlider`, `look/IxiUiKit.h`) | §3 | main | main | main | - | main | main | main | aside |
 | 35 | 27 Dec | Linux: the sound card is the default one of the system until the user chooses (`standalone/SystemSoundCard.h`) | §4 | main | main | main | main | main | main | main | aside |
-| 36 | 27 Dec | The text of the Release is given with the request for the tag (`CLAUDE.md`) | §8 | main | main | main | main | **NO** | main | **NO** | aside |
-| 37 | 29 Dec | Sessions: Save suggests a name where there is no Documents folder (Linux); x on a file with the name of a preset brings the preset back (`SessionStore.h`) | §4 | main | main | **NO** | main | **NO** | main | **NO** | aside |
-| 38 | 29 Dec | The keys go on working when `R` switches off the Source menu that was just used (`enableMenu`); the limiter never lets anything over 0 dB, also with a broken file (`Limiter.h`) | §10, §6 | main | main | **NO** | main | **NO** | main | **NO** | aside |
-| 39 | 29 Dec | The amber label of the limiter goes off in silence, instead of staying some 15 s after many peaks (`Limiter.h`) | §6 | main | main | **NO** | main | **NO** | **NO** | **NO** | aside |
+| 36 | 27 Dec | The text of the Release is given with the request for the tag (`CLAUDE.md`) | §8 | main | main | main | main | **NO** | main | main | aside |
+| 37 | 29 Dec | Sessions: Save suggests a name where there is no Documents folder (Linux); x on a file with the name of a preset brings the preset back (`SessionStore.h`) | §4 | main | main | **NO** | main | **NO** | main | main | aside |
+| 38 | 29 Dec | The keys go on working when `R` switches off the Source menu that was just used (`enableMenu`); the limiter never lets anything over 0 dB, also with a broken file (`Limiter.h`) | §10, §6 | main | main | **NO** | main | **NO** | main | main | aside |
+| 39 | 29 Dec | The amber label of the limiter goes off in silence, instead of staying some 15 s after many peaks (`Limiter.h`) | §6 | main | main | **NO** | main | **NO** | **NO** | main | aside |
 | 40 | 29 Dec | The cards of the panel are dragged by a small bar, and all of them fold; the order is remembered (`ui/CardStack.h`) | §3 | main | main | **NO** | **NO** | **NO** | **NO** | main | aside |
-| 41 | 30 Dec | Every build to try is given with its direct download link and a short list of what to check, in one message (`CLAUDE.md`) | §1 | **NO** | main | **NO** | **NO** | **NO** | **NO** | **NO** | aside |
+| 41 | 30 Dec | Every build to try is given with its direct download link and a short list of what to check, in one message (`CLAUDE.md`) | §1 | **NO** | main | **NO** | **NO** | **NO** | **NO** | main | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has no region editor.
@@ -107,7 +107,8 @@ Noted by the owner, **not decided**: no app builds any of this yet.
   There the owner found it odd that a click on the empty field, with Solo on, let all sound again: in SHELL clearing the selection now changes nothing, the last ones selected
   go on alone (told by its session). **Decided** (owner, 30 Dec): the name on the screen is `Isolate`,
   in Clinamen and SHELL, because it is not the Solo of a mixer (one switch that follows the selection); tooltip "Only the selected pads are heard" (in SHELL, shapes).
-  And Clinamen does as SHELL when the selection is cleared. SHELL: before v0.1.0. Clinamen: with its next change. Code: Clinamen `main` d37eb6a, `web/index.html` (`unheard`, `syncSolo`).
+  And Clinamen does as SHELL when the selection is cleared. SHELL: before v0.1.0. Clinamen: done, `main` d426673;
+  its badge ISOLATE is longer than SOLO, so the badges of the card get narrower when they do not fit (`PadCard::placeHead`). Code: Clinamen `main` d37eb6a, `web/index.html` (`unheard`, `syncSolo`).
 - **A ring when the note changes** (25 Dec, proposed by the Clinamen session; it says the owner approved it in Clinamen): for items that travel along the
   pitch axis, with Grid on Scale or Harmonic. Two things that go together: the note changes when the item touches the line of another note, and holds until
   the next one (not the nearest note, which changes half way between two lines); and there a ring opens in the item's colour, 420 ms, clearer the louder it
