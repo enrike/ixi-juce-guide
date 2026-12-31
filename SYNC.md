@@ -86,6 +86,9 @@ Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its r
 
 Noted by the owner, **not decided**: no app builds any of this yet.
 
+- **SpinDrum: a number held + click** makes a spin where the pointer is; on a laptop's trackpad the pointer cannot move meanwhile (README, "No gesture that needs a letter").
+  It works if the pointer is there before the key; `Create` does it too. To decide: leave it so, or also Ctrl / Cmd + click. The other apps have no such gesture (read in the code).
+- **SHELL's panel** has SAMPLING first by default (owner, 31 Dec): it is the core of that app. Only there.
 - **Other sound code of SHELL that may serve the rest** (30 Dec, `main` 9aee275; the owner likes it in SHELL, not asked for the others):
   - `LoopEnds::stretch()`, the switch `Smooth loops` of SETTINGS, on at first: the pass reads up to 1.5 % more or less, so that a tone meets itself in step. Not in the others for now.
   - `dsp/Oversampler.h`: a saturation without aliasing, at four times the rate. Only for an app with a drive.
