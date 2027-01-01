@@ -117,6 +117,8 @@ Noted by the owner, **not decided**: no app builds any of this yet.
   another computer, or from the web version to the app. To decide: a second way to save (`Save with sounds`) or the only one; whether the imported sounds always go in, and the background
   image. To mind: FLAC has no floating point, so a recording goes to 24 bits and what is over 0 dBFS needs its level lowered and noted; a zip alone saves little; the sessions of now must go on
   opening; the same format in every app (`SessionStore.h`), so the guide first. SHELL's notes: its `docs/IDEAS.md`.
+  Later that day (told by SHELL's session) the owner agrees with the idea and worries about the size of the files; the details are not settled. SHELL's estimate, not measured: eight stereo sounds of
+  10 s at 48 kHz and 24 bits, 23 MB in WAV, about half in FLAC. No app writes code for it before the common format is here; SHELL offers to try it first.
 - **Other sound code of SHELL that may serve the rest** (30 Dec, `main` 9aee275; the owner likes it in SHELL, not asked for the others):
   - `LoopEnds::stretch()`, the switch `Smooth loops` of SETTINGS, on at first: the pass reads up to 1.5 % more or less, so that a tone meets itself in step. Not in the others for now.
   - `dsp/Oversampler.h`: a saturation without aliasing, at four times the rate. Only for an app with a drive.
