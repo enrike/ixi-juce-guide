@@ -53,6 +53,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 41 | 30 Dec | Every build to try is given with its direct download link and a short list of what to check, in one message (`CLAUDE.md`) | §1 | **NO** | main | **NO** | **NO** | **NO** | main | main | aside |
 | 42 | 30 Dec | Sounds played faster than recorded have no aliasing (`source/CleanReader.h`) | §6 | **NO** | **NO** | **NO** | **NO** | **NO** | main | **NO** | aside |
 | 43 | 30 Dec | No knock at the end of a loop with low sounds (`source/LoopEnds.h`) | §6 | - | **NO** | - | - | - | main | - | aside |
+| 44 | 1 Jan | What stands still is seen at the height of its note when Grid, the scale or the Pitch Range changes | §3 | main | **NO** | **NO** | - | - | main | - | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has no region editor.
@@ -89,11 +90,10 @@ Noted by the owner, **not decided**: no app builds any of this yet.
 - **SpinDrum: a number held + click** makes a spin where the pointer is; on a laptop's trackpad the pointer cannot move meanwhile (README, "No gesture that needs a letter").
   It works if the pointer is there before the key; `Create` does it too. To decide: leave it so, or also Ctrl / Cmd + click. The other apps have no such gesture (read in the code).
 - **SHELL's panel** has SAMPLING first by default (owner, 31 Dec): it is the core of that app. Only there.
-- **What stands still goes to its note** (owner, 1 Jan): when Grid, the scale or the Pitch Range changes, an item that is still moves to the height of the note that it plays (today only
-  its pitch does). **Lauki, SpinDrum and SHELL's still shapes**; SHELL first, to try it. Slicer's Grey node does it already. Not StockSynth (the height is also the distance to the
-  microphone), Clinamen (its pads travel) nor GrainBox (another axis). How (the guide session's proposal): the height that the user gave is kept and the item is shown at the note, always worked
-  out from that height, so that trying scales does not carry it away and Off brings it back; a drag gives a new height; a short glide (some 150 ms), not a jump.
-  A shape with a recorded movement goes on as now. When the owner likes it in SHELL: to §3, and then Lauki.
+- **A session in one file, with its sounds** (owner, 1 Jan, through SHELL's session): compressed, the JSON and the sounds, and FLAC instead of WAV. It would end "sound not found" when a session goes to
+  another computer, or from the web version to the app. To decide: a second way to save (`Save with sounds`) or the only one; whether the imported sounds always go in, and the background
+  image. To mind: FLAC has no floating point, so a recording goes to 24 bits and what is over 0 dBFS needs its level lowered and noted; a zip alone saves little; the sessions of now must go on
+  opening; the same format in every app (`SessionStore.h`), so the guide first. SHELL's notes: its `docs/IDEAS.md`.
 - **Other sound code of SHELL that may serve the rest** (30 Dec, `main` 9aee275; the owner likes it in SHELL, not asked for the others):
   - `LoopEnds::stretch()`, the switch `Smooth loops` of SETTINGS, on at first: the pass reads up to 1.5 % more or less, so that a tone meets itself in step. Not in the others for now.
   - `dsp/Oversampler.h`: a saturation without aliasing, at four times the rate. Only for an app with a drive.

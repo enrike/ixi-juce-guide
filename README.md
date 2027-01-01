@@ -570,6 +570,13 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     sessions. A longer list moves the automation of `Scale` recorded in a DAW (the host keeps it as 0..1): say it in the Release notes.
   - In Lauki the grid is where a *dragged* pad lands (pitch only, never pan); with Scale and Harmonic
     every pad also *sounds* on the grid wherever it is. Off and Cents leave the pitch as positioned.
+  - **What stands still is seen at its note** (owner, 1 Jan 2027, tried in SHELL): with Scale or Harmonic an item that does not move by itself goes to the height of the note that it plays when Grid,
+    the scale or the Pitch Range changes, in a glide of 150 ms. Only in Lauki, SpinDrum and SHELL (still shapes); Slicer's Grey node goes there too, for good. Not where the height is
+    something else too (StockSynth: the distance to the microphone), where the items travel (Clinamen, SHELL's recorded movements) or the axis is another (GrainBox).
+    - **The height given is kept**: the engine and the sessions have that one, so no sound changes and nothing is sent to the host; the note's height is only what is seen, clicked and
+      dragged, worked out from the height given each time. So trying scales carries nothing away, and Off brings it back.
+    - A drag gives a new height, but moving only sideways does not; `Esc` in a drag puts back the one given. The up / down arrows go to the next note at least, or a small step falls back.
+    - `Cents` stays as it was: only a drag sticks to it. While something glides repaint whole frames. Code: SHELL `Model::noteHeight`, `positionOf` (`main` 0f80805).
   - **Dragging between the two thumbs of Pitch Range moves the whole range** up or down with its width unchanged, as the region of a sound (owner, 27 Dec 2026):
     `ixi::ui::RangeSlider` (`look/IxiUiKit.h`) in place of the `juce::Slider`. It stops whole at the ends; a click there moves nothing; the pointer is a hand.
     A range that can be upside down (min over max, Slicer) keeps a component of its own, with the same behaviour.
