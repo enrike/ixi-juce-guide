@@ -758,7 +758,8 @@ The whole state of the app can be saved as a session and switched live.
     ComboBox does not fire then: use a `ReselectComboBox` that overrides `showPopup`).
   - `×` removes the selected session from the list (the file is kept), no confirmation; enabled
     whenever a session is selected (update it in the combo's `onChange` too).
-  - `Save`: file chooser with the suggested name; the saved session becomes the selected one.
+  - `Save`: file chooser with the suggested name; the saved session becomes the selected one. Written whole or not at all (`SessionStore::writeWhole`): JUCE's `File::replaceWithText`
+    says true with the disk full and leaves an empty file. And not `withFileExtension` on a name that somebody wrote: it takes the `.2` of "live 1.2" for an extension.
   - `Import`: multi-select chooser, adds only the chosen files, applies the first one, reports
     files that are not sessions of this app.
   - `new session`: start from scratch (Slicer: removes the samples and resets the settings;
