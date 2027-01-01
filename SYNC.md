@@ -48,8 +48,8 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 36 | 27 Dec | The text of the Release is given with the request for the tag (`CLAUDE.md`) | §8 | main | main | main | main | **NO** | main | main | aside |
 | 37 | 29 Dec | Sessions: Save suggests a name where there is no Documents folder (Linux); x on a file with the name of a preset brings the preset back (`SessionStore.h`) | §4 | main | main | **NO** | main | **NO** | main | main | aside |
 | 38 | 29 Dec | The keys go on working when `R` switches off the Source menu that was just used (`enableMenu`); the limiter never lets anything over 0 dB, also with a broken file (`Limiter.h`) | §10, §6 | main | main | **NO** | main | **NO** | main | main | aside |
-| 39 | 29 Dec | The amber label of the limiter goes off in silence, instead of staying some 15 s after many peaks (`Limiter.h`) | §6 | main | main | **NO** | main | **NO** | **NO** | main | aside |
-| 40 | 29 Dec | The cards of the panel are dragged by a small bar, and all of them fold; the order is remembered (`ui/CardStack.h`) | §3 | main | main | **NO** | **NO** | **NO** | **NO** | main | aside |
+| 39 | 29 Dec | The amber label of the limiter goes off in silence, instead of staying some 15 s after many peaks (`Limiter.h`) | §6 | main | main | **NO** | main | **NO** | main | main | aside |
+| 40 | 29 Dec | The cards of the panel are dragged by a small bar, and all of them fold; the order is remembered (`ui/CardStack.h`) | §3 | main | main | **NO** | **NO** | **NO** | main | main | aside |
 | 41 | 30 Dec | Every build to try is given with its direct download link and a short list of what to check, in one message (`CLAUDE.md`) | §1 | **NO** | main | **NO** | **NO** | **NO** | main | main | aside |
 | 42 | 30 Dec | Sounds played faster than recorded have no aliasing (`source/CleanReader.h`) | §6 | **NO** | **NO** | **NO** | **NO** | **NO** | main | **NO** | aside |
 | 43 | 30 Dec | No knock at the end of a loop with low sounds (`source/LoopEnds.h`) | §6 | - | **NO** | - | - | - | main | - | aside |
@@ -69,7 +69,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 37: both found by SpinDrum, which has the first one in its `PluginEditor.cpp`. No hurry: with the next change of each app. With kdialog (KDE) JUCE suggests no name for a new file.
 38: found by GrainBox, which has its own of both. The Source menu is in SpinDrum, StockSynth, Slicer, Lauki and Clinamen too (`setEnabled` in their code; not tried there). `enableMenu` tried with real keys in GrainBox (told by its session). With the next change of each app. In SHELL it was the scale menu, off when the grid is not Scale. And `asan-build.sh`: `set -eo pipefail`, or a test that failed left the script with exit 0 (found by SHELL): copy the line.
 39: found by Lauki. Only `Limiter.h` to copy; the sound is the same. No hurry.
-40: Lauki was the first (`InspectorContent`, `layOutPad`...). The others one by one, after the versions that are on their way. Clinamen has its own code, with the same behaviour.
+40: Lauki was the first (`InspectorContent`, `layOutPad`...). The others one by one, after the versions that are on their way. Clinamen has its own code, with the same behaviour. SHELL: SAMPLING moves but does not fold (owner).
 32: read in the code of the six apps: none ends its recording in `prepareToPlay`. SHELL samples in its engine: for it, Rec WAV; the rest is to be looked at. Clinamen does it (`robustness_tests.cpp`). 33: only matters with an Apple certificate, or for the ad-hoc signature.
 StockSynth (27 Dec): v0.3.0 is out (`main` cc160f7), in line with b525031, every row done and tried by the owner (told by its session).
 Master box, 6 px short (found in Clinamen, 26 Dec; seen in the code of all the JUCE bars but Slicer's, not looked at there): seven things in it need six gaps and two sides, `8 * 6`, and `TopBar::resized` has
@@ -86,11 +86,13 @@ Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its r
 
 Noted by the owner, **not decided**: no app builds any of this yet.
 
+- **SpinDrum: a number held + click** makes a spin where the pointer is; on a laptop's trackpad the pointer cannot move meanwhile (README, "No gesture that needs a letter").
+  It works if the pointer is there before the key; `Create` does it too. To decide: leave it so, or also Ctrl / Cmd + click. The other apps have no such gesture (read in the code).
+- **SHELL's panel** has SAMPLING first by default (owner, 31 Dec): it is the core of that app. Only there.
 - **Other sound code of SHELL that may serve the rest** (30 Dec, `main` 9aee275; the owner likes it in SHELL, not asked for the others):
   - `LoopEnds::stretch()`, the switch `Smooth loops` of SETTINGS, on at first: the pass reads up to 1.5 % more or less, so that a tone meets itself in step. Not in the others for now.
   - `dsp/Oversampler.h`: a saturation without aliasing, at four times the rate. Only for an app with a drive.
   - `ui/ClickOrDrag.h`: on something that moves by itself, a press under 0.25 s is always a click. For Clinamen, and any app whose items travel.
-- **SHELL's cards** (row 40; owner, told by its session): the SAMPLING card can be moved but does not fold.
 - **Invert Pan in every JUCE app** (owner, 30 Dec), as Slicer has it: a switch that swaps left and right (session key `invertPan`, a host parameter). To decide: whether it is of the whole
   app, as there, or of each item; and its place in the panel.
 - **Web versions**, as demos of one release that may stay behind the app (owner, 30 Dec): `docs/WEB-EVALUATION.md`. No column in the table above, and the app sessions do nothing for them.
