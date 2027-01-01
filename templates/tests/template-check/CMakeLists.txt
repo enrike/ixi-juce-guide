@@ -12,6 +12,6 @@ juce_generate_juce_header(TplTest)
 juce_add_binary_data(TplAssets SOURCES "presets/1 Calm.json")   # how an app embeds its presets
 target_sources(TplTest PRIVATE main.cpp ../../standalone/FullScreen.cpp)
 target_include_directories(TplTest PRIVATE ../..)   # templates/
-target_compile_definitions(TplTest PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
+target_compile_definitions(TplTest PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_MODAL_LOOPS_PERMITTED=1)
 target_compile_options(TplTest PRIVATE -Wall -Wextra -Wshadow)
-target_link_libraries(TplTest PRIVATE TplAssets juce::juce_gui_extra juce::juce_audio_processors juce::juce_recommended_config_flags)
+target_link_libraries(TplTest PRIVATE TplAssets juce::juce_gui_extra juce::juce_audio_processors juce::juce_audio_formats juce::juce_recommended_config_flags)

@@ -113,12 +113,9 @@ Noted by the owner, **not decided**: no app builds any of this yet.
   - Undo for the last recording: Ctrl / Cmd + Z, and a button beside Overdub.
   - Silence while the app opens (`Model::coming`): the audio started before the sounds of the last state had been read, so for some ms one heard those the app is born with. It may be a
     fault in any app with a sound inside that reads its state in the background: to look at in each one's turn, or in its audit.
-- **A session in one file, with its sounds** (owner, 1 Jan, through SHELL's session): compressed, the JSON and the sounds, and FLAC instead of WAV. It would end "sound not found" when a session goes to
-  another computer, or from the web version to the app. To decide: a second way to save (`Save with sounds`) or the only one; whether the imported sounds always go in, and the background
-  image. To mind: FLAC has no floating point, so a recording goes to 24 bits and what is over 0 dBFS needs its level lowered and noted; a zip alone saves little; the sessions of now must go on
-  opening; the same format in every app (`SessionStore.h`), so the guide first. SHELL's notes: its `docs/IDEAS.md`.
-  Later that day (told by SHELL's session) the owner agrees with the idea and worries about the size of the files; the details are not settled. SHELL's estimate, not measured: eight stereo sounds of
-  10 s at 48 kHz and 24 bits, 23 MB in WAV, about half in FLAC. No app writes code for it before the common format is here; SHELL offers to try it first.
+- **A session in one file, with its sounds** (owner, 1 Jan): the common format is ready (`session/SessionPackage.h`, README §5), after the owner's "prepare the format". The button is
+  `save with sounds`, apart from Save, because of the size of the files. SHELL tries it first; when the owner likes it there, a row above for all the apps. To decide then: who cleans
+  `Music/<App>/sessions`, where the sounds of the opened ones stay. The web pages could open the same file: a browser reads zip and FLAC (not tried).
 - **Other sound code of SHELL that may serve the rest** (30 Dec, `main` 9aee275; the owner likes it in SHELL, not asked for the others):
   - `LoopEnds::stretch()`, the switch `Smooth loops` of SETTINGS, on at first: the pass reads up to 1.5 % more or less, so that a tone meets itself in step. Not in the others for now.
   - `dsp/Oversampler.h`: a saturation without aliasing, at four times the rate. Only for an app with a drive.
