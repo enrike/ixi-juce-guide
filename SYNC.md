@@ -98,7 +98,7 @@ Noted by the owner, **not decided**: no app builds any of this yet.
   fixes them, and what may be in several apps comes to the guide. High effort only while it lasts. First SHELL, after `mirror` is merged and before v0.1.0; then GrainBox;
   the others in their turn, if their engine has changed.
 - **Scenes** (1 Jan, the owner's idea; tried in SHELL and liked, told by its session; they asked in which other apps it is worth having): keep how things are now and go back to it while playing.
-  SHELL has it in its branch `scenes` (c5b4d83, not merged): a card with eight numbers, Load | Save, and Time (0 to 5 min) for the glide; without the sounds; saved in the session
+  SHELL has it in its `main` (3cb7456): a card with eight numbers, Load | Save, and Time (0 to 5 min) for the glide; without the sounds; saved in the session
   (`scenes`, `scene`, `sceneSeconds`); what the user touches on the way stays theirs (`Model::stepScene`). Not yet: keys, MIDI or the host.
   The guide session's evaluation, from each app's code and README; **the owner has not decided**:
   - **GrainBox, yes, the first**: 20 boxes of continuous values, so all of it glides, from one texture to another. To see: one scene for both spaces or one for each; its boxes are host parameters,
@@ -109,6 +109,10 @@ Noted by the owner, **not decided**: no app builds any of this yet.
   - **Lauki, perhaps later**: place and volume glide, but its pads are played by hand, and a press in the middle of a glide would sound at a pitch not expected.
   - **Clinamen, no**: its circles travel by themselves, so there is no still arrangement to go back to; only the squares and the settings would.
   When a second app gets it, the card (`SceneButton`, Time) and the session keys go to `templates/` first, so that it is the same in all.
+- **Two more things of SHELL** (1 Jan, its `main` 3cb7456, told by its session; the owner has not asked for them elsewhere):
+  - Undo for the last recording: Ctrl / Cmd + Z, and a button beside Overdub.
+  - Silence while the app opens (`Model::coming`): the audio started before the sounds of the last state had been read, so for some ms one heard those the app is born with. It may be a
+    fault in any app with a sound inside that reads its state in the background: to look at in each one's turn, or in its audit.
 - **A session in one file, with its sounds** (owner, 1 Jan, through SHELL's session): compressed, the JSON and the sounds, and FLAC instead of WAV. It would end "sound not found" when a session goes to
   another computer, or from the web version to the app. To decide: a second way to save (`Save with sounds`) or the only one; whether the imported sounds always go in, and the background
   image. To mind: FLAC has no floating point, so a recording goes to 24 bits and what is over 0 dBFS needs its level lowered and noted; a zip alone saves little; the sessions of now must go on
