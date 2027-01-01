@@ -793,8 +793,8 @@ which had their own, move to them **before** adding the presets, as a step of it
 
 ### A session in one file, with its sounds
 
-`templates/session/SessionPackage.h`, used by `SessionStore` (owner, 1 Jan 2027: "prepare the format"). **SHELL tries it first**; the other apps wait until the owner likes it there and it has its row
-in `SYNC.md`. Meanwhile an app may copy the new `SessionStore.h`: it needs `SessionPackage.h` next to it, and without `setSaveWithSounds` nothing is seen.
+`templates/session/SessionPackage.h`, used by `SessionStore` (owner, 1 Jan 2027: "prepare the format"). Tried first in SHELL; **for every app, each in its turn**
+(owner, `SYNC.md` row 47). An app may copy the new `SessionStore.h` before: it needs `SessionPackage.h` next to it, and without `setSaveWithSounds` nothing is seen.
 
 - **Save stays as it is**: a small JSON with links to the files. `save with sounds` (row 2 of the card, on the right) writes everything in one file, to keep it or take it to another computer. The owner worries
   about the size, so the big file is only made when it is asked for, and the toast says how big it is.
@@ -1262,7 +1262,7 @@ its `docs/DECISIONS.md`. The guide session adds a row whenever something new bec
 | SESSIONS card, and SETTINGS card: Pitch Range + Grid (exceptions: GrainBox, SonicPen), Background (no hex), Hide Guides | always (parts as they apply) | §3, §5 |
 | Background image (a score, a map, a photo...): Image, Amount, Fit in SETTINGS; dropped on the window; linked in the session, like the samples (Clinamen: a copy); in the help | **every app with a field** | §3, `templates/look/BackImage.h` |
 | Sessions: JSON, list in the state, Save / Import / × / new / reset | always | §5, `templates/session/` |
-| A session in one file with its sounds (`.ixisession`) | SHELL first; the rest when it has its row in `SYNC.md` | §5, `templates/session/SessionPackage.h` |
+| A session in one file with its sounds (`.ixisession`) | always | §5, `templates/session/SessionPackage.h` |
 | Four presets: 1 Calm, 2 Rhythm, 3 Melody, 4 Extreme; without samples, they keep the user's | always | §5 Presets, `templates/session/SessionStore.h` (`addPreset`) |
 | Standalone: Options menu, maximise / restore, start size, reopens with its state | always (JUCE) | §4, `templates/standalone/` |
 | JACK on Linux (one node, switch once) | always (JUCE) | §4 |

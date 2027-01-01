@@ -56,6 +56,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 44 | 1 Jan | What stands still is seen at the height of its note when Grid, the scale or the Pitch Range changes | §3 | main | **NO** | **NO** | - | - | main | - | aside |
 | 45 | 1 Jan | Forward / Reverse / Mirror: the sound there and back, in every app with Reverse | §6 | **NO** | **NO** | **NO** | - | - | main | **NO** | aside |
 | 46 | 1 Jan | Saving a session: with the disk full it says so and the good one stays; "live 1.2" and "live 1.3" are two files (`SessionStore.h`) | §5 | **NO** | **NO** | **NO** | **NO** | **NO** | main | **NO** | aside |
+| 47 | 1 Jan | `save with sounds`: a session in one file with its sounds, `.ixisession` (`SessionPackage.h`) | §5 | **NO** | **NO** | **NO** | **NO** | **NO** | main | **NO** | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has no region editor.
@@ -86,6 +87,7 @@ Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its r
 
 46: found by SHELL's audit (its `docs/AUDIT.md`). JUCE's `replaceWithText` says that all went well with the disk full and leaves the good session empty. Two files to copy, `SessionStore.h` and `SessionPackage.h`
 (the second one does nothing by itself); nothing else changes in the app. No release only for this. SHELL has its own save, with both fixed in its `main` (12d1159).
+47: for every app, each in its turn, with the rest of what it lacks (owner, 1 Jan); no release only for this. SHELL: `main` (PR 25, 12d1159), the three files unchanged, tried by the owner on Linux (told by its session). It brings row 46 too.
 
 **One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done but for row 26, Lauki with it; Clinamen is in JUCE, v0.1.1 out on 27 Dec, with every row; StockSynth has every row, v0.3.0 out on 27 Dec (cc160f7); Slicer has every row in its `main` (503358d), tried by the owner (told by its session), and the owner has made the tag v0.4.2 (4a392e9, 27 Dec). SpinDrum has v0.4.0 out on 29 Dec (a3d779d), with rows 1 to 36, and `plasma` inside (1.54 s, stereo), the owner's own, who confirmed to its session that it may be distributed. SHELL now (29 Dec): rows 27 to 37 in its `main` (ded174b), tried by the owner (told by its session), with no version yet; it stays a live sampler (owner). In its `main` too (513b49a, on the owner's word, told by its session): Speed and Detune per shape, white squares, row 26 with the original's eight sounds (FLAC, 1.9 MB); the owner confirmed to its session that they may be distributed. Row 38 too (5dbe879). In its `main` since ee38c30, tried by the owner (told by its session), all asked for by them there: Clear sound per shape, slots and shapes go round independently as in the original, Protect in place of Lock, no Start at. Next: row 39 with v0.1.0. Lauki has v0.5.0 out (9d9deff), with every row to 40, tried by the owner (told by its session); `CardStack.h` fitted as it is; also its Loop crossfade takes no time from the loop any more (measured there: 0.5 s short in 100 passes), so there it differs from the web. GrainBox now too (29 Dec): rows 26 to 39 in its `main` (84f2d54, on the owner's word, told by its session), with no version yet; `amiu` inside, from the original (1.19 s, mono), the owner confirmed to its session that it may be distributed. There too: its loops no longer run ahead of the beat (README §6). Only in Slicer: the pitch spread of the Grey node is a detune, a tone at most. Only the app whose turn it is gets notices.
 
@@ -117,10 +119,8 @@ Noted by the owner, **not decided**: no app builds any of this yet.
   - Undo for the last recording: Ctrl / Cmd + Z, and a button beside Overdub.
   - Silence while the app opens (`Model::coming`): the audio started before the sounds of the last state had been read, so for some ms one heard those the app is born with. It may be a
     fault in any app with a sound inside that reads its state in the background: to look at in each one's turn, or in its audit.
-- **A session in one file, with its sounds** (owner, 1 Jan): the common format is ready (`session/SessionPackage.h`, README §5), after the owner's "prepare the format". The button is
-  `save with sounds`, apart from Save, because of the size of the files. SHELL has it in its `main` (PR 25, 12d1159), the three files unchanged; the owner tried it on Linux, all fine
-  (told by its session). Not decided: whether the other apps get it, and then it is a row above. To decide too: who cleans
-  `Music/<App>/sessions`, where the sounds of the opened ones stay. The web pages could open the same file: a browser reads zip and FLAC (not tried).
+- **Who cleans `Music/<App>/sessions`**, where the sounds of the opened `.ixisession` files stay (row 47)? Nobody today. SHELL sends its own old recordings to the trash, only on its own, never in a host (its
+  DECISIONS, 1 Jan). And the web pages could open an `.ixisession`: a browser reads zip and FLAC (not tried).
 - **Other sound code of SHELL that may serve the rest** (30 Dec, `main` 9aee275; the owner likes it in SHELL, not asked for the others):
   - `LoopEnds::stretch()`, the switch `Smooth loops` of SETTINGS, on at first: the pass reads up to 1.5 % more or less, so that a tone meets itself in step. Not in the others for now.
   - `dsp/Oversampler.h`: a saturation without aliasing, at four times the rate. Only for an app with a drive.
