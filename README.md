@@ -808,7 +808,8 @@ which had their own, move to them **before** adding the presets, as a step of it
 - **Limits**: 2 GB. Only sounds and images are written, by their name alone, never outside that folder. Writing goes on a thread of its own; opening, on the message thread.
 - **In an app**: `row.setSaveWithSounds` -> `store.saveWithSoundsDialog (chooser, lastDirectory, sampleName, done)`; `done` comes twice, at the beginning and at the end, so take a SafePointer. Where files are
   dropped, `SessionStore::isSessionFile (f)` in place of `hasFileExtension ("json")`. An app whose sounds may have no file yet (SHELL) gives `snapshotWithFiles`, which writes them first where they can stay. One line in
-  the Help. Tests: save, delete the sounds, import, and it sounds the same; a session with a missing sound.
+  the Help. Look for a sound in the library by its path; by its name only when
+  that file is not there, or a `rec-001.wav` of another computer plays this one's. Tests: save, delete the sounds, import, and it sounds the same; the same with another sound of that name in the library; a missing one.
 
 ### Presets
 
