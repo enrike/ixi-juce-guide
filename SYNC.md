@@ -97,6 +97,10 @@ Noted by the owner, **not decided**: no app builds any of this yet.
   old sessions that sound different; not the look, nor what the table above already says. It gives a short list, the worst first, each with how to reproduce it; the app's session
   fixes them, and what may be in several apps comes to the guide. High effort only while it lasts. First SHELL, after `mirror` is merged and before v0.1.0; then GrainBox;
   the others in their turn, if their engine has changed.
+- **Scenes** (1 Jan, the owner's idea, told by SHELL's session): keep how things are now in the app (in SHELL: place, points, volume... of the shapes) and go back to it while playing. It may
+  interest the other apps too. The owner's idea: a row of buttons, or a menu, with N slots, and Load and Save, which writes what there is now over the chosen one; they could be saved
+  in the sessions. SHELL's suggestions, not the owner's: to glide there over some seconds or go at once; a scene loads no sounds, unlike a session. To decide: buttons or menu, how many,
+  the glide, what happens to recorded movements, and whether keys, MIDI or the host can call them. Not programmed anywhere; SHELL is likely to try it first.
 - **A session in one file, with its sounds** (owner, 1 Jan, through SHELL's session): compressed, the JSON and the sounds, and FLAC instead of WAV. It would end "sound not found" when a session goes to
   another computer, or from the web version to the app. To decide: a second way to save (`Save with sounds`) or the only one; whether the imported sounds always go in, and the background
   image. To mind: FLAC has no floating point, so a recording goes to 24 bits and what is over 0 dBFS needs its level lowered and noted; a zip alone saves little; the sessions of now must go on
