@@ -1118,7 +1118,7 @@ python-xlib XTEST; crops with ImageMagick.
 - **No gesture that needs a letter, a number or Space held while the pointer moves** (found by the owner in SHELL, M + drag, 31 Dec 2026): a laptop's trackpad on Linux stands
   still while such a key is down ("disable while typing" of libinput): the click arrives, the movement does not. Ctrl / Cmd and Shift do not do that (Alt neither, but the window
   managers take it), so SHELL uses Ctrl / Cmd + drag. A mode that is switched on with a key was tried there, and the owner refused it: one cannot tell when it is on.
-  Read in the driver's source by SHELL's session; still to be heard from the owner that Ctrl + drag works on their trackpad.
+  Read in the driver's source by SHELL's session, and tried by the owner on their laptop: M + drag did not work, Ctrl + drag does.
 - macOS CI: `macos-14` labels disappear; use `macos-latest`. Node 20 actions deprecated → update.
 - A PAT without the `workflow` scope cannot push workflow changes.
 - LV2 on Linux: `setStateInformation` doing `callAsync ([this] …)` ran concurrently with the next
