@@ -92,6 +92,11 @@ Noted by the owner, **not decided**: no app builds any of this yet.
 - **SpinDrum: a number held + click** makes a spin where the pointer is; on a laptop's trackpad the pointer cannot move meanwhile (README, "No gesture that needs a letter").
   It works if the pointer is there before the key; `Create` does it too. To decide: leave it so, or also Ctrl / Cmd + click. The other apps have no such gesture (read in the code).
 - **SHELL's panel** has SAMPLING first by default (owner, 31 Dec): it is the core of that app. Only there.
+- **An audit of each app before its version** (1 Jan, the owner asked whether it would be good; the plan is the guide session's, and the owner said to wait): one app at a time, when it
+  is about to be released, by a new session that did not write its code. It only reads and tries: crashes, clicks, sessions that do not open well, lost recordings, the audio thread,
+  old sessions that sound different; not the look, nor what the table above already says. It gives a short list, the worst first, each with how to reproduce it; the app's session
+  fixes them, and what may be in several apps comes to the guide. High effort only while it lasts. First SHELL, after `mirror` is merged and before v0.1.0; then GrainBox;
+  the others in their turn, if their engine has changed.
 - **A session in one file, with its sounds** (owner, 1 Jan, through SHELL's session): compressed, the JSON and the sounds, and FLAC instead of WAV. It would end "sound not found" when a session goes to
   another computer, or from the web version to the app. To decide: a second way to save (`Save with sounds`) or the only one; whether the imported sounds always go in, and the background
   image. To mind: FLAC has no floating point, so a recording goes to 24 bits and what is over 0 dBFS needs its level lowered and noted; a zip alone saves little; the sessions of now must go on
