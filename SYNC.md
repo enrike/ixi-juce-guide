@@ -55,6 +55,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 43 | 30 Dec | No knock at the end of a loop with low sounds (`source/LoopEnds.h`) | §6 | - | **NO** | - | - | - | main | - | aside |
 | 44 | 1 Jan | What stands still is seen at the height of its note when Grid, the scale or the Pitch Range changes | §3 | main | **NO** | **NO** | - | - | main | - | aside |
 | 45 | 1 Jan | Forward / Reverse / Mirror: the sound there and back, in every app with Reverse | §6 | **NO** | **NO** | **NO** | - | - | main | **NO** | aside |
+| 46 | 1 Jan | Saving a session: with the disk full it says so and the good one stays; "live 1.2" and "live 1.3" are two files (`SessionStore.h`) | §5 | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | **NO** | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has no region editor.
@@ -82,6 +83,9 @@ Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its r
 42: no release only for this: with the next version of each app. Slicer and Clinamen also go from linear interpolation to cubic Hermite, which cleans the pitches under the original. Lauki and GrainBox: many voices or grains, measure the CPU first.
 43: read in the code: only Lauki reads back as in a mirror (`mirrored`). Not found in the others.
 45: SHELL: in its `main` (25dfd2c), liked by the owner (1 Jan). Each of the others in its turn. Clinamen: only the source Sample. Lauki and SpinDrum have something to ask the owner first (§6). GrainBox and StockSynth have no Reverse.
+
+46: found by SHELL's audit (its `docs/AUDIT.md`). JUCE's `replaceWithText` says that all went well with the disk full and leaves the good session empty. Two files to copy, `SessionStore.h` and `SessionPackage.h`
+(the second one does nothing by itself); nothing else changes in the app. No release only for this. SHELL has its own save: it is fixed in its branch `keep-recordings`, not merged; the names, not looked at there.
 
 **One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done but for row 26, Lauki with it; Clinamen is in JUCE, v0.1.1 out on 27 Dec, with every row; StockSynth has every row, v0.3.0 out on 27 Dec (cc160f7); Slicer has every row in its `main` (503358d), tried by the owner (told by its session), and the owner has made the tag v0.4.2 (4a392e9, 27 Dec). SpinDrum has v0.4.0 out on 29 Dec (a3d779d), with rows 1 to 36, and `plasma` inside (1.54 s, stereo), the owner's own, who confirmed to its session that it may be distributed. SHELL now (29 Dec): rows 27 to 37 in its `main` (ded174b), tried by the owner (told by its session), with no version yet; it stays a live sampler (owner). In its `main` too (513b49a, on the owner's word, told by its session): Speed and Detune per shape, white squares, row 26 with the original's eight sounds (FLAC, 1.9 MB); the owner confirmed to its session that they may be distributed. Row 38 too (5dbe879). In its `main` since ee38c30, tried by the owner (told by its session), all asked for by them there: Clear sound per shape, slots and shapes go round independently as in the original, Protect in place of Lock, no Start at. Next: row 39 with v0.1.0. Lauki has v0.5.0 out (9d9deff), with every row to 40, tried by the owner (told by its session); `CardStack.h` fitted as it is; also its Loop crossfade takes no time from the loop any more (measured there: 0.5 s short in 100 passes), so there it differs from the web. GrainBox now too (29 Dec): rows 26 to 39 in its `main` (84f2d54, on the owner's word, told by its session), with no version yet; `amiu` inside, from the original (1.19 s, mono), the owner confirmed to its session that it may be distributed. There too: its loops no longer run ahead of the beat (README §6). Only in Slicer: the pitch spread of the Grey node is a detune, a tone at most. Only the app whose turn it is gets notices.
 
@@ -194,6 +198,6 @@ One per app. When an app moves to a new session, the new one tells the guide ses
 | SpinDrum | `session_01UHj6KdYiDeER155jA6B3i2` |
 | GrainBox | `session_01UHj6KejqEJoYWaCCBxqMcb` |
 | StockSynth | `session_01UHj6KbqH4LBmBVuDEtmtgG` |
-| SHELL | `session_01UHj6KdJKn2Pz6gWXjhV1LM` |
+| SHELL | `session_01UHj6Kb9EHdyBfrYHToAMb5` |
 | Clinamen | `session_01UHj6Ke3ruzbbPQCrBC21L9` |
 | SonicPen | none, set aside. When the owner takes it up again, its session starts with this table and fills in its column (the repo is private) |

@@ -189,25 +189,46 @@ public:
                                   | juce::FileBrowserComponent::warnAboutOverwriting,
                               [this, &lastDirectory, done] (const juce::FileChooser& fc)
                               {
-                                  auto f = fc.getResult();
+                                  const auto f = fc.getResult();
                                   if (f == juce::File()) return;
-                                  f = f.withFileExtension ("json");
-                                  const auto data = snapshot != nullptr ? snapshot() : juce::var();
-                                  if (! f.replaceWithText (juce::JSON::toString (data)))
-                                  {
-                                      messageIsError = true;
-                                      done ("Could not write \"" + f.getFileName() + "\".");
-                                      return;
-                                  }
-                                  lastDirectory = f.getParentDirectory();
-                                  {
-                                      const juce::ScopedLock sl (lock);
-                                      sessions[f.getFileName()] = { f, data };
-                                      selected = f.getFileName();
-                                  }
-                                  messageIsError = false;
-                                  done ("Saved \"" + f.getFileName() + "\".");
+                                  const auto message = saveTo (f);
+                                  if (! messageIsError) lastDirectory = f.getParentDirectory();
+                                  done (message);
                               });
+    }
+
+    /** Writes the session there and makes it the current one; returns the message. */
+    juce::String saveTo (const juce::File& chosen)
+    {
+        const auto f = withExtension (chosen, "json");
+        const auto data = snapshot != nullptr ? snapshot() : juce::var();
+        messageIsError = ! writeWhole (f, juce::JSON::toString (data));
+        if (messageIsError) return "Could not write \"" + f.getFileName() + "\".";
+        const juce::ScopedLock sl (lock);
+        sessions[f.getFileName()] = { f, data };
+        selected = f.getFileName();
+        return "Saved \"" + f.getFileName() + "\".";
+    }
+
+    /** "live 1.2" -> "live 1.2.json". Not File::withFileExtension, which takes ".2" for an extension: "live 1.2" and "live 1.3" were the same file (found in SHELL). */
+    static juce::File withExtension (const juce::File& f, const juce::String& extension)
+    {
+        if (f.hasFileExtension (extension)) return f;
+        return f.getSiblingFile ((isSessionFile (f) ? f.getFileNameWithoutExtension() : f.getFileName()) + "." + extension);
+    }
+
+    /** All of it or nothing: what had that name stays if it cannot be written. File::replaceWithText says true with the disk full, and leaves an empty file (found in SHELL). */
+    static bool writeWhole (const juce::File& f, const juce::String& text)
+    {
+        const auto size = text.getNumBytesAsUTF8();
+        const juce::TemporaryFile temp (f);
+        {
+            juce::FileOutputStream out (temp.getFile());
+            if (out.failedToOpen() || ! out.write (text.toRawUTF8(), size)) return false;
+            out.flush();
+            if (out.getStatus().failed()) return false;
+        }
+        return temp.getFile().getSize() == (juce::int64) size && temp.overwriteTargetFileWithTemporary();
     }
 
     /** Save dialog for one file with the sounds inside. `done` is called twice: when it begins and when it ends, with the session in the list by then. */
@@ -235,7 +256,7 @@ public:
     {
         if (isSaving()) { messageIsError = true; done ("The last session is still being saved."); return; }
         cancelSaving();
-        if (! SessionPackage::isPackage (f)) f = f.withFileExtension (SessionPackage::kExtension);
+        f = withExtension (f, SessionPackage::kExtension);
         const auto data = snapshotWithFiles != nullptr ? snapshotWithFiles() : snapshot != nullptr ? snapshot() : juce::var();
         const auto json = juce::JSON::toString (data);
         messageIsError = false;

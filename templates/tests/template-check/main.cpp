@@ -15,6 +15,10 @@
 #include "ui/RegionEditor.h"
 #include "ui/Toast.h"
 #include <iostream>
+#if JUCE_LINUX
+ #include <csignal>
+ #include <sys/resource.h>
+#endif
 static int fails = 0;
 static void check (bool ok, const char* what) { std::cout << (ok ? "  [ok]   " : "  [FAIL] ") << what << std::endl; if (! ok) ++fails; }
 
@@ -183,6 +187,38 @@ static void sessionInOneFile (const juce::File& dir)
     check (juce::File::getSpecialLocation (juce::File::tempDirectory).findChildFiles (juce::File::findDirectories, false, "ixi-session-*").isEmpty(), "store: closing while it saves is safe and leaves nothing behind");
 }
 
+static void savingFaults (const juce::File& dir)
+{
+    dir.deleteRecursively(); dir.createDirectory();
+    ixi::SessionStore store ("Slicer");
+    int number = 0;
+    store.snapshot = [&number] { auto* o = new juce::DynamicObject(); o->setProperty ("app", "Slicer"); o->setProperty ("n", ++number); o->setProperty ("text", juce::String::repeatedString ("x", 50000)); return juce::var (o); };
+    const auto n = [&dir] (const char* name) { return (int) juce::JSON::parse (dir.getChildFile (name))["n"]; };
+    store.saveTo (dir.getChildFile ("live 1.2")); store.saveTo (dir.getChildFile ("live 1.3")); store.saveTo (dir.getChildFile ("night.json"));
+    check (n ("live 1.2.json") == 1 && n ("live 1.3.json") == 2 && n ("night.json") == 3 && store.sessions.size() == 3 && store.selected == "night.json", "save: names with a dot do not write over each other");
+    const auto named = [&dir] (const char* from) { return ixi::SessionStore::withExtension (dir.getChildFile (from), "ixisession").getFileName(); };
+    check (named ("live 1.2") == "live 1.2.ixisession" && named ("a.json") == "a.ixisession" && named ("a.ixisession") == "a.ixisession", "save with sounds: the same names");
+   #if JUCE_LINUX
+    // as with the disk full: a file cannot go over 20000 bytes
+    const auto sound = dir.getChildFile ("noise.wav"); makeWav (sound, 16, false, 2, 30000, 0.9f);
+    const auto package = dir.getChildFile ("all.ixisession");
+    auto* o = new juce::DynamicObject(); o->setProperty ("samples", juce::Array<juce::var> { ixi::SessionStore::sampleEntry (sound) });
+    const auto json = juce::JSON::toString (juce::var (o));
+    ixi::SessionPackage::write (json, package);
+    const auto good = package.getSize();
+    rlimit before {}; getrlimit (RLIMIT_FSIZE, &before);
+    const auto old = std::signal (SIGXFSZ, SIG_IGN);
+    auto few = before; few.rlim_cur = 20000; setrlimit (RLIMIT_FSIZE, &few);
+    const auto said = store.saveTo (dir.getChildFile ("night.json"));
+    const bool red = store.messageIsError;
+    const auto w = ixi::SessionPackage::write (json, package);
+    setrlimit (RLIMIT_FSIZE, &before); std::signal (SIGXFSZ, old);
+    check (red && said.contains ("Could not write") && n ("night.json") == 3, "save: with the disk full it says so, and the good session stays");
+    check (w.error.contains ("Could not write") && good > 20000 && package.getSize() == good, "save with sounds: with the disk full, the same");
+    check (dir.getNumberOfChildFiles (juce::File::findFiles) == 5, "save: nothing is left behind");
+   #endif
+}
+
 int main (int, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI gui;
@@ -339,6 +375,7 @@ int main (int, char** argv)
     check (files.size() == 1 && files[0] == wav && active == 0, "sample found by name next to the session");
     check (missing.size() == 1 && missing[0] == "gone.wav", "missing sample reported");
     sessionInOneFile (out.getChildFile ("package"));
+    savingFaults (out.getChildFile ("faults"));
     // messages: errors in red, longer, and not covered at once by the next message
     {
         double now = 1000; juce::Component field; field.setSize (460, 120);
