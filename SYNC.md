@@ -54,7 +54,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 42 | 30 Dec | Sounds played faster than recorded have no aliasing (`source/CleanReader.h`) | §6 | **NO** | **NO** | **NO** | **NO** | **NO** | main | **NO** | aside |
 | 43 | 30 Dec | No knock at the end of a loop with low sounds (`source/LoopEnds.h`) | §6 | - | **NO** | - | - | - | main | - | aside |
 | 44 | 1 Jan | What stands still is seen at the height of its note when Grid, the scale or the Pitch Range changes | §3 | main | **NO** | **NO** | - | - | main | - | aside |
-| 45 | 1 Jan | Forward / Reverse / Mirror: the sound there and back, in every app with Reverse | §6 | **NO** | **NO** | **NO** | - | - | branch | **NO** | aside |
+| 45 | 1 Jan | Forward / Reverse / Mirror: the sound there and back, in every app with Reverse | §6 | **NO** | **NO** | **NO** | - | - | main | **NO** | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has no region editor.
@@ -81,7 +81,7 @@ Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its r
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
 42: no release only for this: with the next version of each app. Slicer and Clinamen also go from linear interpolation to cubic Hermite, which cleans the pitches under the original. Lauki and GrainBox: many voices or grains, measure the CPU first.
 43: read in the code: only Lauki reads back as in a mirror (`mirrored`). Not found in the others.
-45: SHELL: branch `mirror` (af0d54d), liked by the owner (1 Jan), not merged yet. Each of the others in its turn. Clinamen: only the source Sample. Lauki and SpinDrum have something to ask the owner first (§6). GrainBox and StockSynth have no Reverse.
+45: SHELL: in its `main` (25dfd2c), liked by the owner (1 Jan). Each of the others in its turn. Clinamen: only the source Sample. Lauki and SpinDrum have something to ask the owner first (§6). GrainBox and StockSynth have no Reverse.
 
 **One app at a time, two at the most** (owner, 25 Dec): Slicer, SpinDrum, SHELL and GrainBox are done but for row 26, Lauki with it; Clinamen is in JUCE, v0.1.1 out on 27 Dec, with every row; StockSynth has every row, v0.3.0 out on 27 Dec (cc160f7); Slicer has every row in its `main` (503358d), tried by the owner (told by its session), and the owner has made the tag v0.4.2 (4a392e9, 27 Dec). SpinDrum has v0.4.0 out on 29 Dec (a3d779d), with rows 1 to 36, and `plasma` inside (1.54 s, stereo), the owner's own, who confirmed to its session that it may be distributed. SHELL now (29 Dec): rows 27 to 37 in its `main` (ded174b), tried by the owner (told by its session), with no version yet; it stays a live sampler (owner). In its `main` too (513b49a, on the owner's word, told by its session): Speed and Detune per shape, white squares, row 26 with the original's eight sounds (FLAC, 1.9 MB); the owner confirmed to its session that they may be distributed. Row 38 too (5dbe879). In its `main` since ee38c30, tried by the owner (told by its session), all asked for by them there: Clear sound per shape, slots and shapes go round independently as in the original, Protect in place of Lock, no Start at. Next: row 39 with v0.1.0. Lauki has v0.5.0 out (9d9deff), with every row to 40, tried by the owner (told by its session); `CardStack.h` fitted as it is; also its Loop crossfade takes no time from the loop any more (measured there: 0.5 s short in 100 passes), so there it differs from the web. GrainBox now too (29 Dec): rows 26 to 39 in its `main` (84f2d54, on the owner's word, told by its session), with no version yet; `amiu` inside, from the original (1.19 s, mono), the owner confirmed to its session that it may be distributed. There too: its loops no longer run ahead of the beat (README §6). Only in Slicer: the pitch spread of the Grey node is a detune, a tone at most. Only the app whose turn it is gets notices.
 
@@ -97,10 +97,18 @@ Noted by the owner, **not decided**: no app builds any of this yet.
   old sessions that sound different; not the look, nor what the table above already says. It gives a short list, the worst first, each with how to reproduce it; the app's session
   fixes them, and what may be in several apps comes to the guide. High effort only while it lasts. First SHELL, after `mirror` is merged and before v0.1.0; then GrainBox;
   the others in their turn, if their engine has changed.
-- **Scenes** (1 Jan, the owner's idea, told by SHELL's session): keep how things are now in the app (in SHELL: place, points, volume... of the shapes) and go back to it while playing. It may
-  interest the other apps too. The owner's idea: a row of buttons, or a menu, with N slots, and Load and Save, which writes what there is now over the chosen one; they could be saved
-  in the sessions. SHELL's suggestions, not the owner's: to glide there over some seconds or go at once; a scene loads no sounds, unlike a session. To decide: buttons or menu, how many,
-  the glide, what happens to recorded movements, and whether keys, MIDI or the host can call them. Not programmed anywhere; SHELL is likely to try it first.
+- **Scenes** (1 Jan, the owner's idea; tried in SHELL and liked, told by its session; they asked in which other apps it is worth having): keep how things are now and go back to it while playing.
+  SHELL has it in its branch `scenes` (c5b4d83, not merged): a card with eight numbers, Load | Save, and Time (0 to 5 min) for the glide; without the sounds; saved in the session
+  (`scenes`, `scene`, `sceneSeconds`); what the user touches on the way stays theirs (`Model::stepScene`). Not yet: keys, MIDI or the host.
+  The guide session's evaluation, from each app's code and README; **the owner has not decided**:
+  - **GrainBox, yes, the first**: 20 boxes of continuous values, so all of it glides, from one texture to another. To see: one scene for both spaces or one for each; its boxes are host parameters,
+    so a glide must not fight with automation.
+  - **StockSynth, yes**: 16 boxes, the microphone and its Range. Its original had it ("sets"), left out in favour of sessions (its DECISIONS, 10). To see: Auto move, and the boxes with Lock.
+  - **Slicer, yes, smaller**: three nodes and up to eight boxes change everything at once. To see: Box speed moves the boxes meanwhile; the number of layers jumps.
+  - **SpinDrum, perhaps, in another way**: place and volume glide, but squares, Turn and which spins there are can only jump, better on the beat. Its original had it ("displays"), left out (its DECISIONS, 8).
+  - **Lauki, perhaps later**: place and volume glide, but its pads are played by hand, and a press in the middle of a glide would sound at a pitch not expected.
+  - **Clinamen, no**: its circles travel by themselves, so there is no still arrangement to go back to; only the squares and the settings would.
+  When a second app gets it, the card (`SceneButton`, Time) and the session keys go to `templates/` first, so that it is the same in all.
 - **A session in one file, with its sounds** (owner, 1 Jan, through SHELL's session): compressed, the JSON and the sounds, and FLAC instead of WAV. It would end "sound not found" when a session goes to
   another computer, or from the web version to the app. To decide: a second way to save (`Save with sounds`) or the only one; whether the imported sounds always go in, and the background
   image. To mind: FLAC has no floating point, so a recording goes to 24 bits and what is over 0 dBFS needs its level lowered and noted; a zip alone saves little; the sessions of now must go on
