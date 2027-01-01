@@ -18,6 +18,7 @@ Rename `Lauki`/`Slicer`/`<App>` to the app's name and keep the shared behaviour 
 | `ui/RegionEditor.h` | **Region (Start / End)** as Lauki: `RegionEditor` (waveform, handles, band) + `RegionSection` (title, Full, In / Dur / Out); gesture callbacks for host parameters (§3) | Lauki, GrainBox |
 | `ui/ReselectComboBox.h` | ComboBox that reports re-picking the selected item (reload the current session) | Lauki |
 | `session/SessionStore.h`, `session/SessionRow.h` | Session list and logic (other apps refused, suggested name, save/import dialogs, sample lookup, list in the plugin state, the four presets inside the app: `addPreset`) and the two Session rows | Slicer |
+| `session/SessionPackage.h` | A session in one file with its sounds, `.ixisession` (zip, FLAC); used by `SessionStore.h`, copy both | needs `juce_audio_formats` |
 | `standalone/StandaloneApp.cpp`, `standalone/SystemSoundCard.h`, `standalone/MaximiseButton.h` | Custom standalone (Options = Audio/MIDI Settings only, JACK and the system's sound card on Linux) and maximise/restore button | Slicer, Lauki |
 | `standalone/FullScreen.h`, `standalone/FullScreen.cpp` | Real full screen of the standalone window (§3), asking the window manager on Linux; add the `.cpp` to the sources | Slicer |
 | `snippets/TimedMessageLock.h` | **Plugin state from host threads**, without races or deadlocks (lock with a time limit + cached state) | Slicer |

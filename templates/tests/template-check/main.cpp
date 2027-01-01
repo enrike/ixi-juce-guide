@@ -17,6 +17,172 @@
 #include <iostream>
 static int fails = 0;
 static void check (bool ok, const char* what) { std::cout << (ok ? "  [ok]   " : "  [FAIL] ") << what << std::endl; if (! ok) ++fails; }
+
+/** A wav with a falling tone; `peak` over 1 only for float. */
+static void makeWav (const juce::File& f, int bits, bool floating, int channels, int length, float peak, double rate = 44100.0)
+{
+    f.getParentDirectory().createDirectory(); f.deleteFile();
+    std::unique_ptr<juce::OutputStream> stream = f.createOutputStream();
+    auto w = juce::WavAudioFormat().createWriterFor (stream, juce::AudioFormatWriterOptions().withSampleRate (rate).withNumChannels (channels).withBitsPerSample (bits)
+                 .withSampleFormat (floating ? juce::AudioFormatWriterOptions::SampleFormat::floatingPoint : juce::AudioFormatWriterOptions::SampleFormat::integral));
+    juce::AudioBuffer<float> b (channels, length);
+    for (int c = 0; c < channels; ++c)
+        for (int i = 0; i < length; ++i) b.setSample (c, i, peak * std::cos ((float) i * (0.05f + 0.01f * (float) c)) * (1.0f - 0.5f * (float) i / (float) length));
+    w->writeFromAudioSampleBuffer (b, 0, length);
+}
+/** The biggest difference between two sounds; 99 when they are not of the same size. */
+static float difference (const juce::File& a, const juce::File& b)
+{
+    juce::AudioFormatManager m; m.registerBasicFormats();
+    const std::unique_ptr<juce::AudioFormatReader> x (m.createReaderFor (a)), y (m.createReaderFor (b));
+    if (x == nullptr || y == nullptr || x->lengthInSamples != y->lengthInSamples || x->numChannels != y->numChannels || ! juce::exactlyEqual (x->sampleRate, y->sampleRate)) return 99.0f;
+    const int n = (int) x->lengthInSamples, ch = (int) x->numChannels;
+    juce::AudioBuffer<float> p (ch, n), q (ch, n);
+    x->read (&p, 0, n, 0, true, true); y->read (&q, 0, n, 0, true, true);
+    float worst = 0;
+    for (int c = 0; c < ch; ++c) for (int i = 0; i < n; ++i) worst = std::max (worst, std::abs (p.getSample (c, i) - q.getSample (c, i)));
+    return worst;
+}
+static void sessionInOneFile (const juce::File& dir)
+{
+    using P = ixi::SessionPackage;
+    dir.deleteRecursively(); dir.createDirectory();
+    const auto sounds = dir.getChildFile ("my sounds"), other = dir.getChildFile ("other");
+    const auto k16 = sounds.getChildFile ("kick.wav"), k24 = other.getChildFile ("Kick.wav"), f32 = sounds.getChildFile (juce::String::fromUTF8 ("\xc3\xb1" "and\xc3\xba.wav")),
+               hot = sounds.getChildFile ("hot.wav"), mp3 = sounds.getChildFile ("song.mp3"), picture = sounds.getChildFile ("score.png");
+    makeWav (k16, 16, false, 2, 30000, 0.9f); makeWav (k24, 24, false, 1, 70001, 0.5f, 48000.0); makeWav (f32, 32, true, 2, 66000, 1.0f); makeWav (hot, 32, true, 2, 9000, 2.5f);
+    mp3.replaceWithText ("not really one"); picture.replaceWithText ("a picture");
+    const auto link = [] (const juce::File& f, const char* name = nullptr) { auto v = ixi::SessionStore::sampleEntry (f); if (name != nullptr) v.getDynamicObject()->setProperty ("name", name); return v; };
+    const auto session = [&] (const char* app)
+    {
+        auto* o = new juce::DynamicObject();
+        o->setProperty ("app", app);
+        o->setProperty ("samples", juce::Array<juce::var> { link (k16, "My kick.wav"), link (k24), link (f32), link (hot), link (mp3), link (k16), link (dir.getChildFile ("gone.wav")),
+                                                           juce::JSON::parse (R"({ "path": "builtin:plasma", "name": "plasma" })") });
+        o->setProperty ("image", link (picture));
+        o->setProperty ("item", juce::JSON::parse (R"({ "path": [[0, 1], [2, 3]], "inside": { "buffer": null } })"));   // SHELL's movements are a "path" too
+        o->getProperty ("item")["inside"].getDynamicObject()->setProperty ("buffer", link (f32));
+        return juce::var (o);
+    };
+    const auto before = session ("Slicer");
+    const auto json = juce::JSON::toString (before);
+    const auto file = dir.getChildFile ("night.ixisession"), where = dir.getChildFile ("unpacked");
+    const auto w = P::write (json, file);
+    check (w.error.isEmpty() && w.files == 6 && w.bytes == file.getSize() && w.missing == juce::StringArray { "gone.wav" }, "one file: each sound goes in once, and what is missing is said");
+    check (juce::JSON::toString (before) == json, "one file: the app's own session is not touched");
+    {
+        juce::ZipFile zip (file);
+        juce::StringArray names; for (int i = 0; i < zip.getNumEntries(); ++i) names.add (zip.getEntry (i)->filename);
+        check (names == juce::StringArray { "sounds/kick.flac", "sounds/Kick 2.flac", juce::String::fromUTF8 ("sounds/\xc3\xb1" "and\xc3\xba.flac"), "sounds/hot.wav", "sounds/song.mp3", "images/score.png", "session.json" },
+               "one file: FLAC where it loses nothing, the rest as it is; the same name twice, and accents");
+        const std::unique_ptr<juce::InputStream> in (zip.createStreamForEntry (*zip.getEntry ("session.json")));
+        check (! in->readEntireStreamAsString().replace ("\\/", "/").contains (sounds.getFullPathName()), "one file: no folders of this computer, for what is inside");
+    }
+    juce::String error;
+    sounds.moveFileTo (dir.getChildFile ("elsewhere")); other.moveFileTo (dir.getChildFile ("elsewhere 2"));
+    const auto el = dir.getChildFile ("elsewhere"), el2 = dir.getChildFile ("elsewhere 2");
+    const auto v = P::unpack (file, where, error);
+    const auto at = [&v] (int i) { return juce::File (v["samples"][i]["path"].toString()); };
+    check (error.isEmpty() && ! v.hasProperty ("package") && v["samples"][0]["name"] == "My kick.wav" && at (0) == at (5) && at (0) != at (1) && v["samples"][7]["path"] == "builtin:plasma"
+               && v["item"]["path"][1][1].toString() == "3" && juce::File (v["item"]["inside"]["buffer"]["path"].toString()) == at (2), "one file: opened, the same session with its names");
+    check (juce::exactlyEqual (difference (at (0), el.getChildFile ("kick.wav")), 0.0f) && juce::exactlyEqual (difference (at (1), el2.getChildFile ("Kick.wav")), 0.0f), "one file: 16 and 24 bits come back exact");
+    const auto fl = difference (at (2), el.getChildFile (f32.getFileName()));
+    check (fl > 0 && fl < 2.5e-7f, "one file: floating point comes back in 24 bits");
+    check (at (3).hasIdenticalContentTo (el.getChildFile ("hot.wav")) && at (4).hasIdenticalContentTo (el.getChildFile ("song.mp3")) && juce::File (v["image"]["path"].toString()).hasIdenticalContentTo (el.getChildFile ("score.png")),
+           "one file: over 0 dBFS, compressed sounds and the image, byte by byte");
+    // again: nothing is written; a sound that is gone comes back
+    const auto stamp = juce::Time (2020, 1, 1, 0, 0); at (0).setLastModificationTime (stamp); at (1).deleteFile();
+    P::unpack (file, where, error);
+    check (at (0).getLastModificationTime() == stamp && at (1).existsAsFile() && where.getNumberOfChildFiles (juce::File::findDirectories) == 1, "one file: opened again, only what is not there is written");
+    // the same name with other sounds does not touch the first ones
+    const auto second = dir.getChildFile ("b").getChildFile ("night.ixisession"); second.getParentDirectory().createDirectory();
+    auto* small = new juce::DynamicObject(); small->setProperty ("app", "Slicer"); small->setProperty ("samples", juce::Array<juce::var> { link (el.getChildFile ("hot.wav")) });
+    P::write (juce::JSON::toString (juce::var (small)), second);
+    P::unpack (second, where, error);
+    check (error.isEmpty() && where.getNumberOfChildFiles (juce::File::findDirectories) == 2 && juce::exactlyEqual (difference (at (0), el.getChildFile ("kick.wav")), 0.0f), "one file: another with the same name has its own folder");
+
+    // damaged or malicious files: no crash, and nothing written outside
+    const auto bad = dir.getChildFile ("bad.ixisession"), fresh = dir.getChildFile ("fresh");
+    juce::MemoryBlock whole; file.loadFileAsData (whole);
+    juce::Random random (7);
+    bool calm = true;
+    for (int k = 0; k < 300; ++k)
+    {
+        auto part = whole;
+        if (k % 2 == 0) part.setSize ((size_t) random.nextInt ((int) whole.getSize()));
+        else for (int n = 0; n < 40; ++n) part[whole.getSize() - 1 - (size_t) random.nextInt (1200)] = (char) random.nextInt (256);
+        bad.replaceWithData (part.getData(), part.getSize());
+        const auto got = P::unpack (bad, fresh, error);
+        calm = calm && (got.isObject() || error.isNotEmpty());
+    }
+    check (calm, "one file: cut or damaged, it says so");
+    fresh.deleteRecursively();
+    const auto make = [&bad] (const juce::String& inside, const juce::String& text)
+    {
+        juce::ZipFile::Builder b;
+        b.addEntry (std::make_unique<juce::MemoryInputStream> (text.toRawUTF8(), text.getNumBytesAsUTF8(), true), 9, "session.json", {});
+        b.addEntry (std::make_unique<juce::MemoryInputStream> ("evil", 4, true), 0, inside, {});
+        bad.deleteFile(); juce::FileOutputStream o (bad); b.writeToStream (o, nullptr);
+    };
+    make ("../../evil.wav", R"({ "app": "Slicer", "samples": [{ "path": "../../evil.wav", "name": "x" }] })");
+    const auto evil = P::unpack (bad, fresh, error);
+    check (juce::File (evil["samples"][0]["path"].toString()).isAChildOf (fresh) && ! dir.getChildFile ("evil.wav").exists() && ! dir.getSiblingFile ("evil.wav").exists(), "one file: nothing is written outside its folder");
+    make ("sounds/run.sh", R"({ "app": "Slicer", "samples": [{ "path": "sounds/run.sh", "name": "x" }] })");
+    P::unpack (bad, fresh, error);
+    check (error.contains ("damaged") && fresh.findChildFiles (juce::File::findFiles, true, "*.sh").isEmpty(), "one file: only sounds and images come out");
+    make ("sounds/a.wav", R"({ "app": "Slicer", "package": 2, "samples": [] })");
+    check (P::unpack (bad, fresh, error).isVoid() && error.contains ("newer version"), "one file: a later format is refused, and says why");
+    { std::atomic<bool> cancel { true }; const auto never = dir.getChildFile ("never.ixisession"); check (P::write (json, never, &cancel).error.isNotEmpty() && ! never.exists(), "one file: cancelled, nothing is left"); }
+    {
+        const auto kept = file.getSize();
+        const auto blocked = dir.getChildFile ("no folder").getChildFile ("x.ixisession");
+        check (P::write (json, blocked).error.contains ("Could not write") && file.getSize() == kept, "one file: where it cannot be written, it says so");
+    }
+
+    // through the store
+    ixi::SessionStore store ("Slicer"); store.unpackedFolder = dir.getChildFile ("store");
+    juce::var applied; store.apply = [&applied] (const juce::var& x, const juce::File&) { applied = x; return true; };
+    int index = -1;
+    const auto msg = store.importFiles ({ file, bad }, index);
+    check (msg.startsWith ("Imported 1 session.") && msg.contains ("newer version") && store.messageIsError && index == 0 && store.displayNames()[0] == "night (sounds)", "store: import, with its name in the combo");
+    store.select (0);
+    const juce::File first (applied["samples"][0]["path"].toString());
+    check (first.isAChildOf (store.unpackedFolder) && first.existsAsFile(), "store: applied with the files of its folder");
+    juce::ValueTree state ("STATE"); store.toState (state);
+    ixi::SessionStore later ("Slicer"); later.unpackedFolder = store.unpackedFolder; later.apply = store.apply; later.fromState (state);
+    store.unpackedFolder.deleteRecursively(); applied = juce::var();
+    later.select (0);
+    check (later.selectedIndex() == 0 && juce::File (applied["samples"][0]["path"].toString()).existsAsFile(), "store: saved with the state; its sounds come back when their folder is deleted");
+    {
+        ixi::SessionStore lauki ("Lauki"); lauki.unpackedFolder = dir.getChildFile ("lauki");
+        check (lauki.importFiles ({ file }, index).contains ("Not Lauki sessions: night.ixisession") && ! lauki.unpackedFolder.exists(), "store: another app's is refused and writes nothing");
+    }
+    {
+        const auto byHand = dir.getChildFile ("by hand"); juce::ZipFile (file).uncompressTo (byHand);
+        juce::StringArray missing; int active = -1;
+        const auto found = ixi::SessionStore::resolveSamples (juce::JSON::parse (byHand.getChildFile ("session.json")), byHand.getChildFile ("session.json"), missing, active);
+        check (found.size() == 6 && found[0] == byHand.getChildFile ("sounds/kick.flac"), "store: unpacked by hand, session.json finds its sounds");
+    }
+    const auto wait = [] (const std::function<bool()>& until) { const auto end = juce::Time::getMillisecondCounter() + 15000; while (! until() && juce::Time::getMillisecondCounter() < end) juce::MessageManager::getInstance()->runDispatchLoopUntil (5); return until(); };
+    juce::StringArray said;
+    auto live = session ("Slicer"); live.getDynamicObject()->setProperty ("samples", juce::Array<juce::var> { link (el.getChildFile ("kick.wav")) }); live.getDynamicObject()->removeProperty ("image"); live.getDynamicObject()->removeProperty ("item");
+    store.snapshot = [&live] { return live; };
+    store.saveWithSounds (dir.getChildFile ("mine.ixisession"), [&said] (const juce::String& m) { said.add (m); });
+    const bool busy = store.isSaving();
+    store.saveWithSounds (dir.getChildFile ("mine 2.ixisession"), [&said] (const juce::String& m) { said.add (m); });
+    const bool ended = wait ([&store] { return ! store.isSaving(); });
+    check (busy && ended && said.size() == 3 && said[1].contains ("still being saved") && said[2].startsWith ("Saved \"mine.ixisession\", ") && ! store.messageIsError && store.selected == "mine.ixisession"
+               && dir.getChildFile ("mine.ixisession").existsAsFile() && ! dir.getChildFile ("mine 2.ixisession").exists(), "store: saved on its own thread, one at a time, and it becomes the current one");
+    for (int k = 0; k < 20; ++k)
+    {
+        auto gone = std::make_unique<ixi::SessionStore> ("Slicer"); gone->snapshot = [&] { return session ("Slicer"); };
+        gone->saveWithSounds (dir.getChildFile ("closing.ixisession"), [] (const juce::String&) {});
+        juce::Thread::sleep (k % 5); gone.reset();   // the app closes while it is being saved
+    }
+    juce::MessageManager::getInstance()->runDispatchLoopUntil (50);
+    check (juce::File::getSpecialLocation (juce::File::tempDirectory).findChildFiles (juce::File::findDirectories, false, "ixi-session-*").isEmpty(), "store: closing while it saves is safe and leaves nothing behind");
+}
+
 int main (int, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI gui;
@@ -172,6 +338,7 @@ int main (int, char** argv)
     }
     check (files.size() == 1 && files[0] == wav && active == 0, "sample found by name next to the session");
     check (missing.size() == 1 && missing[0] == "gone.wav", "missing sample reported");
+    sessionInOneFile (out.getChildFile ("package"));
     // messages: errors in red, longer, and not covered at once by the next message
     {
         double now = 1000; juce::Component field; field.setSize (460, 120);
@@ -194,7 +361,10 @@ int main (int, char** argv)
     ixi::ui::IxiLookAndFeel lnf; juce::LookAndFeel::setDefaultLookAndFeel (&lnf);
     ixi::SessionRow row ("Slicer");
     row.setSessions ({ "slicer-drums-2026", "b" }, 0);
-    check (row.getNumChildComponents() == 6, "no reset to default in the Session rows");
+    const auto inRow = [&row] { int n = 0; for (auto* c : row.getChildren()) n += c->isVisible() ? 1 : 0; return n; };
+    check (inRow() == 6, "no reset to default in the Session rows, nor save with sounds until the app has it");
+    row.setSaveWithSounds ([] {});
+    check (inRow() == 7, "save with sounds, when the app has it");
     row.setNewSessionTooltip ("Start from scratch: removes the samples");
     bool tipFound = false;
     for (auto* c : row.getChildren()) if (auto* t = dynamic_cast<juce::TooltipClient*> (c)) tipFound = tipFound || t->getTooltip() == "Start from scratch: removes the samples";

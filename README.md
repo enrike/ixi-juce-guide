@@ -399,7 +399,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   `"*.wav;*.aif;*.aiff;*.flac;*.ogg;*.mp3;*.WAV;*.AIF;*.AIFF;*.FLAC;*.OGG;*.MP3"`. On Linux JUCE hands
   the patterns as they are to zenity/kdialog, which match case-sensitively, so `RIDED0.WAV` (common in
   old sound collections) would not show. Drag and drop is not affected (`hasFileExtension` ignores case).
-  Same for session import: `"*.json;*.JSON"` (the save dialog keeps `*.json`, the file is always saved
+  Same for session import: `"*.json;*.JSON"`, and the same two of `ixisession` (`SessionStore` has them) (the save dialog keeps `*.json`, the file is always saved
   as `.json`).
 - **Buttons**: styles `normal`, `dark` (primary action, e.g. Save, Load), `danger` (destructive,
   rose text on pink), `armed` (confirmation state), `play`/`stop`, `rec`, `active`, plus small
@@ -770,7 +770,7 @@ The whole state of the app can be saved as a session and switched live.
     their loops stop.)
 - Tooltips (Slicer wording): × "Remove the selected session from the list (its file is not
   deleted)"; Save "Save the session (settings and loaded samples) to a JSON file"; Import
-  "Import <App> JSON session(s): select one or several files"; new session "Start from scratch:
+  "Import <App> session(s): select one or several files"; new session "Start from scratch:
   …"; reset "Back to the default settings (keeps the samples and the session list)".
 
 ### One session code
@@ -789,6 +789,25 @@ which had their own, move to them **before** adding the presets, as a step of it
     know about it. The key is the file name with `.json` (Lauki's `name` has no extension) and is unique: two sessions with the same name need different ones. Only when the state has no `sessions` property.
     New states are written with `toState`. `SessionStore` sorts by name; Lauki's list was in the order of loading.
 - If an app needs something the store does not do, it is added to the template first.
+
+### A session in one file, with its sounds
+
+`templates/session/SessionPackage.h`, used by `SessionStore` (owner, 1 Jan 2027: "prepare the format"). **SHELL tries it first**; the other apps wait until the owner likes it there and it has its row
+in `SYNC.md`. Meanwhile an app may copy the new `SessionStore.h`: it needs `SessionPackage.h` next to it, and without `setSaveWithSounds` nothing is seen.
+
+- **Save stays as it is**: a small JSON with links to the files. `save with sounds` (row 2 of the card, on the right) writes everything in one file, to keep it or take it to another computer. The owner worries
+  about the size, so the big file is only made when it is asked for, and the toast says how big it is.
+- **The file**: `<name>.ixisession`, a zip with `session.json`, `sounds/` and `images/`. The JSON is the app's own, with `"package": 1`, and the `path` of each file inside says where: `sounds/kick.flac`. Any object
+  with a text `path` is a link, so no app changes its format. `builtin:` stays: that sound is in the app. Renamed to `.zip` it opens anywhere, and `session.json` then finds its sounds.
+- **Always inside**: the imported sounds, the recordings and the background image. What is not found is named in the toast, in red.
+- **FLAC where nothing is lost**: WAV and AIFF of 16 bits stay in 16, the others go in 24. A floating-point file over 0 dBFS goes as it is, and so does what is already compressed. A file used several times goes in once.
+  Measured on the sounds that come with the apps (16 bits): from 33 % of the WAV (Slicer's `snake`) to 88 % (noisy ones of SHELL). Do not promise half.
+- **To open it**: Import, or drop it on the window. Its files are written once to `Music/<App>/sessions/<name>-<number>/` and from there on it is a session like any other: an app's loading code does not change. The
+  number comes from the content, so another file of the same name touches nothing. If that folder is deleted, picking the session writes it again while the `.ixisession` is there. Nobody deletes those folders but the user.
+- **Limits**: 2 GB. Only sounds and images are written, by their name alone, never outside that folder. Writing goes on a thread of its own; opening, on the message thread.
+- **In an app**: `row.setSaveWithSounds` -> `store.saveWithSoundsDialog (chooser, lastDirectory, sampleName, done)`; `done` comes twice, at the beginning and at the end, so take a SafePointer. Where files are
+  dropped, `SessionStore::isSessionFile (f)` in place of `hasFileExtension ("json")`. An app whose sounds may have no file yet (SHELL) gives `snapshotWithFiles`, which writes them first where they can stay. One line in
+  the Help. Tests: save, delete the sounds, import, and it sounds the same; a session with a missing sound.
 
 ### Presets
 
@@ -1242,6 +1261,7 @@ its `docs/DECISIONS.md`. The guide session adds a row whenever something new bec
 | SESSIONS card, and SETTINGS card: Pitch Range + Grid (exceptions: GrainBox, SonicPen), Background (no hex), Hide Guides | always (parts as they apply) | §3, §5 |
 | Background image (a score, a map, a photo...): Image, Amount, Fit in SETTINGS; dropped on the window; linked in the session, like the samples (Clinamen: a copy); in the help | **every app with a field** | §3, `templates/look/BackImage.h` |
 | Sessions: JSON, list in the state, Save / Import / × / new / reset | always | §5, `templates/session/` |
+| A session in one file with its sounds (`.ixisession`) | SHELL first; the rest when it has its row in `SYNC.md` | §5, `templates/session/SessionPackage.h` |
 | Four presets: 1 Calm, 2 Rhythm, 3 Melody, 4 Extreme; without samples, they keep the user's | always | §5 Presets, `templates/session/SessionStore.h` (`addPreset`) |
 | Standalone: Options menu, maximise / restore, start size, reopens with its state | always (JUCE) | §4, `templates/standalone/` |
 | JACK on Linux (one node, switch once) | always (JUCE) | §4 |
