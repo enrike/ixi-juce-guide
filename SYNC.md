@@ -90,6 +90,10 @@ Noted by the owner, **not decided**: no app builds any of this yet.
 - **SpinDrum: a number held + click** makes a spin where the pointer is; on a laptop's trackpad the pointer cannot move meanwhile (README, "No gesture that needs a letter").
   It works if the pointer is there before the key; `Create` does it too. To decide: leave it so, or also Ctrl / Cmd + click. The other apps have no such gesture (read in the code).
 - **SHELL's panel** has SAMPLING first by default (owner, 31 Dec): it is the core of that app. Only there.
+- **Mirror** (owner, 1 Jan: "Lauki for sure", the others to be thought about): a loop that goes there and back. SHELL is trying it (branch `mirror`, not merged): one button with three states,
+  Forward / Reverse / Mirror; `mirror` in the session only when it is on; the curve at the turns is its `ShellEngine::Fold`. The guide session's thoughts: Lauki yes (only with LOOP on; not together with
+  REVERSE, so its GATE | LOOP | REVERSE control has to be thought again); Slicer fits, as it loops slices and has Reverse; Clinamen's source Sample too; StockSynth perhaps, in its Loop mode; SpinDrum
+  no (one blow for each hit) nor GrainBox (grains). When the owner likes it in SHELL: to §6, with the same words in every app.
 - **A session in one file, with its sounds** (owner, 1 Jan, through SHELL's session): compressed, the JSON and the sounds, and FLAC instead of WAV. It would end "sound not found" when a session goes to
   another computer, or from the web version to the app. To decide: a second way to save (`Save with sounds`) or the only one; whether the imported sounds always go in, and the background
   image. To mind: FLAC has no floating point, so a recording goes to 24 bits and what is over 0 dBFS needs its level lowered and noted; a zip alone saves little; the sessions of now must go on
