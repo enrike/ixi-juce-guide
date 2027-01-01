@@ -450,7 +450,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   states; `…` when a dialog follows; disabled (not hidden) when an item does not apply. Order:
   1. header (`addSectionHeader`): the item's name ("Spin 4 (3 squares)", "Shape 2 (red)") or "N spins" when
      several are selected;
-  2. **the sound**, the same words in every app: `mute` / `unmute`, `reverse sound` (tick), `import sound…`,
+  2. **the sound**, the same words in every app: `mute` / `unmute`, `reverse sound` (tick; with Mirror, §6, `loop ▸` in its place: `forward`, `reverse`, `mirror (there and back)`), `import sound…`,
      `sound ▸` (the library, the current one ticked), `copy sound to ▸` and `copy all to ▸` (below; only when the items can be
      told apart by name or number); then the app's own sound items (Shell: `protect`, `effect ▸`, `clear sound`);
   3. separator, **the app's own items** for that item (restart, squares ▸, stop movement, reset...), then
@@ -464,14 +464,14 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   **Every app has it, however short** (owner, 26 Dec 2026), but Slicer (owner, 27 Dec 2026): its layers share one sample, so there the right button goes on muting,
   as the double-click. In the others the right button never does anything else. GrainBox and StockSynth muted at
   once with it: now `mute` / `unmute` is the first item, and a **double-click** on the item mutes it quickly (as Slicer already did). At least:
-  - StockSynth (a box or the selected ones): `mute`, `reverse sound`, `import sound…`, `sound ▸` where each box has its own; `stop` / `play`.
+  - StockSynth (a box or the selected ones): `mute`, `import sound…`, `sound ▸` where each box has its own; `stop` / `play`.
     No `copy ... to ▸`: the boxes cannot be told apart.
   - GrainBox (a half, that is, a space): `turn off` / `turn on`, the sound of that space, `copy sound to` / `copy all to` the other space; `stop` / `play`.
   Items that make no sense in an app are left out; the words and the order do not change.
   Each item in the menu also exists elsewhere (panel, key); the panel's tooltips say "Also in the right-click
   menu". 
 - **Copy sound and copy all are two things** (owner, 26 Dec 2026), in the menu and in the drag below:
-  - `copy sound to ▸`: only the sample, its region and reverse (and its loop crossfade, where it is of the item). Only on items with a sample.
+  - `copy sound to ▸`: only the sample, its region and reverse or mirror (and its loop crossfade, where it is of the item). Only on items with a sample.
   - `copy all to ▸`: the sound and every setting of the item (volume, loop, gap, detune, movement...). The other one keeps only its place, its name or number, its
     mute, its locks and whether it is selected. On every item; on one without a sample (a synthesis pad), the only one of the two.
   - Where the place or the form of the item is what makes its sound (SHELL), the app's session agrees with the owner what "all" is.
@@ -483,7 +483,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   than 4 px of movement is a click and opens the menu. While dragging: `MouseCursor::CopyingCursor`, a
   **dotted blue line** (`#2563eb`, 1.5 px, dashes 2 / 3) from the item's edge to the pointer, and every item
   that will get the sound **ringed in blue** (2 px, light blue fill). On release over an item it gets the
-  source's **sound** (sample, region, reverse: what `sound ▸` and the Region set, not its place, volume or
+  source's **sound** (sample, region, reverse or mirror: what `sound ▸` and the Region set, not its place, volume or
   pitch) and a toast says it; **with `Shift`, all of it** (`copy all`, above): "Sound of spin 4 (kick) copied to spin 7." **Selection rule**: dropped on a
   **selected** item, every selected item but the source gets it ("... copied to 5 items."); dropped on an
   item that is not selected, that item alone. The press selects nothing (the selection may be the target).
@@ -869,6 +869,17 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   mirror: with a low tone that knocks (owner). Under some 33 Hz it does not find the period. A crossfade before the loop
   point makes each pass shorter: with 5 ms, 0.1 s in 20 passes. Test it over 100 passes or more. Code: SHELL `dsp/ShellEngine.cpp`.
   `LoopEnds::stretch` (a pass reads up to 1.5 % more or less, so that a tone meets itself in step) is only SHELL's, with its switch `Smooth loops`.
+- **Forward, Reverse, Mirror** (owner, 1 Jan 2027, tried in SHELL): every app with Reverse has Mirror too, the sound played there and back.
+  - One button with three states instead of Reverse; a click goes to the next one. It says the state: `Forward` (not lit), `Reverse`, `Mirror`; `Mixed` when the items of the card differ,
+    and then a click puts them all in Forward. Tooltip: "How the loop plays; a click goes to the next: Forward, Reverse (backwards), Mirror (there and back)."
+  - Session: `reverse` as it was, and `mirror: true` written only when it is on; absent = off, and with it on `reverse` does not count. The same with a host parameter: `reverse` stays
+    the switch that it is, with its id, and Mirror is a new one, so that projects and automation go on working.
+  - Engine: the head goes on forwards over twice the region and what it reads is folded at the two ends, so there is no jump and no crossfade there. One pass is there and back: twice
+    as long, and the detune is drawn once in it. Changing the state, or dragging the region, goes on from the same place of the sound, under a short crossfade. The playhead goes back too.
+  - Test: no step at the turns, the length of a pass, the playhead inside the region, no clicks when it changes. Code: SHELL `dsp/ShellEngine` (`Fold`, `refold`), `Model::setWay`,
+    `InspectorContent::nextWay`.
+  - To ask the owner in the app's turn, with a proposal: in Lauki, where it goes in GATE | LOOP | REVERSE, and what it does in a one-shot; in SpinDrum, whose blow sounds once, whether there
+    and back may last twice as long.
 - **A recorded sound played faster is read without aliasing** (owner, 30 Dec 2026, heard in SHELL): `templates/source/CleanReader.h`. Cubic Hermite, not linear, up to the original
   speed; between 1 and 1.1 times, `mix()` of both; from there only the clean one. The speed is the real one, with the file's sample rate against the device's. Example: SHELL's `readAt`.
   Eight stereo voices take 5 % of a core at +12 st, 9 % at +24, 17 % at +36: with many voices or grains at once, measure it in the app and tell the owner before going on.
@@ -1217,7 +1228,7 @@ its `docs/DECISIONS.md`. The guide session adds a row whenever something new bec
 | ConfirmButton "Sure?" for destructive actions (`asks`: only when it would act on all) | always | §3, `IxiUiKit.h` |
 | Help overlay (sections, about, H / ? / Esc), updated with every change | always | §3 |
 | Keyboard: Space, G, V, Esc, R, Del, Shift+click, box selection, right-click | where the action exists | §3 |
-| Item context menu (right-click at mouse up): header, the sound (mute, reverse sound, import sound…, sound ▸, copy sound to ▸), the app's own, clone, delete, the whole field | apps with items that have a sound (not Slicer: its layers share one sample) | §3 |
+| Item context menu (right-click at mouse up): header, the sound (mute, reverse sound or `loop ▸`, import sound…, sound ▸, copy sound to ▸), the app's own, clone, delete, the whole field | apps with items that have a sound (not Slicer: its layers share one sample) | §3 |
 | Copy a sound by dragging with the right button (copy cursor, dotted line, targets ringed, selection rule, toast) | apps with items tied to sounds (not Slicer: its layers share one sample) | §3 |
 | Audio files dropped on an item: that item (or its selection) gets the first one; targets ringed while dragging | **apps with items tied to sounds, by default** (not Slicer: its layers share one sample) | §3 |
 | Trigger feedback (flash + ring) | apps that trigger items | §3 |
