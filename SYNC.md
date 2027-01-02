@@ -209,7 +209,7 @@ One per app. When an app moves to a new session, the new one tells the guide ses
 | Lauki | `session_01UHj6KdnnJYi7KjfESiMxBL` |
 | SpinDrum | `session_01UHj6KdYiDeER155jA6B3i2` |
 | GrainBox | `session_01UHj6KejqEJoYWaCCBxqMcb` |
-| StockSynth | `session_01UHj6KbqH4LBmBVuDEtmtgG` |
+| StockSynth | `session_01UHj6KdhMd8ZviLXczC746m` |
 | WireSampler | `session_01UHj6Kb9EHdyBfrYHToAMb5` |
 | Clinamen | `session_01UHj6Ke3ruzbbPQCrBC21L9` |
 | SonicPen | none, set aside. When the owner takes it up again, its session starts with this table and fills in its column (the repo is private) |
