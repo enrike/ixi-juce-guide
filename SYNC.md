@@ -49,14 +49,14 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 37 | 29 Dec | Sessions: Save suggests a name where there is no Documents folder (Linux); x on a file with the name of a preset brings the preset back (`SessionStore.h`) | §4 | main | main | **NO** | main | **NO** | main | main | aside |
 | 38 | 29 Dec | The keys go on working when `R` switches off the Source menu that was just used (`enableMenu`); the limiter never lets anything over 0 dB, also with a broken file (`Limiter.h`) | §10, §6 | main | main | **NO** | main | **NO** | main | main | aside |
 | 39 | 29 Dec | The amber label of the limiter goes off in silence, instead of staying some 15 s after many peaks (`Limiter.h`) | §6 | main | main | **NO** | main | **NO** | main | main | aside |
-| 40 | 29 Dec | The cards of the panel are dragged by a small bar, and all of them fold; the order is remembered (`ui/CardStack.h`) | §3 | main | main | **NO** | branch | **NO** | main | main | aside |
-| 41 | 30 Dec | Every build to try is given with its direct download link and a short list of what to check, in one message (`CLAUDE.md`) | §1 | **NO** | main | **NO** | branch | **NO** | main | main | aside |
+| 40 | 29 Dec | The cards of the panel are dragged by a small bar, and all of them fold; the order is remembered (`ui/CardStack.h`) | §3 | main | main | **NO** | main | **NO** | main | main | aside |
+| 41 | 30 Dec | Every build to try is given with its direct download link and a short list of what to check, in one message (`CLAUDE.md`) | §1 | **NO** | main | **NO** | main | **NO** | main | main | aside |
 | 42 | 30 Dec | Sounds played faster than recorded have no aliasing (`source/CleanReader.h`) | §6 | **NO** | **NO** | **NO** | **NO** | **NO** | main | **NO** | aside |
 | 43 | 30 Dec | No knock at the end of a loop with low sounds (`source/LoopEnds.h`) | §6 | - | **NO** | - | - | - | main | - | aside |
 | 44 | 1 Jan | What stands still is seen at the height of its note when Grid, the scale or the Pitch Range changes | §3 | main | **NO** | **NO** | - | - | main | - | aside |
 | 45 | 1 Jan | Forward / Reverse / Mirror: the sound there and back, in every app with Reverse | §6 | **NO** | **NO** | **NO** | - | - | main | **NO** | aside |
-| 46 | 1 Jan | Saving a session: with the disk full it says so and the good one stays; "live 1.2" and "live 1.3" are two files (`SessionStore.h`) | §5 | **NO** | **NO** | **NO** | branch | **NO** | main | **NO** | aside |
-| 47 | 1 Jan | `save with sounds`: a session in one file with its sounds, `.ixisession` (`SessionPackage.h`) | §5 | **NO** | **NO** | **NO** | branch | **NO** | main | **NO** | aside |
+| 46 | 1 Jan | Saving a session: with the disk full it says so and the good one stays; "live 1.2" and "live 1.3" are two files (`SessionStore.h`) | §5 | **NO** | **NO** | **NO** | main | **NO** | main | **NO** | aside |
+| 47 | 1 Jan | `save with sounds`: a session in one file with its sounds, `.ixisession` (`SessionPackage.h`) | §5 | **NO** | **NO** | **NO** | main | **NO** | main | **NO** | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and SHELL need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has no region editor.
@@ -83,7 +83,7 @@ Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its r
 13: "ok in principle" (owner, 25 Dec), after SpinDrum.
 42: no release only for this: with the next version of each app. Slicer and Clinamen also go from linear interpolation to cubic Hermite, which cleans the pitches under the original. Lauki and GrainBox: many voices or grains, measure the CPU first. GrainBox, measured by its session
 (48 kHz, % of a core): 30 grains 2.2 -> 13.4, 180 grains at rate 2 (its most) 8.9 -> 86: left out for now, with the owner's OK (told by its session). Its samples are mono and both channels read the same: a mono `read()` in the template would help.
-40, 41, 46, 47 in GrainBox: branch `guide-1-jan` (613d2fa), to be tried by the owner.
+40, 41, 46, 47 in GrainBox: in its `main` (PR 8, 0359128), on the owner's word (told by its session); no version yet.
 43: read in the code: only Lauki reads back as in a mirror (`mirrored`). Not found in the others.
 45: SHELL: in its `main` (25dfd2c), liked by the owner (1 Jan). Each of the others in its turn. Clinamen: only the source Sample. Lauki and SpinDrum have something to ask the owner first (§6). GrainBox and StockSynth have no Reverse.
 
