@@ -51,7 +51,7 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 39 | 29 Dec | The amber label of the limiter goes off in silence, instead of staying some 15 s after many peaks (`Limiter.h`) | §6 | main | main | **NO** | main | main | main | main | aside |
 | 40 | 29 Dec | The cards of the panel are dragged by a small bar, and all of them fold; the order is remembered (`ui/CardStack.h`) | §3 | main | main | **NO** | main | main | main | main | aside |
 | 41 | 30 Dec | Every build to try is given with its direct download link and a short list of what to check, in one message (`CLAUDE.md`) | §1 | **NO** | main | **NO** | main | main | main | main | aside |
-| 42 | 30 Dec | Sounds played faster than recorded have no aliasing (`source/CleanReader.h`) | §6 | **NO** | **NO** | **NO** | **NO** | **NO** | main | **NO** | aside |
+| 42 | 30 Dec | Sounds played faster than recorded have no aliasing (`source/CleanReader.h`) | §6 | **NO** | **NO** | **NO** | **NO** | branch | main | **NO** | aside |
 | 43 | 30 Dec | No knock at the end of a loop with low sounds (`source/LoopEnds.h`) | §6 | - | **NO** | - | - | - | main | - | aside |
 | 44 | 1 Jan | What stands still is seen at the height of its note when Grid, the scale or the Pitch Range changes | §3 | main | **NO** | **NO** | - | - | main | - | aside |
 | 45 | 1 Jan | Forward / Reverse / Mirror: the sound there and back, in every app with Reverse | §6 | **NO** | **NO** | **NO** | - | - | main | **NO** | aside |
@@ -84,6 +84,8 @@ Clinamen is the new name of Circles (owner, 26 Dec), and `enrike/Clinamen` its r
 42: no release only for this: with the next version of each app. Slicer and Clinamen also go from linear interpolation to cubic Hermite, which cleans the pitches under the original. Lauki and GrainBox: many voices or grains, measure the CPU first. GrainBox, measured by its session
 (48 kHz, % of a core): 30 grains 2.2 -> 13.4, 180 grains at rate 2 (its most) 8.9 -> 86: left out for now, with the owner's OK (told by its session). Its samples are mono and both channels read the same: a mono `read()` in the template would help.
 40, 41, 46, 47 in GrainBox: in its `main` (PR 8, 0359128), on the owner's word (told by its session).
+StockSynth, measured by its session (one core, 16 boxes at the top, 48 kHz): 1 % before, 28 % at +36 st. With `dsp/HalfSpeedCopies.h` (branch `box-detune`, 72bf962; chosen by the owner there), copies of each sound at half
+the speed, a quarter..., it stays at 9 %; price, up to twice the memory of each sound. Its session proposes it for `templates/source/`: to ask the owner, who has not decided for the others. It may make GrainBox's row 42 possible.
 43: read in the code: only Lauki reads back as in a mirror (`mirrored`). Not found in the others.
 45: WireSampler: in its `main` (25dfd2c), liked by the owner (1 Jan). Each of the others in its turn. Clinamen: only the source Sample. Lauki and SpinDrum have something to ask the owner first (§6). GrainBox and StockSynth have no Reverse.
 
@@ -139,8 +141,7 @@ Noted by the owner, **not decided**: no app builds any of this yet.
 - **Invert Pan in every JUCE app** (owner, 30 Dec), as Slicer has it: a switch that swaps left and right (session key `invertPan`, a host parameter). To decide: whether it is of the whole
   app, as there, or of each item; and its place in the panel.
 - **Web versions**, as demos of one release that may stay behind the app (owner, 30 Dec): `docs/WEB-EVALUATION.md`. No column in the table above, and the app sessions do nothing for them.
-- **Detune in StockSynth** (owner, 29 Dec: "could be nice"), per box, 0 at first: another one at every pass of Loop. To see there: what it does in Stutter, which starts the
-  sample 15 times a second. With its next version. Not SpinDrum (owner: it may not add much).
+- **Detune in StockSynth** (owner, 2 Jan): on its branch `box-detune` (72bf962). In Loop as Lauki and WireSampler, up to ±100 cents, another one at every start and pass; in Stutter it wanders slowly. Not SpinDrum (owner: it may not add much).
 - **Global detune** (25 Dec) in every app where more than one object sounds. No app has it. What exists is per pad, and random: Lauki up to
   ±12 st, Clinamen up to ±100 cents, after the Grid (first tried up to ±12 st and before the Grid: "not what the owner meant"). WireSampler up to
   ±100 cents. All the same way (owner, 29 Dec): drawn again at every start and every pass of a loop (README §6). To decide: does
