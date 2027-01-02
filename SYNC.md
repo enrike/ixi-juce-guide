@@ -45,18 +45,18 @@ Last look: 24 Dec 2026, 20:30 UTC (Slicer, Lauki, SpinDrum, StockSynth, Clinamen
 | 33 | 26 Dec | macOS: the AU is signed too (`ci/macos-sign.sh`, from Lauki) | §7 | - | main | main | main | main | main | main | aside |
 | 34 | 27 Dec | Pitch Range: dragging between the thumbs moves the whole range (`RangeSlider`, `look/IxiUiKit.h`) | §3 | main | main | main | - | main | main | main | aside |
 | 35 | 27 Dec | Linux: the sound card is the default one of the system until the user chooses (`standalone/SystemSoundCard.h`) | §4 | main | main | main | main | main | main | main | aside |
-| 36 | 27 Dec | The text of the Release is given with the request for the tag (`CLAUDE.md`) | §8 | main | main | main | main | **NO** | main | main | aside |
-| 37 | 29 Dec | Sessions: Save suggests a name where there is no Documents folder (Linux); x on a file with the name of a preset brings the preset back (`SessionStore.h`) | §4 | main | main | **NO** | main | **NO** | main | main | aside |
-| 38 | 29 Dec | The keys go on working when `R` switches off the Source menu that was just used (`enableMenu`); the limiter never lets anything over 0 dB, also with a broken file (`Limiter.h`) | §10, §6 | main | main | **NO** | main | **NO** | main | main | aside |
-| 39 | 29 Dec | The amber label of the limiter goes off in silence, instead of staying some 15 s after many peaks (`Limiter.h`) | §6 | main | main | **NO** | main | **NO** | main | main | aside |
-| 40 | 29 Dec | The cards of the panel are dragged by a small bar, and all of them fold; the order is remembered (`ui/CardStack.h`) | §3 | main | main | **NO** | main | **NO** | main | main | aside |
-| 41 | 30 Dec | Every build to try is given with its direct download link and a short list of what to check, in one message (`CLAUDE.md`) | §1 | **NO** | main | **NO** | main | **NO** | main | main | aside |
+| 36 | 27 Dec | The text of the Release is given with the request for the tag (`CLAUDE.md`) | §8 | main | main | main | main | branch | main | main | aside |
+| 37 | 29 Dec | Sessions: Save suggests a name where there is no Documents folder (Linux); x on a file with the name of a preset brings the preset back (`SessionStore.h`) | §4 | main | main | **NO** | main | branch | main | main | aside |
+| 38 | 29 Dec | The keys go on working when `R` switches off the Source menu that was just used (`enableMenu`); the limiter never lets anything over 0 dB, also with a broken file (`Limiter.h`) | §10, §6 | main | main | **NO** | main | branch | main | main | aside |
+| 39 | 29 Dec | The amber label of the limiter goes off in silence, instead of staying some 15 s after many peaks (`Limiter.h`) | §6 | main | main | **NO** | main | branch | main | main | aside |
+| 40 | 29 Dec | The cards of the panel are dragged by a small bar, and all of them fold; the order is remembered (`ui/CardStack.h`) | §3 | main | main | **NO** | main | branch | main | main | aside |
+| 41 | 30 Dec | Every build to try is given with its direct download link and a short list of what to check, in one message (`CLAUDE.md`) | §1 | **NO** | main | **NO** | main | branch | main | main | aside |
 | 42 | 30 Dec | Sounds played faster than recorded have no aliasing (`source/CleanReader.h`) | §6 | **NO** | **NO** | **NO** | **NO** | **NO** | main | **NO** | aside |
 | 43 | 30 Dec | No knock at the end of a loop with low sounds (`source/LoopEnds.h`) | §6 | - | **NO** | - | - | - | main | - | aside |
 | 44 | 1 Jan | What stands still is seen at the height of its note when Grid, the scale or the Pitch Range changes | §3 | main | **NO** | **NO** | - | - | main | - | aside |
 | 45 | 1 Jan | Forward / Reverse / Mirror: the sound there and back, in every app with Reverse | §6 | **NO** | **NO** | **NO** | - | - | main | **NO** | aside |
-| 46 | 1 Jan | Saving a session: with the disk full it says so and the good one stays; "live 1.2" and "live 1.3" are two files (`SessionStore.h`) | §5 | **NO** | **NO** | **NO** | main | **NO** | main | **NO** | aside |
-| 47 | 1 Jan | `save with sounds`: a session in one file with its sounds, `.ixisession` (`SessionPackage.h`) | §5 | **NO** | **NO** | **NO** | main | **NO** | main | **NO** | aside |
+| 46 | 1 Jan | Saving a session: with the disk full it says so and the good one stays; "live 1.2" and "live 1.3" are two files (`SessionStore.h`) | §5 | **NO** | **NO** | **NO** | main | branch | main | **NO** | aside |
+| 47 | 1 Jan | `save with sounds`: a session in one file with its sounds, `.ixisession` (`SessionPackage.h`) | §5 | **NO** | **NO** | **NO** | main | branch | main | **NO** | aside |
 
 19: read in the code (all five call `unfocusAllComponents()` on Esc); tried with real keys only in GrainBox, by its session. Slicer does not make that call. Clinamen: for its port to JUCE.
 20: GrainBox and WireSampler need no text, but they copy `RegionEditor.h`: the new file goes with their next change, nothing looks different. StockSynth has no region editor.
