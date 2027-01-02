@@ -25,8 +25,8 @@ Rename `Lauki`/`Slicer`/`<App>` to the app's name and keep the shared behaviour 
 | `snippets/PitchGrid.h` | Pitch grid Off / Cents / Scale / Harmonic: scales, snapping, harmonic series (no JUCE; DSP and UI). Only for apps with a pitch axis, adapted to the app (§3) | Lauki |
 | `snippets/SpaceKey.h` | Real Space key state on Linux (XQueryKeymap): no stuck move mode after a lost key-up | Lauki |
 | `source/Limiter.h` | Limiter at the output: acts only over 0 dBFS, 3 ms of latency | Clinamen |
-| `source/CleanReader.h` | Reads a sound faster than recorded without aliasing (§6; no JUCE) | SHELL |
-| `source/LoopEnds.h` | What a sound goes on like past its ends, for a loop that keeps time without a knock (§6; no JUCE) | SHELL |
+| `source/CleanReader.h` | Reads a sound faster than recorded without aliasing (§6; no JUCE) | WireSampler |
+| `source/LoopEnds.h` | What a sound goes on like past its ends, for a loop that keeps time without a knock (§6; no JUCE) | WireSampler |
 | `source/ImageBase64.h`, `source/AudioBridge.h`, `source/NoiseReverb.h` | Images in JSON, lock-free hand-over to the audio thread, noise-IR convolution reverb | SonicPen |
 | `tests/host_tests.cpp` | Test host: loads the built VST3 and LV2 like a DAW (state across formats, threads); CMake lines and Slicer's notes in its header | Lauki |
 | `tests/template-check/` | Compiles all templates together and checks the session logic | Slicer |
