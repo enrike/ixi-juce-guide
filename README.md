@@ -1115,7 +1115,9 @@ python-xlib XTEST; crops with ImageMagick.
     `-Werror=frame-larger-than=200000` for the test file with GCC and Clang (Lauki's `CMakeLists.txt`). If a
     test needs them there, `/STACK` in its link options (Clinamen's engine tests).
   - *macOS*: a plain word searched in a session's JSON (`fold`) was found in a path of `/var/folders`. Search for the key with its quotes.
+  - *macOS*: Ctrl + click is the right button there. A test that holds the key uses `ModifierKeys::commandModifier` (Ctrl on Linux and Windows), and the hints say Cmd (WireSampler 0.1.0).
   - *Any, now and then*: a control that a timer updates was read before its tick. Call the tick first.
+    And a glide of 150 ms looked at once, 60 ms after it began, had ended on a busy runner: try again until it is caught on its way (WireSampler 0.1.0).
   - *Top bar*: text is wider on macOS and Windows. Test it some pixels narrower than the smallest window (Lauki: 730 for 760); with no room, "Vol" goes and then its
     slider shrinks.
 - **In VST3 the host sees 2080 parameters more**, "MIDI CC 1|0" and so on: JUCE's way of receiving controllers. A test that moves every parameter sends CC 120 / 123 and
