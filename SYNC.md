@@ -201,7 +201,7 @@ One per app. When an app moves to a new session, the new one tells the guide ses
 
 | App | Session |
 |---|---|
-| Guide | `session_01UHj6Ke8o52XKJ9wfvRyTHY` |
+| Guide | `session_01UHj6Kf2ijBmaBHC77BTuSh` |
 | Slicer | `session_01UHj6Kc73b5rcsXCCmu945e` |
 | Lauki | `session_01UHj6KdnnJYi7KjfESiMxBL` |
 | SpinDrum | `session_01UHj6KdYiDeER155jA6B3i2` |

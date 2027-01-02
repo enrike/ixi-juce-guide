@@ -80,7 +80,7 @@ The working rules for this are in §1, "Stay in sync".
   small changes, documents and releases. High only for a delicate piece of work: the sound engine, a large part of the panel done again, a fault that does not let itself
   be found. Say it before that work begins, and as soon as it is over. Only the owner changes it.
 - **Only the guide session edits this guide** (owner, 24 Dec 2026), `templates/` included, so that changes do not cross:
-  - It is one Claude session, now `session_01UHj6Ke8o52XKJ9wfvRyTHY`. If the user moves the job to another one, that one changes the id here.
+  - It is one Claude session, now `session_01UHj6Kf2ijBmaBHC77BTuSh`. If the user moves the job to another one, that one changes the id here.
   - The other sessions only read this repo: no branches, commits, pull requests or merges here, even for a typo. They tell the user
     what they propose and send it with `send_message`: what, why, in which app and commit it can be seen, and the text or code if there is any.
   - If the user asks an app's session for a change in the guide, it passes the request on to the guide session, saying so.
