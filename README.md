@@ -267,7 +267,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - The first time SAMPLING and SESSIONS are closed and SETTINGS open (grid and range are used while playing). Then each stays as it was left: kept with the
     app's own state (JUCE: plugin state), **not in the session files**.
   - `R` samples with the card open or closed, and does not open it.
-  - An app whose centre is sampling (SHELL) may leave SAMPLING always open. A floating SAMPLING card, opened from the top bar, was tried and dropped: it
+  - An app whose centre is sampling (WireSampler) may leave SAMPLING always open. A floating SAMPLING card, opened from the top bar, was tried and dropped: it
     covered other cards, and the bar has no room in narrow windows.
   - Code: Clinamen `web/index.html`, `foldCards`, classes `.folds`, `.foldhead`, `.foldbody`, `.foldtag`.
     JUCE: `FoldHead` in `templates/look/IxiUiKit.h` (the title line: triangle, title, click; `alsoOn` for the meter and the badges over it);
@@ -289,7 +289,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   field is left, for playing live, projecting or recording video.
   - It hides the top bar and the side panel. Mouse, menus, shortcuts, Help and toasts go on working. The guides stay: they have their
     own key (`G`).
-  - Keys **`V`** (used by none of Lauki, Slicer, SpinDrum, GrainBox, StockSynth, Clinamen; SonicPen and Shell to be checked) and `F11` (macOS
+  - Keys **`V`** (used by none of Lauki, Slicer, SpinDrum, GrainBox, StockSynth, Clinamen; SonicPen and WireSampler to be checked) and `F11` (macOS
     keeps it for itself), both in and out.
   - `Esc` leaves it, and the sound goes on: see "Esc never stops the sound" below. One press held down does not go on to the next step.
   - A way out always in sight: a toast on entering ("Full screen · Esc or V: back"), and a button "Exit Full Screen" at the top right
@@ -324,7 +324,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - **The mouse wheel never changes a value** (owner, 26 Dec 2026): over a slider, of the panel or of the top bar, it scrolls the panel under it, if there is one. By default
     JUCE moves the slider, so scrolling down the panel changed values by accident. `ixi::ui::wheelOnlyScrolls (*this)` at the end of the editor's constructor
     (`look/IxiUiKit.h`); also in the constructor of what is made later, such as a `juce::ColourSelector` in a call-out (Slicer). The wheel over the field stays as
-    each app has it (SHELL).
+    each app has it (WireSampler).
   - **Sliders move pixel by pixel** (owner, 24 Dec 2026): each pixel of the track gives its own value, with no jumps, for the thumb and for what is heard.
     So the step is no larger than the range divided by the length of the track in pixels, at the widest the panel can be; when in doubt, continuous
     (`setRange (min, max, 0.0)`, in the web `step="any"`). The host parameter must not round more coarsely than the slider (the interval of its `NormalisableRange`).
@@ -375,7 +375,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - JUCE (first in SpinDrum: `Model::cardSpins`, `setGainDb`; `InspectorContent::syncFromModel`), with `templates/look/IxiUiKit.h`:
     - Badge: `Badge::Tone::all`. Its width changes with the text: set the bounds again after `set`.
     - Switch: `SegmentedToggle::setMixed()` when the items differ, `setState` when they agree.
-    - A slider that acts on several items reads its value once, before the loop: the first change refreshes the panel, and the next items got the old value (SHELL's Rotation).
+    - A slider that acts on several items reads its value once, before the loop: the first change refreshes the panel, and the next items got the old value (WireSampler's Rotation).
     - Delete: a `ConfirmButton` with `asks` (true when none is selected) and `minGapMs = 600`. Call `disarm()` when an item gets selected,
       so that "Sure?" never stays over a different target.
     - Volume: do not use JUCE's double-click value, it would go through the relative move; override `mouseDoubleClick`.
@@ -442,7 +442,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   adds to the selection; drag on empty space = box selection; right button on an item = its context
   menu (click) or copy its sound (drag), below.
 - **Item context menu (right-click)** (every app with items on the field that have a sound; owner decision,
-  Dec 2026, from Shell's). A right-click on an item opens it **at mouse up** (so a drag can start
+  Dec 2026, from WireSampler's). A right-click on an item opens it **at mouse up** (so a drag can start
   instead); on empty space, nothing (or the app's own field menu). It acts on the **selection when the item is
   part of it**; otherwise it first selects that item alone. Look: `IxiLookAndFeel`'s PopupMenu colours (white,
   slate800 text, slate900 header, `#dbeafe` highlight, sans 12) — never a custom menu. A `PopupMenu` does not take the look of the component that opens it: call
@@ -452,14 +452,14 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
      several are selected;
   2. **the sound**, the same words in every app: `mute` / `unmute`, `reverse sound` (tick; with Mirror, §6, `loop ▸` in its place: `forward`, `reverse`, `mirror (there and back)`), `import sound…`,
      `sound ▸` (the library, the current one ticked), `copy sound to ▸` and `copy all to ▸` (below; only when the items can be
-     told apart by name or number); then the app's own sound items (Shell: `protect`, `effect ▸`, `clear sound`);
+     told apart by name or number); then the app's own sound items (WireSampler: `protect`, `effect ▸`, `clear sound`);
   3. separator, **the app's own items** for that item (restart, squares ▸, stop movement, reset...), then
      `clone <item>` (a copy next to it, as Lauki's Clone pad: same sound and pitch, the copies selected) and
      `delete <item>` last, in rose in every app;
   4. separator, **the whole field**: `stop` / `play`, one item that does the same as the button in the top bar (owner, 26 Dec 2026; before,
      `stop all sounds`, `pause all`...), and what the app has for the whole field.
   The sound may end, or start, while the menu is open: `stop` / `play` acts only if the state is still the one that the menu showed (Lauki).
-  Menus of a part of an item follow the same words: short, lower case, no explanations in brackets (SHELL's vertex: `reset`, `start movement`,
+  Menus of a part of an item follow the same words: short, lower case, no explanations in brackets (WireSampler's vertex: `reset`, `start movement`,
   `stop movement`).
   **Every app has it, however short** (owner, 26 Dec 2026), but Slicer (owner, 27 Dec 2026): its layers share one sample, so there the right button goes on muting,
   as the double-click. In the others the right button never does anything else. GrainBox and StockSynth muted at
@@ -474,7 +474,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - `copy sound to ▸`: only the sample, its region and reverse or mirror (and its loop crossfade, where it is of the item). Only on items with a sample.
   - `copy all to ▸`: the sound and every setting of the item (volume, loop, gap, detune, movement...). The other one keeps only its place, its name or number, its
     mute, its locks and whether it is selected. On every item; on one without a sample (a synthesis pad), the only one of the two.
-  - Where the place or the form of the item is what makes its sound (SHELL), the app's session agrees with the owner what "all" is.
+  - Where the place or the form of the item is what makes its sound (WireSampler), the app's session agrees with the owner what "all" is.
   - Toasts: "Sound of spin 4 (kick) copied to spin 7." / "Spin 4 copied to spin 7."
 - **Copy a sound from one item to another: drag with the right button** (owner decision, Dec 2026; every
   app where items are tied to sounds). The menu alone does not work when the items cannot be told apart
@@ -494,7 +494,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   ticks): nothing. Where the items have names or numbers, the menu adds `copy sound to ▸` with them (to
   that one item). First in SpinDrum (`FieldComponent`: `Drag::Sound`, `Model::soundTargets` / `copySound`).
   Do not use Alt or a letter key for this. **No app uses Alt + drag** for anything: Linux window managers take
-  it to move the window (Shell records paths with `M` + drag).
+  it to move the window (WireSampler records paths with `M` + drag).
 - **Audio files dropped on an item** (owner decision, Dec 2026; **every app where items are tied to sounds**,
   by default). Dropping audio files from the file manager **on an item** gives that item the first file (all
   of them go to the library); dropped on a **selected** item, the whole selection gets it (the same rule as
@@ -519,10 +519,10 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
 - MIDI (instrument apps): note 36 = first pad/layer, upward; CC 120/123 = stop all. In Clinamen, whose pads sound by themselves, a note turns the Mute of its pad on or
   off (any channel; velocity and note-off ignored), and CC 120/123 is the Stop of the top bar (owner, 26 Dec 2026, for that app only).
 - Redraw: animation at a fixed **15 fps** (moving things, playheads, meters), **60 fps while
-  dragging**. No user setting for it. If the owner sees an app jerky, 60 while something moves by itself (only SHELL, 26 Dec 2026; a frame costs it
+  dragging**. No user setting for it. If the owner sees an app jerky, 60 while something moves by itself (only WireSampler, 26 Dec 2026; a frame costs it
   about 0.5 ms); not in the others, SpinDrum looks fine at 15 (owner).
   - Change the timer only when its interval changes (`if (getTimerInterval() != ms) startTimer (ms)`): each `startTimer` begins the wait again, and
-    called from `mouseMove` it stops the animation while the mouse moves over the field (measured in SHELL).
+    called from `mouseMove` it stops the animation while the mouse moves over the field (measured in WireSampler).
 - Thin dotted lines for relations drawn on the field.
 - **Region (Start / End)** (Lauki's design for every app, owner Dec 2026; first in Slicer as "Start / Len").
   **Every app that works on a sample has it, by default, without asking** (owner decision): it chooses the
@@ -546,7 +546,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   - **Nothing selected, and Region needs one item: it says so** (owner, Dec 2026; first in Clinamen, where a Region only greyed out looked broken):
     `setHint ("Select a pad")`, each app with its own word ("Select a spin"), "No pads" without any (not in SpinDrum: with no spins its card prepares the first one, Region too); `setHint ({})` when there is one. The text goes in
     place of the waveform and the handles (12 px, slate 600, centred), the rest at 45 %, no mouse. The app's own dimming or disabling of Region goes.
-    Not where Region always has something to act on: Slicer (one sample), GrainBox (the active space), SHELL (all the shapes).
+    Not where Region always has something to act on: Slicer (one sample), GrainBox (the active space), WireSampler (all the shapes).
   - The app owns the values: `setValues (start, end, seconds)` from its sync / timer, `editor.setPeaks (id,
     peaks)`, apply `editor.onChange`. Where the region is host parameters (`clipStart` / `clipEnd`, "Region
     Start" / "Region End"), `onGestureStart` / `onGestureEnd` wrap a drag, `Full` and the double-click.
@@ -570,13 +570,13 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
     sessions. A longer list moves the automation of `Scale` recorded in a DAW (the host keeps it as 0..1): say it in the Release notes.
   - In Lauki the grid is where a *dragged* pad lands (pitch only, never pan); with Scale and Harmonic
     every pad also *sounds* on the grid wherever it is. Off and Cents leave the pitch as positioned.
-  - **What stands still is seen at its note** (owner, 1 Jan 2027, tried in SHELL): with Scale or Harmonic an item that does not move by itself goes to the height of the note that it plays when Grid,
-    the scale or the Pitch Range changes, in a glide of 150 ms. Only in Lauki, SpinDrum and SHELL (still shapes); Slicer's Grey node goes there too, for good. Not where the height is
-    something else too (StockSynth: the distance to the microphone), where the items travel (Clinamen, SHELL's recorded movements) or the axis is another (GrainBox).
+  - **What stands still is seen at its note** (owner, 1 Jan 2027, tried in WireSampler): with Scale or Harmonic an item that does not move by itself goes to the height of the note that it plays when Grid,
+    the scale or the Pitch Range changes, in a glide of 150 ms. Only in Lauki, SpinDrum and WireSampler (still shapes); Slicer's Grey node goes there too, for good. Not where the height is
+    something else too (StockSynth: the distance to the microphone), where the items travel (Clinamen, WireSampler's recorded movements) or the axis is another (GrainBox).
     - **The height given is kept**: the engine and the sessions have that one, so no sound changes and nothing is sent to the host; the note's height is only what is seen, clicked and
       dragged, worked out from the height given each time. So trying scales carries nothing away, and Off brings it back.
     - A drag gives a new height, but moving only sideways does not; `Esc` in a drag puts back the one given. The up / down arrows go to the next note at least, or a small step falls back.
-    - `Cents` stays as it was: only a drag sticks to it. While something glides repaint whole frames. Code: SHELL `Model::noteHeight`, `positionOf` (`main` 0f80805).
+    - `Cents` stays as it was: only a drag sticks to it. While something glides repaint whole frames. Code: WireSampler `Model::noteHeight`, `positionOf` (`main` 0f80805).
   - **Dragging between the two thumbs of Pitch Range moves the whole range** up or down with its width unchanged, as the region of a sound (owner, 27 Dec 2026):
     `ixi::ui::RangeSlider` (`look/IxiUiKit.h`) in place of the `juce::Slider`. It stops whole at the ends; a click there moves nothing; the pointer is a hand.
     A range that can be upside down (min over max, Slicer) keeps a component of its own, with the same behaviour.
@@ -692,7 +692,7 @@ others side by side (build each app's `main`, open them in the same Xvfb at the 
   `%APPDATA%\<App>.settings`). The only sessions in the binary are the four presets (§5); the only
   sample, the one below.
 - **A sound inside every app that plays samples** (owner, 26 Dec 2026), so that something sounds when it is opened for the first time:
-  - One short sound (more only if the app needs it, as SHELL's eight buffers), under about 1 MB in all, as binary data. The owner chooses it and confirms that it may be distributed.
+  - One short sound (more only if the app needs it, as WireSampler's eight buffers), under about 1 MB in all, as binary data. The owner chooses it and confirms that it may be distributed.
   - The first time the app runs (no saved state), it is in the library and the items have it, so Play or a click sounds. The app opens stopped, as always, at a
     moderate level. A plugin: the same, in a new instance.
   - The level depends on how many items sound at once: in Lauki a peak of -10 dBFS (at -6, nine loops went over 0). If it loops, no seam: the end of the cut is
@@ -741,6 +741,12 @@ The whole state of the app can be saved as a session and switched live.
   (lower-case app name first, so sessions of different apps are told apart).
 - Sessions whose `"app"` is another app are refused (files without `"app"` are accepted). An app that changed
   its name opens its old ones too: `SessionStore::olderNames` (Clinamen, `{ "Circles" }`).
+- **Renaming an app** (owner, 2 Jan 2027; done in WireSampler, formerly Shell), so that nobody loses anything:
+  - Sessions: `store.olderNames = { "Old" }`, and the same in the app's own check of `app` when it applies a session, if it has one, or it refuses the old ones.
+  - Standalone: when it starts, if the new settings file is not there and the old one is, copy it: the sound card, the session list and the sounds go on.
+  - `Music/<Old>/state` still counts as a state folder when a session is saved. Nothing in `Music/<Old>` is moved, tidied or deleted.
+  - The title in the top bar and in the Help is measured (`GlyphArrangement::getStringWidth`), not given a fixed width, or a longer name is cut.
+  - The bundle id, the plugin code and the LV2 URI changed too, because no version was out: to a DAW it is another plugin. In an app already released, ask the owner first.
 - Loading samples: absolute path if it exists, else by name **next to the session file**; missing
   ones are reported in a toast. If exactly those files are already loaded, nothing is
   reloaded (switching stays instant).
@@ -793,7 +799,7 @@ which had their own, move to them **before** adding the presets, as a step of it
 
 ### A session in one file, with its sounds
 
-`templates/session/SessionPackage.h`, used by `SessionStore` (owner, 1 Jan 2027: "prepare the format"). Tried first in SHELL; **for every app, each in its turn**
+`templates/session/SessionPackage.h`, used by `SessionStore` (owner, 1 Jan 2027: "prepare the format"). Tried first in WireSampler; **for every app, each in its turn**
 (owner, `SYNC.md` row 47). An app may copy the new `SessionStore.h` before: it needs `SessionPackage.h` next to it, and without `setSaveWithSounds` nothing is seen.
 
 - **Save stays as it is**: a small JSON with links to the files. `save with sounds` (row 2 of the card, on the right) writes everything in one file, to keep it or take it to another computer. The owner worries
@@ -802,12 +808,12 @@ which had their own, move to them **before** adding the presets, as a step of it
   with a text `path` is a link, so no app changes its format. `builtin:` stays: that sound is in the app. Renamed to `.zip` it opens anywhere, and `session.json` then finds its sounds.
 - **Always inside**: the imported sounds, the recordings and the background image. What is not found is named in the toast, in red.
 - **FLAC where nothing is lost**: WAV and AIFF of 16 bits stay in 16, the others go in 24. A floating-point file over 0 dBFS goes as it is, and so does what is already compressed. A file used several times goes in once.
-  Measured on the sounds that come with the apps (16 bits): from 33 % of the WAV (Slicer's `snake`) to 88 % (noisy ones of SHELL). Do not promise half.
+  Measured on the sounds that come with the apps (16 bits): from 33 % of the WAV (Slicer's `snake`) to 88 % (noisy ones of WireSampler). Do not promise half.
 - **To open it**: Import, or drop it on the window. Its files are written once to `Music/<App>/sessions/<name>-<number>/` and from there on it is a session like any other: an app's loading code does not change. The
   number comes from the content, so another file of the same name touches nothing. If that folder is deleted, picking the session writes it again while the `.ixisession` is there. Nobody deletes those folders but the user.
 - **Limits**: 2 GB. Only sounds and images are written, by their name alone, never outside that folder. Writing goes on a thread of its own; opening, on the message thread.
 - **In an app**: `row.setSaveWithSounds` -> `store.saveWithSoundsDialog (chooser, lastDirectory, sampleName, done)`; `done` comes twice, at the beginning and at the end, so take a SafePointer. Where files are
-  dropped, `SessionStore::isSessionFile (f)` in place of `hasFileExtension ("json")`. An app whose sounds may have no file yet (SHELL) gives `snapshotWithFiles`, which writes them first where they can stay. One line in
+  dropped, `SessionStore::isSessionFile (f)` in place of `hasFileExtension ("json")`. An app whose sounds may have no file yet (WireSampler) gives `snapshotWithFiles`, which writes them first where they can stay. One line in
   the Help. Look for a sound in the library by its path; by its name only when
   that file is not there, or a `rec-001.wav` of another computer plays this one's. Tests: save, delete the sounds, import, and it sounds the same; the same with another sound of that name in the library; a missing one.
 
@@ -824,7 +830,7 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   every app, are the text in the menu (the number keeps them first) and are the id in saved states: never rename them once
   released. Improving what is inside is fine.
 - **Format**: a normal session of the app, saved by the app itself, with `"app"` and the schema version. Then take out
-  `samples`, `activeSample`, every sample index, name and path (also per item: SHELL's `buffer`) and the background image.
+  `samples`, `activeSample`, every sample index, name and path (also per item: WireSampler's `buffer`) and the background image.
   No paths or names from anybody's computer.
 - **The user's background image stays too**, with its Amount and Fit: a session without `samples` and without `image` does not touch it. A normal session
   without an image removes it, as before. (First in Clinamen.)
@@ -833,8 +839,8 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   item 1 there was. With nothing loaded, the items that need a sample are silent and the toast says so
   ("Preset "1 Calm" loaded. Load a sample to hear it."). It must be true: the first sound loaded or recorded after that goes to **all** the
   items of the preset without a sound, also where a sound loaded with none selected is only for the next items (SpinDrum). Items with a synthetic source (Clinamen, SonicPen...) sound at once.
-  **Check this in `applySessionJson`**: in GrainBox, StockSynth and SHELL a session without samples emptied the items. GrainBox,
-  StockSynth and SpinDrum always write `samples`, even when empty, so their own sessions behave as before; check it in the other apps. SHELL has no
+  **Check this in `applySessionJson`**: in GrainBox, StockSynth and WireSampler a session without samples emptied the items. GrainBox,
+  StockSynth and SpinDrum always write `samples`, even when empty, so their own sessions behave as before; check it in the other apps. WireSampler has no
   `samples` key, only a `buffer` per shape: it is written even when empty, so there a shape without the `buffer` key keeps its sound.
 - **Behaviour**: they work like any session (pick, pick again to reload, ×), and do not start or stop playback. The app does not pick
   one by itself: it opens as before, with "None selected" the first time. They also appear for people who already use the app.
@@ -862,7 +868,7 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
     to compensate again. Tests that compare the output with a time or a sample must count it.
   - An app that places its sounds by the host's song position: in Ardour 8.4 they come 3 ms after the beat (measured by SpinDrum's session), because Ardour gives a
     plugin the position of its output, not of its input. Left as it is: 3 ms are not heard, and other hosts may do it otherwise.
-  - An app that records its own output on the beat (SHELL): the output is 3 ms late, so a slot that starts on the beat would hold 3 ms of what came before. There the
+  - An app that records its own output on the beat (WireSampler): the output is 3 ms late, so a slot that starts on the beat would hold 3 ms of what came before. There the
     sampler gets everything that late, the input and the beat too, and a sound that starts late starts that many samples in (`ShellEngine`, `startAhead`).
   - "Absent = on" needs nothing in the plugin's state: in JUCE 9.0.6 `APVTS::replaceState` puts a parameter that the old state does not have at its default (read in its
     code and tried, 26 Dec 2026; this guide said the opposite for some hours). Setting it by hand, as StockSynth and Clinamen do, does no harm. In a session it is the app's
@@ -882,27 +888,27 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   + 5 ms fade in; Lauki: checks every 32-sample sub-block, 2 ms fade). Region edits relocate at
   once on mouse-up.
 - **Detune of an object is random and changes** (owner, 29 Dec 2026: "all as Clinamen and Lauki"): up to ±100 cents, after the pitch grid, drawn again at every start, every blow and
-  every pass of a loop, applied at once; what sounds without a break wanders slowly (Clinamen: Lines, Spectral, Breath). Not one draw that stays (tried in SHELL).
+  every pass of a loop, applied at once; what sounds without a break wanders slowly (Clinamen: Lines, Spectral, Breath). Not one draw that stays (tried in WireSampler).
   Not in every app (owner): Slicer has its own, a fixed one between its first and last layer (the Grey node, sideways), and GrainBox its random rate per box; both stay.
   Not asked for in SpinDrum. StockSynth may get one (SYNC.md, "To think about").
-- **A loop that must keep time lasts exactly its length on every pass** (owner, 29 Dec 2026, in SHELL): the crossfade takes no time from it. The next pass starts at the exact
-  point and the one that ends fades out under it, over the samples that come after its end; where there are none, the sound goes on with its own last period: `templates/source/LoopEnds.h` (SHELL). Not read back as in a
+- **A loop that must keep time lasts exactly its length on every pass** (owner, 29 Dec 2026, in WireSampler): the crossfade takes no time from it. The next pass starts at the exact
+  point and the one that ends fades out under it, over the samples that come after its end; where there are none, the sound goes on with its own last period: `templates/source/LoopEnds.h` (WireSampler). Not read back as in a
   mirror: with a low tone that knocks (owner). Under some 33 Hz it does not find the period. A crossfade before the loop
-  point makes each pass shorter: with 5 ms, 0.1 s in 20 passes. Test it over 100 passes or more. Code: SHELL `dsp/ShellEngine.cpp`.
-  `LoopEnds::stretch` (a pass reads up to 1.5 % more or less, so that a tone meets itself in step) is only SHELL's, with its switch `Smooth loops`.
-- **Forward, Reverse, Mirror** (owner, 1 Jan 2027, tried in SHELL): every app with Reverse has Mirror too, the sound played there and back.
+  point makes each pass shorter: with 5 ms, 0.1 s in 20 passes. Test it over 100 passes or more. Code: WireSampler `dsp/ShellEngine.cpp`.
+  `LoopEnds::stretch` (a pass reads up to 1.5 % more or less, so that a tone meets itself in step) is only WireSampler's, with its switch `Smooth loops`.
+- **Forward, Reverse, Mirror** (owner, 1 Jan 2027, tried in WireSampler): every app with Reverse has Mirror too, the sound played there and back.
   - One button with three states instead of Reverse; a click goes to the next one. It says the state: `Forward` (not lit), `Reverse`, `Mirror`; `Mixed` when the items of the card differ,
     and then a click puts them all in Forward. Tooltip: "How the loop plays; a click goes to the next: Forward, Reverse (backwards), Mirror (there and back)."
   - Session: `reverse` as it was, and `mirror: true` written only when it is on; absent = off, and with it on `reverse` does not count. The same with a host parameter: `reverse` stays
     the switch that it is, with its id, and Mirror is a new one, so that projects and automation go on working.
   - Engine: the head goes on forwards over twice the region and what it reads is folded at the two ends, so there is no jump and no crossfade there. One pass is there and back: twice
     as long, and the detune is drawn once in it. Changing the state, or dragging the region, goes on from the same place of the sound, under a short crossfade. The playhead goes back too.
-  - Test: no step at the turns, the length of a pass, the playhead inside the region, no clicks when it changes. Code: SHELL `dsp/ShellEngine` (`Fold`, `refold`), `Model::setWay`,
+  - Test: no step at the turns, the length of a pass, the playhead inside the region, no clicks when it changes. Code: WireSampler `dsp/ShellEngine` (`Fold`, `refold`), `Model::setWay`,
     `InspectorContent::nextWay`.
   - To ask the owner in the app's turn, with a proposal: in Lauki, where it goes in GATE | LOOP | REVERSE, and what it does in a one-shot; in SpinDrum, whose blow sounds once, whether there
     and back may last twice as long.
-- **A recorded sound played faster is read without aliasing** (owner, 30 Dec 2026, heard in SHELL): `templates/source/CleanReader.h`. Cubic Hermite, not linear, up to the original
-  speed; between 1 and 1.1 times, `mix()` of both; from there only the clean one. The speed is the real one, with the file's sample rate against the device's. Example: SHELL's `readAt`.
+- **A recorded sound played faster is read without aliasing** (owner, 30 Dec 2026, heard in WireSampler): `templates/source/CleanReader.h`. Cubic Hermite, not linear, up to the original
+  speed; between 1 and 1.1 times, `mix()` of both; from there only the clean one. The speed is the real one, with the file's sample rate against the device's. Example: WireSampler's `readAt`.
   Eight stereo voices take 5 % of a core at +12 st, 9 % at +24, 17 % at +36: with many voices or grains at once, measure it in the app and tell the owner before going on.
   Saved sessions sound a little different when the pitch goes up: say so in the notes of the Release.
 - Stop with a short fade-out (30 ms), never a hard cut.
@@ -949,7 +955,7 @@ Every app comes with **four sessions inside** (owner, 24 Dec 2026), in the Sessi
   - **When the sample rate changes, what is being recorded ends**, SAMPLING and Rec WAV, and it is told in red (`prepareToPlay` with another rate: the sound card was
     changed). If not, the file goes on with the rate of its header, and from there on it plays at another pitch (Clinamen, Dec 2026).
   - `R` held repeats: only the first press counts, as with Space and V, or it starts and stops again and again.
-  Not in SHELL (owner, 29 Dec 2026: "it makes no sense in this app"): there sampling starts on the beat and goes on round the slots. And what keeps a sound from being
+  Not in WireSampler (owner, 29 Dec 2026: "it makes no sense in this app"): there sampling starts on the beat and goes on round the slots. And what keeps a sound from being
   sampled over is called **Protect**, with a small umbrella: Lock and the padlock, in every app, hold the pan or the pitch.
 - **Optional audio input** for sampling: a stereo input bus (mono accepted), enabled by default only
   in the Standalone; disabled by default in VST3/LV2 (the host may enable it; not every host feeds an
@@ -1103,13 +1109,15 @@ python-xlib XTEST; crops with ImageMagick.
 
 ## 10. Pitfalls already hit (JUCE / platforms)
 
-- `juce::String (x, 0)` is not "no decimals": with 0 JUCE writes the number in the C++ default format, with its decimals. Use `juce::String (juce::roundToInt (x))` (SHELL).
+- `juce::String (x, 0)` is not "no decimals": with 0 JUCE writes the number in the C++ default format, with its decimals. Use `juce::String (juce::roundToInt (x))` (WireSampler).
 - **Tests that passed on Linux and failed in the tag build** (Lauki 0.4.0, Dec 2026; branch builds run no tests):
   - *Windows*: processors as local variables overflowed the stack (13 of 200 KB in one function; Windows gives 1 MB). `std::make_unique`, and
     `-Werror=frame-larger-than=200000` for the test file with GCC and Clang (Lauki's `CMakeLists.txt`). If a
     test needs them there, `/STACK` in its link options (Clinamen's engine tests).
   - *macOS*: a plain word searched in a session's JSON (`fold`) was found in a path of `/var/folders`. Search for the key with its quotes.
+  - *macOS*: Ctrl + click is the right button there. A test that holds the key uses `ModifierKeys::commandModifier` (Ctrl on Linux and Windows), and the hints say Cmd (WireSampler 0.1.0).
   - *Any, now and then*: a control that a timer updates was read before its tick. Call the tick first.
+    And a glide of 150 ms looked at once, 60 ms after it began, had ended on a busy runner: try again until it is caught on its way (WireSampler 0.1.0).
   - *Top bar*: text is wider on macOS and Windows. Test it some pixels narrower than the smallest window (Lauki: 730 for 760); with no room, "Vol" goes and then its
     slider shrinks.
 - **In VST3 the host sees 2080 parameters more**, "MIDI CC 1|0" and so on: JUCE's way of receiving controllers. A test that moves every parameter sends CC 120 / 123 and
@@ -1154,10 +1162,10 @@ python-xlib XTEST; crops with ImageMagick.
   library instead.
 - `-Wshadow`: constructor parameters named like base members (`text`, `label`) warn.
 - Empty environment variables still count as "set" in test scripts.
-- **No gesture that needs a letter, a number or Space held while the pointer moves** (found by the owner in SHELL, M + drag, 31 Dec 2026): a laptop's trackpad on Linux stands
+- **No gesture that needs a letter, a number or Space held while the pointer moves** (found by the owner in WireSampler, M + drag, 31 Dec 2026): a laptop's trackpad on Linux stands
   still while such a key is down ("disable while typing" of libinput): the click arrives, the movement does not. Ctrl / Cmd and Shift do not do that (Alt neither, but the window
-  managers take it), so SHELL uses Ctrl / Cmd + drag. A mode that is switched on with a key was tried there, and the owner refused it: one cannot tell when it is on.
-  Read in the driver's source by SHELL's session, and tried by the owner on their laptop: M + drag did not work, Ctrl + drag does.
+  managers take it), so WireSampler uses Ctrl / Cmd + drag. A mode that is switched on with a key was tried there, and the owner refused it: one cannot tell when it is on.
+  Read in the driver's source by WireSampler's session, and tried by the owner on their laptop: M + drag did not work, Ctrl + drag does.
 - macOS CI: `macos-14` labels disappear; use `macos-latest`. Node 20 actions deprecated → update.
 - A PAT without the `workflow` scope cannot push workflow changes.
 - LV2 on Linux: `setStateInformation` doing `callAsync ([this] …)` ran concurrently with the next
@@ -1268,7 +1276,7 @@ its `docs/DECISIONS.md`. The guide session adds a row whenever something new bec
 | Standalone: Options menu, maximise / restore, start size, reopens with its state | always (JUCE) | §4, `templates/standalone/` |
 | JACK on Linux (one node, switch once) | always (JUCE) | §4 |
 | Motion on the audio thread, no allocations, fades, sample loading off the audio thread | apps with motion / samples | §6, `templates/source/AudioBridge.h` |
-| SAMPLING, SESSIONS and SETTINGS fold (title line, triangle, what they tell closed) | always (SHELL may keep SAMPLING open) | §3, `IxiUiKit.h` (`FoldHead`) |
+| SAMPLING, SESSIONS and SETTINGS fold (title line, triangle, what they tell closed) | always (WireSampler may keep SAMPLING open) | §3, `IxiUiKit.h` (`FoldHead`) |
 | SAMPLING card (R) and optional input bus | apps with a sample library | §6 |
 | Limiter at the output, with its switch in SETTINGS | always (JUCE) | §6, `templates/source/Limiter.h` |
 | Plugin state from host threads (TimedMessageLock) | always (JUCE) | §6, `templates/snippets/TimedMessageLock.h` |
